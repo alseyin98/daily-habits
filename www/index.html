@@ -114,6 +114,7 @@ main{padding-bottom:110px}
 .cctl{padding:4px 0 8px}
 .fin{color:var(--go);font-weight:800}
 .ext{padding:6px 6px 12px;border-bottom:1px solid var(--line)}.ext .inl span{color:var(--mut);font-size:14px;font-weight:600;white-space:nowrap}.ext .seg{margin-top:8px}
+.systeps{padding-left:20px;margin:0 0 10px}.systeps li{margin:0 0 10px;font-size:15px}.systeps small{color:var(--mut);font-size:13px}.systeps code{overflow-wrap:anywhere}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -242,7 +243,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.13.0';
+const APP_VERSION='0.14.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -260,7 +261,7 @@ function write(col,id,obj,quiet){
   if(obj)S[col][id]=obj;else delete S[col][id];
   if(!quiet)render();
   if(mode==='db'){const p=col+'/'+id;q[p]=(q[p]||Promise.resolve()).then(()=>obj?db.doc(p).set(obj):db.doc(p).delete()).catch(()=>toast('Could not save, check your connection'))}
-  else saveLocal();
+  else{saveLocal();syQueue(col,id,obj)}
 }
 
 /* ---------- lists ---------- */
@@ -559,7 +560,7 @@ function vStats(){
     return `<button class="hcard" data-act="hd" data-id="${esc(x.id)}" style="--c:${esc(listOf(x).color)}"><div class="hd"><span style="overflow-wrap:anywhere">${esc(x.title)}</span><small>${finished(x)?finLabel(x)+'<br>':''}${sk}-${u} streak<br>Best ${bs} · ${pc(habitRate(x,30))} (30 d)</small></div>
     <div class="jr"><span>Habit journey</span><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
     <div class="badges" aria-label="Milestones">${bd}</div><div class="strip">${st}</div><div class="open">Open habit page ›</div></button>`}).join(''):`<div class="empty">Add repeating habits to see stats.</div>`);
-  h+=`<button class="btn" style="width:100%;margin-top:16px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import data</button>`;
+  h+=`<button class="btn" style="width:100%;margin-top:16px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import data</button><h2>Google Sheet sync</h2><button class="row" data-act="sy-open"><span class="body"><span>${canSync()&&SY.on?'Connected to your Google Sheet':'Save to your own Google Sheet'}</span><small id="syStat">${esc(syText())}</small></span><span class="ghost">${canSync()&&SY.on?'Open':'Set up'}</span></button>`;
   chartData=chartSeries();return h;
 }
 function vHabit(){
@@ -811,6 +812,12 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;render();scrollTo(0,0)}
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
+  else if(a==='sy-open')syOpen();
+  else if(a==='sy-copy'){const txt=GS_SCRIPT.replace('PASTE-YOUR-TOKEN-HERE',SY.token);try{navigator.clipboard.writeText(txt).then(()=>toast('Script copied, with your token inside'),()=>toast('Copy was blocked'))}catch(e){toast('Copy was blocked')}}
+  else if(a==='sy-go'){const u=($('#syUrl').value||'').trim(),er=$('#syErr');if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){er.textContent='Paste the Web app URL. It starts with https://script.google.com/';return}
+    er.textContent='Connecting…';b.disabled=true;syConnect(u).then(r=>{sySave();syOpen();toast(`Connected: ${r.got} items in the sheet, ${r.sent} sent from this phone`)}).catch(e=>{SY.on=false;sySave();er.textContent=e.message;b.disabled=false})}
+  else if(a==='sy-now'){syFlush().then(syPull).then(()=>{syOpen();toast('Synced')})}
+  else if(a==='sy-off'){if(!SY.arm){SY.arm=1;syOpen()}else{SY.on=false;SY.arm=0;SY.queue=[];sySave();syOpen();render();toast('Disconnected. Your data stays on this phone.')}}
   else if(a==='imp-open'){$('#menu').innerHTML=`<h3>Import data</h3><p style="margin:0 0 10px;color:var(--mut);font-size:14px">Paste the text you copied with <b>Copy my data (JSON)</b>, for example from the web app into the phone app. Your lists, habits, tasks and history are added. Items that already exist here are updated, nothing else is removed.</p><textarea id="impT" aria-label="Data to import" placeholder='{"lists":{…},"items":{…},"days":{…}}' style="width:100%;min-height:160px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font:13px/1.4 ui-monospace,monospace"></textarea><p id="impE" role="alert" style="color:var(--red);font-size:14px;font-weight:700;margin:6px 0 0"></p><div class="acts"><button class="btn soft" data-act="m-close">Cancel</button><button class="btn sun" data-act="imp-go">Import</button></div>`;$('#msheet').classList.add('on');M={id:null,imp:1};setTimeout(()=>$('#impT')&&$('#impT').focus(),40)}
   else if(a==='imp-go'){const e=$('#impE');let j;try{j=JSON.parse($('#impT').value)}catch(err){e.textContent="That isn't valid data. Copy it again with Copy my data (JSON) and paste all of it.";return}
     if(!j||typeof j!=='object'||!j.items){e.textContent='No habits or tasks found in this text.';return}
@@ -914,8 +921,56 @@ function migrate(){
   render();
 }
 
+/* ---------- Google Sheet sync (Android app; claude.ai pages can't reach other sites) ---------- */
+const GS_SCRIPT="/**\n * Daily habits: Google Sheet sync backend.\n * Paste this whole file into Extensions > Apps Script of your Google Sheet,\n * set TOKEN to the token shown in the app, then Deploy > New deployment > Web app\n * (Execute as: Me, Who has access: Anyone) and paste the Web app URL into the app.\n */\nvar TOKEN = 'PASTE-YOUR-TOKEN-HERE';\nvar COLS = ['lists', 'cats', 'items', 'days'];\n\nfunction doGet(e) {\n  return out({ ok: true, app: 'daily-habits', note: 'Send POST requests from the app.' });\n}\n\nfunction doPost(e) {\n  var p = {};\n  try { p = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad request' }); }\n  if (p.token !== TOKEN) return out({ ok: false, error: 'wrong token' });\n  var lock = LockService.getScriptLock();\n  lock.waitLock(25000);\n  try {\n    if (p.action === 'ping') return out({ ok: true, app: 'daily-habits' });\n    if (p.action === 'pull') return out({ ok: true, data: readAll() });\n    if (p.action === 'push') {\n      var n = applyOps(p.ops || []);\n      try { refreshViews(); } catch (err) { /* readable tabs are optional */ }\n      return out({ ok: true, n: n });\n    }\n    return out({ ok: false, error: 'unknown action' });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction out(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction dataSheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sh = ss.getSheetByName('_data');\n  if (!sh) {\n    sh = ss.insertSheet('_data');\n    sh.getRange(1, 1, 1, 4).setValues([['collection', 'id', 'json', 'updated']]).setFontWeight('bold');\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\n\nfunction readRows() {\n  var sh = dataSheet();\n  var last = sh.getLastRow();\n  if (last \u003c 2) return [];\n  return sh.getRange(2, 1, last - 1, 4).getValues();\n}\n\nfunction readAll() {\n  var data = { lists: {}, cats: {}, items: {}, days: {} };\n  readRows().forEach(function (r) {\n    if (!data[r[0]]) return;\n    try { data[r[0]][r[1]] = JSON.parse(r[2]); } catch (err) {}\n  });\n  return data;\n}\n\nfunction applyOps(ops) {\n  var rows = readRows();\n  var index = {};\n  rows.forEach(function (r, i) { index[r[0] + '|' + r[1]] = i; });\n  var now = new Date().toISOString();\n  var n = 0;\n  ops.forEach(function (op) {\n    if (!op || COLS.indexOf(op.c) \u003c 0 || !op.i) return;\n    var k = op.c + '|' + op.i;\n    if (op.o === null || op.o === undefined) {\n      if (k in index) { rows[index[k]] = null; delete index[k]; }\n    } else {\n      var row = [op.c, String(op.i), JSON.stringify(op.o), now];\n      if (k in index) rows[index[k]] = row; else { index[k] = rows.length; rows.push(row); }\n    }\n    n++;\n  });\n  rows = rows.filter(function (r) { return r; });\n  var sh = dataSheet();\n  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 4).clearContent();\n  if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);\n  return n;\n}\n\n/* ---------- readable tabs (rebuilt after every change) ---------- */\nfunction refreshViews() {\n  var d = readAll();\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var listName = function (id) { return (d.lists[id] && d.lists[id].name) || ''; };\n  var catName = function (id) { return (d.cats[id] && d.cats[id].name) || (id ? id.charAt(0).toUpperCase() + id.slice(1) : ''); };\n  var rep = function (it) {\n    var r = it.repeat || {};\n    if (!it.start) return 'No date';\n    if (!r.unit || r.unit === 'none') return 'Once (' + it.start + ')';\n    var t = r.unit === 'flex' ? (r.per || 1) + 'x a week' : 'Every ' + (r.every > 1 ? r.every + ' ' : '') + r.unit + (r.every > 1 ? 's' : '');\n    if (r.unit === 'week' && r.days && r.days.length) t += ' on ' + r.days.map(function (x) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x]; }).join(', ');\n    if (r.end === 'after') t += ', ' + r.count + ' times';\n    if (r.end === 'on' && r.until) t += ', until ' + r.until;\n    return t;\n  };\n  var items = Object.keys(d.items).map(function (id) { var x = d.items[id]; x.id = id; return x; })\n    .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });\n\n  var v = ss.getSheetByName('Habits & tasks') || ss.insertSheet('Habits & tasks', 0);\n  v.clearContents();\n  var rows = [['Type', 'Title', 'List', 'Category', 'Repeats', 'Starts', 'Time', 'Daily goal', 'Deadline', 'Details']];\n  items.forEach(function (x) {\n    rows.push([x.kind === 'habit' ? 'Habit' : 'Task', x.title || '', listName(x.list), catName(x.cat), rep(x), x.start || '', x.time || '',\n      x.kind === 'habit' ? (x.target || 1) + (x.unit ? ' ' + x.unit : '') : '', x.due || '', x.details || '']);\n  });\n  v.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n  v.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');\n  v.setFrozenRows(1);\n\n  var habits = items.filter(function (x) { return x.kind === 'habit'; });\n  var p = ss.getSheetByName('Progress') || ss.insertSheet('Progress', 1);\n  p.clearContents();\n  var dates = Object.keys(d.days).sort().reverse();\n  var prow = [['Date'].concat(habits.map(function (h) { return h.title; }))];\n  dates.forEach(function (k) {\n    var day = d.days[k] || {}, h = day.h || {}, s = day.s || {};\n    prow.push([k].concat(habits.map(function (x) {\n      if (s[x.id]) return 'skipped';\n      var c = h[x.id] || 0, tg = x.target || 1;\n      return c ? (tg > 1 ? c + '/' + tg : '\u2713') : '';\n    })));\n  });\n  p.getRange(1, 1, prow.length, prow[0].length).setValues(prow);\n  p.getRange(1, 1, 1, prow[0].length).setFontWeight('bold');\n  p.setFrozenRows(1);\n  p.setFrozenColumns(1);\n}\n";
+const SYNC_KEY='habits-sync';
+let SY={url:'',token:'',queue:[],last:'',status:'',on:false},syBusy=false,syTimer=null;
+try{Object.assign(SY,JSON.parse(localStorage.getItem(SYNC_KEY)||'{}'))}catch(e){}
+if(!SY.token){const a=new Uint8Array(18);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256|0)}).getRandomValues(a);SY.token=[...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')}
+const sySave=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(SY))}catch(e){}};
+const canSync=()=>!window.claude;
+const syOn=()=>canSync()&&SY.on&&SY.url&&SY.token;
+async function syCall(body){const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,token:SY.token}),redirect:'follow'});
+  let j;try{j=await r.json()}catch(e){throw new Error('The sheet didn\'t answer. Check the Web app URL and that access is set to "Anyone".')}
+  if(!j.ok)throw new Error(j.error==='wrong token'?'The token in the script doesn\'t match the app. Copy the script again and redeploy.':(j.error||'Sync error'));return j}
+function syQueue(col,id,obj){if(!syOn()||!['lists','cats','items','days'].includes(col))return;SY.queue.push({c:col,i:id,o:obj||null});sySave();clearTimeout(syTimer);syTimer=setTimeout(syFlush,1500);syShow()}
+async function syFlush(){if(!syOn()||syBusy||!SY.queue.length)return;syBusy=true;const batch=SY.queue.slice(0,300);
+  try{await syCall({action:'push',ops:batch});SY.queue.splice(0,batch.length);SY.last=new Date().toISOString();SY.status='ok';sySave();syBusy=false;syShow();if(SY.queue.length)return syFlush()}
+  catch(e){SY.status='offline';SY.err=e.message;sySave();syBusy=false;clearTimeout(syTimer);syTimer=setTimeout(syFlush,30000);syShow()}}
+async function syPull(){if(!syOn()||syBusy)return;if(SY.queue.length){await syFlush();if(SY.queue.length)return}
+  syBusy=true;try{const j=await syCall({action:'pull'});for(const c of ['lists','cats','items','days'])S[c]=j.data[c]||{};SY.last=new Date().toISOString();SY.status='ok';saveLocal();sySave();syBusy=false;render()}
+  catch(e){syBusy=false;SY.status='offline';SY.err=e.message;sySave();syShow()}}
+async function syConnect(url){
+  SY.url=url;const j=await syCall({action:'pull'}),rem=j.data||{};let sent=0;SY.on=true;
+  for(const c of ['lists','cats','items','days']){const r=rem[c]||{},l=S[c]||{};
+    for(const[id,v]of Object.entries(l)){if(!(id in r)){SY.queue.push({c,i:id,o:v});sent++}
+      else if(c==='days'){const m={...v,...r[id],h:{...(v.h||{}),...(r[id].h||{})},s:{...(v.s||{}),...(r[id].s||{})}};if(JSON.stringify(m)!==JSON.stringify(r[id])){r[id]=m;SY.queue.push({c,i:id,o:m});sent++}}}
+    S[c]={...l,...r}}
+  SY.status='ok';SY.err='';saveLocal();sySave();render();await syFlush();return {got:Object.keys(rem.items||{}).length,sent}}
+function syText(){if(!canSync())return 'Works in the Android app. This web version saves to your Claude account.';if(!SY.on)return 'Not connected';
+  if(SY.queue.length)return `${plural(SY.queue.length,'change')} waiting to send${SY.status==='offline'?' (offline, will retry)':''}`;
+  if(SY.status==='offline')return 'Offline, will retry';return SY.last?'Synced '+new Date(SY.last).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Connected'}
+function syShow(){const e=$('#syStat');if(e)e.textContent=syText()}
+function syPanel(){
+  const st=`<p style="margin:0 0 10px;font-weight:700" id="syStat">${esc(syText())}</p>`;
+  if(!canSync())return `<h3>Google Sheet sync</h3>${st}<p style="color:var(--mut);font-size:14px;margin:0">Open the Android app to connect a sheet. To move data from here to the phone, use <b>Copy my data (JSON)</b> and <b>Import data</b>.</p><div class="acts"><button class="btn soft" data-act="m-close">Close</button></div>`;
+  if(SY.on)return `<h3>Google Sheet sync</h3>${st}${SY.err&&SY.status==='offline'?`<p style="color:var(--red);font-size:14px;font-weight:700;margin:0 0 8px">${esc(SY.err)}</p>`:''}<p style="color:var(--mut);font-size:14px;margin:0">Every change is sent to your sheet. The app loads from the sheet when it opens. Open the sheet to see the <b>Habits &amp; tasks</b> and <b>Progress</b> tabs.</p>
+    <div class="acts"><button class="btn sun" data-act="sy-now">Sync now</button><button class="btn soft" data-act="sy-copy">Copy script again</button></div><div class="acts"><button class="del" data-act="sy-off">${SY.arm?'Tap again to disconnect':'Disconnect'}</button><button class="btn soft" data-act="m-close">Close</button></div>`;
+  return `<h3>Connect a Google Sheet</h3>${st}<ol class="systeps">
+  <li>Create a new Google Sheet: <b>sheets.new</b> in a browser (easier on a computer).</li>
+  <li>In the sheet: <b>Extensions → Apps Script</b>. Delete the code there and paste the script. <button class="btn sun" data-act="sy-copy" style="margin-top:6px">Copy script</button><br><small>Your private token is already inside it: <code>${esc(SY.token)}</code></small></li>
+  <li>Save, then <b>Deploy → New deployment</b> → type <b>Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy, allow access, and copy the <b>Web app URL</b>.</li>
+  <li>Paste the URL here and connect.</li></ol>
+  <input type="text" id="syUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(SY.url)}" aria-label="Web app URL" style="width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px">
+  <p id="syErr" role="alert" style="color:var(--red);font-size:14px;font-weight:700;margin:6px 0 0"></p>
+  <div class="acts"><button class="btn soft" data-act="m-close">Cancel</button><button class="btn sun" data-act="sy-go">Connect</button></div>
+  <p style="color:var(--mut);font-size:13px;margin:10px 0 0">Your data goes only to your own sheet. Anyone with both the URL and the token could read it, so keep them private.</p>`}
+function syOpen(){$('#menu').innerHTML=syPanel();$('#msheet').classList.add('on');M={id:null,imp:1}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&syOn())syPull()});
+setInterval(()=>{if(syOn()&&!editing&&!drag)syPull()},300000);
+
 /* ---------- start ---------- */
-function goLocal(){if(mode!=='loading')return;mode='local';loadLocal();ready=true;clearTimeout(timer);migrate();render()}
+function goLocal(){if(mode!=='loading')return;mode='local';loadLocal();ready=true;clearTimeout(timer);migrate();render();if(syOn())syPull()}
 const timer=setTimeout(goLocal,10000);
 render();
 (async()=>{

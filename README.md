@@ -13,6 +13,9 @@ Personal habits and tasks tracker, packaged as an Android app with Capacitor.
 ## Moving data from the web app
 The phone app saves on the phone. In the web app: **Stats → Copy my data (JSON)**. In the phone app: **Stats → Import data**, paste, **Import**.
 
+## Google Sheet sync
+In the phone app: **Stats → Google Sheet sync → Set up**. It walks you through pasting `google-sheet/Code.gs` (the app copies it with your private token already inside) into your sheet's **Extensions → Apps Script** and deploying it as a **Web app** (Execute as: Me, Who has access: Anyone). Every change is then sent to your sheet, and the app loads from it when it opens. Readable tabs: **Habits & tasks** and **Progress**.
+
 ## New version
 1. Replace `www/index.html` with the new app file.
 2. Change `"version"` in `package.json` (MAJOR.MINOR.PATCH, see the changelog).
