@@ -1,0 +1,8 @@
+{
+  "appId": "com.ali.dailyhabits",
+  "appName": "Daily habits",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
