@@ -20,3 +20,6 @@ In the phone app: **Stats → Google Sheet sync → Set up**. It walks you throu
 1. Replace `www/index.html` with the new app file.
 2. Change `"version"` in `package.json` (MAJOR.MINOR.PATCH, see the changelog).
 3. Push to `main`; the APK appears under Releases a few minutes later.
+
+## License
+MIT, see [LICENSE](LICENSE).
