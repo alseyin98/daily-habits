@@ -115,6 +115,9 @@ main{padding-bottom:110px}
 .fin{color:var(--go);font-weight:800}
 .ext{padding:6px 6px 12px;border-bottom:1px solid var(--line)}.ext .inl span{color:var(--mut);font-size:14px;font-weight:600;white-space:nowrap}.ext .seg{margin-top:8px}
 .systeps{padding-left:20px;margin:0 0 10px}.systeps li{margin:0 0 10px;font-size:15px}.systeps small{color:var(--mut);font-size:13px}.systeps code{overflow-wrap:anywhere}
+.last{color:var(--sun);font-weight:800}
+.cext{display:flex;gap:8px;margin-top:8px}.cext .btn{flex:1;min-height:46px;padding:0 8px}
+.extb{color:var(--sun);margin-right:14px;padding:6px 0}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -187,7 +190,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 </div></nav>
 <button class="fab" data-act="new" aria-label="New habit or task">+</button>
 <div class="toast" id="toast"></div>
-<div class="cele" id="cele" role="dialog" aria-label="Milestone reached"><div class="cbox"><div class="cnum" id="cNum"></div><div class="ctxt" id="cTxt"></div><button class="btn sun" data-act="cclose">Keep going</button></div></div>
+<div class="cele" id="cele" role="dialog" aria-label="Milestone reached"><div class="cbox"><div class="cnum" id="cNum"></div><div class="ctxt" id="cTxt"></div><div id="cAct"><button class="btn sun" data-act="cclose">Keep going</button></div></div></div>
 
 <style>
 .sheet{position:fixed;inset:0;background:rgba(10,8,20,.5);display:none;align-items:flex-end;justify-content:center;z-index:5}
@@ -243,7 +246,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.14.0';
+const APP_VERSION='0.15.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -415,6 +418,7 @@ function row(it,opts={}){
   if(reorder&&!opts.over){const ct=catOf(it);return rrow(it.id,it.title,[it.time?esc(it.time):'',ct?tag(ct):'',esc(repeatText(it))].filter(Boolean).join(' · '),listOf(it).color,'item')}
   const k=opts.k!==undefined?opts.k:sel,n=it.start?count(it.id,k):(it.done?1:0),tg=target(it),ok=complete(it,k),l=listOf(it),sk=!opts.inList&&k&&skipped(it,k),meta=[];
   let bar='';
+  if(isH(it)&&!finished(it)&&endKey(it)&&endKey(it)===(opts.inList?todayK():k))meta.push('<b class="last">Last day</b>');
   if(finished(it))meta.push(finLabel(it));else{const dp=dayProg(it,opts.inList?todayK():k);if(dp)meta.push(`<b class="pd">${dp.idx}/${dp.total}</b>`)}
   if(sk)meta.push('Skipped');
   const ct=catOf(it);if(ct)meta.push(tag(ct));
@@ -434,6 +438,7 @@ function row(it,opts={}){
   ${it.time?`<span class="tm">${esc(it.time)}</span>`:''}
   ${opts.over?(oneOff(it)?`<button class="ghost" data-act="move" data-id="${esc(it.id)}">Move to today</button>`:`<button class="ghost" data-act="dismiss" data-id="${esc(it.id)}" data-k="${esc(k)}">Dismiss</button>`):''}
   ${tg>1&&!opts.inList&&!sk?`<button class="mini" data-act="dec" data-id="${esc(it.id)}" data-k="${esc(k)}" aria-label="One less">−</button><button class="mini" data-act="inc" data-id="${esc(it.id)}" data-k="${esc(k)}" aria-label="One more">+</button>`:''}
+  ${opts.inList&&finished(it)?`<button class="ghost" data-act="xopen" data-id="${esc(it.id)}">Extend</button>`:''}
   <button class="dots" data-act="menu" data-id="${esc(it.id)}" data-k="${esc(opts.inList?'':k)}" aria-label="More options for ${esc(it.title)}">${DOTS}</button></div>`;
   if(!opts.inList&&!opts.over&&sel===todayK()){const sg=suggestion(it);if(sg)h+=`<div class="sug"><span>Steady for 2 weeks. Ready to raise the goal to <b>${sg}${it.unit?' '+esc(it.unit):''}</b>?</span><button class="y" data-act="raise" data-id="${esc(it.id)}" data-v="${sg}">Raise it</button><button data-act="later" data-id="${esc(it.id)}">Not now</button></div>`}
   return h;
@@ -559,7 +564,7 @@ function vStats(){
     const bd=ladder(x).map(m=>`<b class="${m<=bs?'on':m===nx?'nx':''}${m===FORMED&&!flex?' star':''}" title="${m} ${unitW(x,m)}">${m}</b>`).join('');
     return `<button class="hcard" data-act="hd" data-id="${esc(x.id)}" style="--c:${esc(listOf(x).color)}"><div class="hd"><span style="overflow-wrap:anywhere">${esc(x.title)}</span><small>${finished(x)?finLabel(x)+'<br>':''}${sk}-${u} streak<br>Best ${bs} · ${pc(habitRate(x,30))} (30 d)</small></div>
     <div class="jr"><span>Habit journey</span><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
-    <div class="badges" aria-label="Milestones">${bd}</div><div class="strip">${st}</div><div class="open">Open habit page ›</div></button>`}).join(''):`<div class="empty">Add repeating habits to see stats.</div>`);
+    <div class="badges" aria-label="Milestones">${bd}</div><div class="strip">${st}</div><div class="open">${finished(x)?`<span class="extb" role="button" tabindex="0" data-act="xopen" data-id="${esc(x.id)}">Extend</span>`:''}Open habit page ›</div></button>`}).join(''):`<div class="empty">Add repeating habits to see stats.</div>`);
   h+=`<button class="btn" style="width:100%;margin-top:16px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import data</button><h2>Google Sheet sync</h2><button class="row" data-act="sy-open"><span class="body"><span>${canSync()&&SY.on?'Connected to your Google Sheet':'Save to your own Google Sheet'}</span><small id="syStat">${esc(syText())}</small></span><span class="ghost">${canSync()&&SY.on?'Open':'Set up'}</span></button>`;
   chartData=chartSeries();return h;
 }
@@ -585,7 +590,7 @@ function vHabit(){
   ${isFlex(x)?'':`<h2>By weekday, last 90 days</h2><div class="card2">${bars(wdays.map(w=>({...w,c:l.color})))}</div>`}
   <h2>Habit journey</h2><div class="card2" style="--c:${esc(l.color)}"><div class="jr" style="margin-top:0"><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span><span>${nx?`next milestone: ${nx} ${unitW(x,nx)}`:'top of the ladder'}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
   <div class="badges">${ladder(x).map(mm=>`<b class="${mm<=bs?'on':mm===nx?'nx':''}${mm===FORMED&&!isFlex(x)?' star':''}">${mm}</b>`).join('')}</div></div>
-  <div class="acts"><button class="btn soft" data-act="edit" data-id="${esc(x.id)}">Edit habit</button><button class="btn soft" data-act="menu" data-id="${esc(x.id)}" data-k="${tk}">More…</button></div>`;
+  <div class="acts">${endKey(x)?`<button class="btn ${finished(x)?'sun':'soft'}" data-act="xopen" data-id="${esc(x.id)}">Extend</button>`:''}<button class="btn soft" data-act="edit" data-id="${esc(x.id)}">Edit habit</button><button class="btn soft" data-act="menu" data-id="${esc(x.id)}" data-k="${tk}">More…</button></div>`;
 }
 const CRANGES=[['7','7 days'],['14','14 days'],['30','30 days'],['40','40 days'],['90','90 days'],['180','6 months'],['365','1 year'],['all','All time']];
 function chartControls(hs){
@@ -636,9 +641,21 @@ function drawChart(){
 }
 
 /* ---------- celebration ---------- */
-function celebrate(it,big,txt){
+function extChoices(it){const r=it.repeat||{};
+  if(r.end==='after'){const c=Math.max(1,+r.count||1);return [['+7',c+7],['+30',c+30],['×2 ('+c*2+')',c*2]]}
+  if(r.end==='on'&&r.until)return [['+7 days',key(addD(parse(r.until),7))],['+30 days',key(addD(parse(r.until),30))],['+90 days',key(addD(parse(r.until),90))]];return []}
+function doneOf(it){const e=endKey(it);return Object.keys(S.days).filter(k=>k>=it.start&&k<=e&&complete(it,k)&&baseMatch(it,parse(k))).length}
+function celebrateFinish(it){const dp=dayProg(it,endKey(it)),tot=dp?dp.total:0,dn=doneOf(it);
+  celebrate(it,`${tot}<small>of ${tot} days</small>`,`You finished all ${tot} days of "${it.title}"! ${dn}/${tot} done. Keep going?`,
+   `<div class="cext">${extChoices(it).map(([l,v])=>`<button class="btn sun" data-act="cext" data-id="${esc(it.id)}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>
+    <div class="cext"><button class="btn soft" data-act="xopen" data-id="${esc(it.id)}">Custom…</button><button class="btn soft" data-act="cfin" data-id="${esc(it.id)}">Let it finish</button></div>`)}
+function applyExt(id,v){const it=S.items[id];if(!it)return;const r=it.repeat||{};
+  if(r.end==='after')write('items',id,{...it,noExtAsk:false,repeat:{...r,count:+v}});else write('items',id,{...it,noExtAsk:false,repeat:{...r,until:v}});
+  toast(r.end==='after'?'Extended to '+v+' times':'Extended until '+fmt(v,{day:'numeric',month:'short'}))}
+function celebrate(it,big,txt,acts){
   const c=listOf(it).color;$('#cele').style.setProperty('--c',c);
   $('#cNum').innerHTML=big;$('#cTxt').textContent=txt;
+  $('#cAct').innerHTML=acts||'<button class="btn sun" data-act="cclose">Keep going</button>';
   const box=$('#cele');box.querySelectorAll('.cf').forEach(x=>x.remove());
   for(let i=0;i<28;i++){const f=document.createElement('i');f.className='cf';f.style.left=Math.random()*100+'%';f.style.background=COLORS[i%COLORS.length];f.style.animationDelay=(Math.random()*.5)+'s';box.appendChild(f)}
   box.classList.add('on');
@@ -798,6 +815,7 @@ function toggle(id,k,a){
   const day={...(S.days[k]||{}),h:{...((S.days[k]||{}).h||{})}};if(v)day.h[id]=v;else delete day.h[id];
   write('days',k,day);
   if(isH(it)&&!oneOff(it)){memo={};const st1=streak(it),tot1=totalDone(it),u=isFlex(it)?'week':'day';
+    if(n<tg&&v>=tg&&endKey(it)===k&&!it.noExtAsk){celebrateFinish(it);return}
     if(tot0<FORMED&&tot1>=FORMED)celebrate(it,`${FORMED}<small>days done</small>`,`Habit formed! "${it.title}" is part of who you are now.`);
     else if(st1>st0&&ladder(it).includes(st1)){const nx=nextMs(it,st1).nx;celebrate(it,`${st1}<small>${unitW(it,st1)} in a row</small>`,`${st1}-${u} milestone for "${it.title}"!${nx?` Next: ${nx} ${unitW(it,nx)}.`:' You reached the top of the ladder.'}`)}}
 }
@@ -846,6 +864,9 @@ document.addEventListener('click',ev=>{
   else if(a==='raise'){write('items',id,{...S.items[id],target:+b.dataset.v,sugAt:todayK()});toast('Goal raised. Nice progress!')}
   else if(a==='later'){write('items',id,{...S.items[id],sugAt:todayK()})}
   else if(a==='cclose')$('#cele').classList.remove('on');
+  else if(a==='cext'){$('#cele').classList.remove('on');applyExt(id,b.dataset.v)}
+  else if(a==='cfin'){$('#cele').classList.remove('on');write('items',id,{...S.items[id],noExtAsk:true});toast('Finished. You can still extend it any time from ⋯')}
+  else if(a==='xopen'){ev.preventDefault();ev.stopPropagation();$('#cele').classList.remove('on');openMenu(id,'');M.ext=true;drawMenu()}
   else if(a==='menu')openMenu(id,b.dataset.k);
   else if(a==='new')openEditor(null,null,view==='list'?curList:null);
   else if(a==='newIn')openEditor(null,b.dataset.k,curList);
@@ -876,8 +897,8 @@ function menuAct(a,b){
   else if(a==='m-ext'){M.ext=!M.ext;drawMenu()}
   else if(a==='m-extq'){const n=$('#mExtN'),dd0=$('#mExtD');if(n){n.value=b.dataset.v;const l=$('#mExtL');if(l)l.textContent=b.dataset.v}else if(dd0)dd0.value=b.dataset.v}
   else if(a==='m-exts'){const r=it.repeat||{},n=$('#mExtN'),dt=$('#mExtD');
-    if(n){const v=Math.round(+n.value||0);if(v<=(+r.count||1)){toast('Pick a number bigger than '+(r.count||1));return}write('items',id,{...it,repeat:{...r,count:v}});closeMenu();toast('Extended to '+v+' times')}
-    else if(dt){if(!dt.value||dt.value<=r.until){toast('Pick a date after the current end');return}write('items',id,{...it,repeat:{...r,until:dt.value}});closeMenu();toast('Extended until '+fmt(dt.value,{day:'numeric',month:'short'}))}}
+    if(n){const v=Math.round(+n.value||0);if(v<=(+r.count||1)){toast('Pick a number bigger than '+(r.count||1));return}write('items',id,{...it,noExtAsk:false,repeat:{...r,count:v}});closeMenu();toast('Extended to '+v+' times')}
+    else if(dt){if(!dt.value||dt.value<=r.until){toast('Pick a date after the current end');return}write('items',id,{...it,noExtAsk:false,repeat:{...r,until:dt.value}});closeMenu();toast('Extended until '+fmt(dt.value,{day:'numeric',month:'short'}))}}
   else if(a==='m-cats'){M.cats=!M.cats;drawMenu()}
   else if(a==='m-cv'){write('items',id,{...it,cat:b.dataset.c});closeMenu();toast(b.dataset.c?'Category changed':'Category removed')}
   else if(a==='m-mv'){write('items',id,{...it,list:b.dataset.l});closeMenu();toast('Moved to '+(S.lists[b.dataset.l]||{}).name)}
