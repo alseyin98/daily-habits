@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daily habits</title>
+<title>Daily habits App Apk</title>
 <meta name="claude:search" content="A personal habits and tasks app prototype organised into lists. Each habit or task has a title, details, an optional time and a repeat rule; tasks can have no date or a deadline, and habits have streak milestones (1, 3, 7, 14 days and up), badges, a 60-day habit journey and celebrations. Phone-first layout with an orange header, progress ring and bottom tabs, similar to TickTick, Streaks or Google Tasks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -118,6 +118,7 @@ main{padding-bottom:110px}
 .last{color:var(--sun);font-weight:800}
 .cext{display:flex;gap:8px;margin-top:8px}.cext .btn{flex:1;min-height:46px;padding:0 8px}
 .extb{color:var(--sun);margin-right:14px;padding:6px 0}
+.row.lp{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -246,7 +247,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.15.0';
+const APP_VERSION='0.16.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -428,8 +429,9 @@ function row(it,opts={}){
   if(isFlex(it))meta.push(`${weekDone(it,parse(k||todayK()))}/${it.repeat.per||1} this week`);
   if(opts.inList)meta.push(esc(repeatText(it)));
   else if(isH(it)&&!oneOff(it)){const st=streak(it),{nx,prev}=nextMs(it,st);
-    meta.push(st?`${st}-${isFlex(it)?'week':'day'} streak`:'Start your streak');
+    {const bs=bestStreak(it);meta.push((st?`${st}-${isFlex(it)?'week':'day'} streak`:'Start your streak')+(bs>st?` · best ${bs}`:''))}
     if(nx){meta.push(`next: ${nx} ${unitW(it,nx)}`);bar=`<span class="pb" aria-hidden="true"><i style="width:${Math.round((st-prev)/(nx-prev)*100)}%"></i></span>`}}
+  if(!isH(it)&&!oneOff(it)&&!opts.inList&&!opts.over){const st=streak(it),bs=bestStreak(it);if(st||bs)meta.push(`${st} in a row${bs>st?` · best ${bs}`:''}`)}
   const du=!isH(it)?dueText(it):'';if(du)meta.push(du);
   const sub=isH(it)&&it.anchor?'After '+esc(it.anchor.replace(/^after\s+/i,'')):(it.details?esc(it.details):'');
   let h=`<div class="row${ok&&!opts.inList?' done':''}${sk?' skip':''}" style="--c:${esc(l.color)}">
@@ -478,7 +480,7 @@ function vLists(){
     if(reorder)return rrow(x.id,x.name,plural(hn,'habit')+' · '+plural(c.length-hn,'task'),x.color,'list');
     return `<button class="row" data-act="open" data-id="${esc(x.id)}"><span class="dot" style="--c:${esc(x.color)};width:18px;height:18px;margin:0 6px"></span><span class="body">${esc(x.name)}<small>${plural(hn,'habit')} · ${plural(c.length-hn,'task')}</small></span><span class="ghost">Open</span></button>`}).join('')+'</div>':`<div class="empty">No lists yet. Make one for each area of your life, like Health, Work or Study.</div>`)
    +`<h2>New list</h2><form class="addf" id="newList"><input id="lIn" placeholder="List name" autocomplete="off" aria-label="List name"><button class="btn sun">Create</button></form>`
-   +`<div class="lh" style="margin-top:30px"><h3>Categories</h3></div><p style="color:var(--mut);font-size:14px;margin:6px 0 0">What kind of thing each habit or task is. Tap one to rename, recolour or delete it.</p><h2>Your categories</h2>`+cats().map(c=>{const n=its.filter(i=>i.cat===c.id).length;return `<button class="row" data-act="copen" data-id="${esc(c.id)}"><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(c)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost">Edit</span></button>`}).join('')
+   +`<div class="lh" style="margin-top:30px"><h3>Categories</h3></div><p style="color:var(--mut);font-size:14px;margin:6px 0 0">What kind of thing each habit or task is. Tap one to rename, recolour or delete it. Press and hold to drag it into a new order.</p><h2>Your categories</h2>`+'<div class="rsec">'+cats().map(c=>{const n=its.filter(i=>i.cat===c.id).length;return `<button class="row lp" data-act="copen" data-id="${esc(c.id)}" data-rid="${esc(c.id)}" data-kind="cat" data-lp><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(c)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost">Edit</span></button>`}).join('')+'</div>'
    +`<h2>New category</h2><form class="addf" id="newCat"><input id="cIn" placeholder="e.g. Spiritual, Creative" autocomplete="off" aria-label="Category name"><button class="btn sun">Create</button></form>`;
 }
 function vList(){
@@ -531,7 +533,8 @@ function vStats(){
     h+=`<h2>Progress table</h2><div class="seg rng" role="group" aria-label="Days in table">${[7,14,30].map(v=>`<button type="button" aria-pressed="${tblN===v}" data-act="tbln" data-v="${v}">${v} days</button>`).join('')}</div>
     <div class="ptw"><table class="ptab"><thead><tr><th scope="col">Day</th>${hs.map(x=>`<th scope="col" title="${esc(x.title)}"><span class="dot" style="--c:${esc(listOf(x).color)}"></span>${esc(x.title)}</th>`).join('')}<th scope="col">Day %</th></tr></thead>
     <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${tot.map(([a,b])=>`<td>${b?Math.round(a/b*100)+'%':'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>
-    <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>skipped</span><span style="margin-left:auto">Tap a cell to tick or untick</span></p>`}
+    <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>skipped</span><span style="margin-left:auto">Tap a cell to tick or untick</span></p>
+    <button class="btn soft" style="width:100%;margin-top:10px" data-act="ptcopy">Copy table for Google Sheets</button>`}
   }}
   // patterns
   const wd=[1,2,3,4,5,6,0].map(x=>({l:WN[x],v:avg(ser.filter(s=>parse(s.k).getDay()===x).map(s=>s.v))}));
@@ -701,6 +704,7 @@ function drawEditor(){
   ${!H?`<label for="eDue">Deadline (optional)</label><div class="inl"><input type="date" id="eDue" value="${esc(e.due)}">${e.due?'<button type="button" class="ghost" data-act="nodue">Clear</button>':''}</div><p class="hint">A deadline is when it must be done by. The task shows a warning as the date gets close.</p>`:''}
   ${!H&&!nd?`<div class="lb">If I miss it</div><div class="seg">${[['carry','Carry over until done'],['let','Let it go']].map(([v,t])=>`<button type="button" aria-pressed="${e.missed===v}" data-act="missed" data-v="${v}">${t}</button>`).join('')}</div>`:''}
   ${H?`<label>Daily goal</label><div class="two"><input type="number" id="eTg" min="1" max="999" value="${esc(e.target||1)}" aria-label="Goal amount"><input type="text" id="eGU" value="${esc(e.unit)}" placeholder="unit, e.g. glasses (optional)" aria-label="Goal unit"></div><p class="hint">Start small. After 2 steady weeks the app suggests raising it.</p>
+  ${(r.unit!=='none'&&(r.end==='after'||r.end==='on'))?`<label class="tick"><input type="checkbox" id="eAsk"${e.noExtAsk?'':' checked'}><span>Ask me to extend when it ends<small>Shows the "Keep going?" choices when you tick the last day. "Let it finish" turns this off.</small></span></label>`:''}
   <label class="tick"><input type="checkbox" id="eFg"${e.forgive!==false?' checked':''}><span>Forgiving streak<small>One missed ${r.unit==='flex'?'week':'day'} won't break it. Two in a row will.</small></span></label>`:''}
   <div class="acts">${e.id?`<button type="button" class="del" data-act="idel">${delArm?'Tap again to delete':'Delete'}</button>`:''}<button type="button" class="btn soft" data-act="close">Cancel</button><button class="btn sun">Save</button></div>`;
 }
@@ -724,6 +728,7 @@ function syncForm(){
   if(v('#eUntil'))r.until=v('#eUntil');if(v('#eCount')!==null)r.count=Math.max(1,+v('#eCount')||1);
   if(v('#eTg')!==null)e.target=Math.max(1,+v('#eTg')||1);if(v('#eGU')!==null)e.unit=v('#eGU').trim();
   if($('#eFg'))e.forgive=$('#eFg').checked;
+  if($('#eAsk'))e.noExtAsk=!$('#eAsk').checked;
 }
 const closeEd=()=>{$('#sheet').classList.remove('on');editing=null};
 function saveItem(){
@@ -737,7 +742,7 @@ function saveItem(){
   const o={kind:e.kind,cat:e.cat||'',title:e.title.trim(),details:e.details.trim(),anchor:H?(e.anchor||'').trim():'',list,time:nd?'':(e.time||''),remind:!nd&&e.time?e.remind:'none',
     start:nd?'':e.start,repeat:rep,due:H?'':(e.due||''),missed:H?'let':e.missed,forgive:H?e.forgive!==false:false,
     target:H?Math.max(1,+e.target||1):1,unit:H?(e.unit||''):'',created:e.created||new Date().toISOString(),order:e.order??Date.now()};
-  if(e.sugAt)o.sugAt=e.sugAt;if(!H&&e.done&&nd)o.done=true;
+  if(e.sugAt)o.sugAt=e.sugAt;if(!H&&e.done&&nd)o.done=true;if(H&&e.noExtAsk)o.noExtAsk=true;
   write('items',e.id||uid(),o);closeEd();toast(e.id?'Saved':(H?'Habit added':'Task added'));
 }
 
@@ -787,9 +792,22 @@ function catAct(a,b){if(!C)return;const c=cats().find(x=>x.id===C.id);
 
 /* ---------- drag to reorder ---------- */
 let drag=null;
-function saveOrder(kind,ids){const col=kind==='list'?'lists':'items';const vals=ids.map(id=>+(S[col][id]||{}).order||0).sort((a,b)=>a-b);
+function saveOrder(kind,ids){
+  if(kind==='cat'){const all=cats(),vals=ids.map(id=>(all.find(c=>c.id===id)||{}).order||0).sort((a,b)=>a-b);for(let i=1;i<vals.length;i++)if(vals[i]<=vals[i-1])vals[i]=vals[i-1]+1;
+    ids.forEach((id,i)=>{const c=all.find(x=>x.id===id);if(c&&c.order!==vals[i])write('cats',id,{...(S.cats[id]||{}),order:vals[i]},1)});render();return}
+  const col=kind==='list'?'lists':'items';const vals=ids.map(id=>+(S[col][id]||{}).order||0).sort((a,b)=>a-b);
   for(let i=1;i<vals.length;i++)if(vals[i]<=vals[i-1])vals[i]=vals[i-1]+1;
   ids.forEach((id,i)=>{if(S[col][id]&&S[col][id].order!==vals[i])write(col,id,{...S[col][id],order:vals[i]},1)});render()}
+let lp=null,lpUsed=false;
+document.addEventListener('pointerdown',ev=>{const t=ev.target.closest('[data-lp]');if(!t||drag)return;const x0=ev.clientX,y0=ev.clientY;
+  lp={t,x0,y0,timer:setTimeout(()=>{const r=t.getBoundingClientRect();drag={row:t,sec:t.parentElement,grab:y0-r.top,start:t.dataset.rid,y:y0,moved:false};lpUsed=true;
+    t.classList.add('drag');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}try{t.setPointerCapture(ev.pointerId)}catch(e){}},450)}});
+document.addEventListener('pointermove',ev=>{if(lp&&!drag&&(Math.abs(ev.clientX-lp.x0)>8||Math.abs(ev.clientY-lp.y0)>8)){clearTimeout(lp.timer);lp=null}});
+document.addEventListener('pointerup',()=>{if(lp){clearTimeout(lp.timer);lp=null}},true);
+document.addEventListener('pointercancel',()=>{if(lp){clearTimeout(lp.timer);lp=null}},true);
+document.addEventListener('touchmove',ev=>{if(drag)ev.preventDefault()},{passive:false});
+document.addEventListener('click',ev=>{if(lpUsed){lpUsed=false;ev.stopPropagation();ev.preventDefault()}},true);
+document.addEventListener('contextmenu',ev=>{if(ev.target.closest('[data-lp]'))ev.preventDefault()});
 document.addEventListener('pointerdown',ev=>{const g=ev.target.closest('[data-grip]');if(!g)return;ev.preventDefault();
   const row=g.closest('[data-rid]'),r=row.getBoundingClientRect();drag={row,sec:row.parentElement,grab:ev.clientY-r.top,start:row.dataset.rid,y:ev.clientY,moved:false};
   row.classList.add('drag');try{g.setPointerCapture(ev.pointerId)}catch(e){}});
@@ -830,6 +848,10 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;render();scrollTo(0,0)}
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
+  else if(a==='ptcopy'){const tb=$('.ptab');if(!tb)return;const clean=c=>{const bt=c.querySelector('button');let t=(bt?bt.textContent:c.textContent).replace(/\s+/g,' ').trim();
+      if(bt&&!t){t=bt.classList.contains('no')?'missed':''}if(c.tagName==='TH'&&c.querySelector('small')){t=c.querySelector('small').textContent.trim()}return t};
+    const rows=[...tb.rows].map(tr=>[...tr.cells].map(clean).join('\t')).join('\n');
+    try{navigator.clipboard.writeText(rows).then(()=>toast('Copied. In Google Sheets, tap cell A1 and paste'),()=>toast('Copy was blocked'))}catch(e){toast('Copy was blocked')}}
   else if(a==='sy-open')syOpen();
   else if(a==='sy-copy'){const txt=GS_SCRIPT.replace('PASTE-YOUR-TOKEN-HERE',SY.token);try{navigator.clipboard.writeText(txt).then(()=>toast('Script copied, with your token inside'),()=>toast('Copy was blocked'))}catch(e){toast('Copy was blocked')}}
   else if(a==='sy-go'){const u=($('#syUrl').value||'').trim(),er=$('#syErr');if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){er.textContent='Paste the Web app URL. It starts with https://script.google.com/';return}
