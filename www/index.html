@@ -176,6 +176,7 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 details.some details.some{margin:8px 0 0 12px;padding-left:10px;border-left:3px solid var(--line)}details.some details.some summary{font-size:14px;min-height:38px}
 .stabs button{font-size:13px;padding:0 2px}
 .stier+.stier{margin-top:10px}.sth{font-weight:800;margin:2px 0 4px}.sth small{font-weight:600;color:var(--mut);font-size:12px;margin-left:6px}
+details.stier{margin-top:0}details.stier+.stier,.stier+details.stier{margin-top:10px}details.stier summary.sth{color:var(--ink);font-size:16px;min-height:40px}details.stier summary.sth::after{content:'›';margin-left:auto;padding-left:8px;font-size:20px;color:var(--mut);transition:transform .15s}details.stier[open]>summary.sth::after{transform:rotate(90deg)}
 .srow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 4.6em;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 0;border-top:1px solid var(--line);min-height:0}
 .sn{font-weight:800;overflow-wrap:anywhere}.sn small{display:block;font-size:12px;font-weight:600}
 .sbar{position:relative;height:14px;background:var(--bg);border-radius:7px;overflow:hidden}.sbar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
@@ -311,7 +312,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.26.0';
+const APP_VERSION='0.26.1';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -743,7 +744,7 @@ function streakRanking(hs){
       <span class="sbar"><i class="sb" style="width:${Math.round(r.bs/mx*100)}%"></i><i class="sc" style="width:${Math.round(r.st/mx*100)}%"></i></span>
       <span class="sv"><b>${srMode==='best'?r.bs:r.st}</b><small>${srMode==='best'?`now ${r.st}`:`best ${r.bs}`} ${u}${(srMode==='best'?r.st:r.bs)===1?'':'s'}</small></span></button>`};
   const tiers=[['🔥 Strong','30 days or more',r=>r.days>=30],['💪 Building','7 to 29 days',r=>r.days>=7&&r.days<30],['🌱 Starting','1 to 6 days',r=>r.days>=1&&r.days<7],['↺ Restart','no current streak',r=>r.days===0]];
-  const body=srMode==='best'?rows.map(one).join(''):tiers.map(([n,sub,f])=>{const g=rows.filter(f);return g.length?`<div class="stier"><div class="sth">${n}<small>${sub} · ${plural(g.length,'habit')}</small></div>${g.map(one).join('')}</div>`:''}).join('');
+  const body=srMode==='best'?(()=>{const gs=[];for(const r of rows){if(!r.bs)continue;const u=r.flex?'week':'day',k=r.bs+u;let g=gs.find(x=>x.k===k);if(!g){if(gs.length>=10)continue;g={k,v:r.bs,u,a:[]};gs.push(g)}g.a.push(r)}return gs.length?gs.map((g,i)=>`<div class="stier"><div class="sth">#${i+1} · ${plural(g.v,g.u)}<small>${plural(g.a.length,'habit')}</small></div>${g.a.map(one).join('')}</div>`).join(''):'<p class="leg" style="margin:0"><span>No best streaks yet</span></p>'})():tiers.map(([n,sub,f])=>{const g=rows.filter(f);if(!g.length)return '';const hd=`${n}<small>${sub} · ${plural(g.length,'habit')}</small>`,fid=n.includes('Starting')?'sTs':n.includes('Restart')?'sTr':'';return fid?`<details class="stier some" id="${fid}"${openD[fid]?' open':''}><summary class="sth">${hd}</summary>${g.map(one).join('')}</details>`:`<div class="stier"><div class="sth">${hd}</div>${g.map(one).join('')}</div>`}).join('');
   return `<h2>Streak ranking</h2><div class="seg rng" role="group" aria-label="Sort by">${[['cur','Current streak'],['best','Best streak']].map(([v,l])=>`<button type="button" aria-pressed="${srMode===v}" data-act="srm" data-v="${v}">${l}</button>`).join('')}</div>
     <div class="card2" style="margin-top:10px">${body}<p class="leg" style="margin-top:8px"><span><i style="background:var(--go)"></i>current streak</span><span><i style="background:color-mix(in srgb,var(--go) 25%,var(--line))"></i>best streak</span><span style="margin-left:auto">tap a habit to open it</span></p></div>`}
 
@@ -1358,7 +1359,7 @@ function menuAct(a,b){
   else if(a==='m-d-no'){M.arm=false;drawMenu()}
   else if(a==='m-d-keep'||a==='m-d-all'){closeMenu();deleteItem(id,a==='m-d-all')}
 }
-document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(['dH','dT','aH','aT'].includes(ev.target.id))openD[ev.target.id]=ev.target.open},true);
+document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(['dH','dT','aH','aT','sTs','sTr'].includes(ev.target.id))openD[ev.target.id]=ev.target.open},true);
 document.addEventListener('change',ev=>{
   if(ev.target.id==='hcPick'){hcSel=ev.target.value;render();return}
   if(!editing||!ev.target.closest('#ed'))return;
