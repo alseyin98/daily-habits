@@ -34,7 +34,7 @@ header{background:var(--sun);color:#fff;padding:12px 0 22px}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:18px}
 </style>
 <header id="hdr"><div class="wrap">
-  <div class="nav"><button data-act="prev" aria-label="Previous day">‹</button><button data-act="next" aria-label="Next day">›</button><button class="t" data-act="today" id="toToday">Back to today</button></div>
+  <div class="nav"><button data-act="prev" aria-label="Previous day">‹</button><button data-act="next" aria-label="Next day">›</button><button class="t" data-act="today" id="toToday">Back to today</button><button class="t" type="button" id="accBtn" style="margin-left:auto" aria-label="Customize app colour">Colour</button></div>
   <div class="top"><h1 id="title">Today<small id="sub"></small></h1>
   <div class="ring"><svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle id="arc" cx="38" cy="38" r="32" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/></svg><b id="pct">0%</b></div></div>
 </div></header>
@@ -292,6 +292,26 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 </style>
 <div class="sheet" id="sheet"><form class="panel" id="ed" novalidate></form></div>
 <div class="sheet" id="msheet"><div class="panel menu" id="menu" role="menu"></div></div>
+<style>
+.swg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:16px}
+.swg button{aspect-ratio:1;min-height:0;border-radius:50%;background:var(--s);border:3px solid transparent}
+.swg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+</style>
+<div class="sheet" id="csheet" role="dialog" aria-label="App colour"><div class="panel"><h3>App colour</h3><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default orange</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
+<script>
+(()=>{const K='habits-accent',P=[['#ff6a3d','Orange'],['#f57c00','Amber'],['#e0a400','Gold'],['#d9541e','Rust'],['#d43c3c','Red'],['#c2185b','Raspberry'],['#e5427a','Pink'],['#ad1457','Berry'],['#9c27b0','Violet'],['#a24bf0','Purple'],['#5e35b1','Grape'],['#6a4cff','Indigo'],['#3d7bff','Blue'],['#1e88e5','Sky'],['#0288d1','Ocean'],['#0f9d9a','Teal'],['#00897b','Sea'],['#19a35b','Green'],['#43a047','Leaf'],['#7cb342','Lime'],['#8d6e63','Mocha'],['#6d4c41','Brown'],['#546e7a','Slate'],['#37474f','Charcoal']];
+const st=document.createElement('style');document.head.appendChild(st);
+const apply=c=>{st.textContent=c?`:root{--sun:light-dark(${c},color-mix(in srgb,${c} 82%,#000))}`:''};
+let cur='';try{cur=localStorage.getItem(K)||''}catch(e){}apply(cur);
+const sh=document.getElementById('csheet'),g=document.getElementById('swg');
+const draw=()=>{g.innerHTML=P.map(([c,n])=>`<button type="button" style="--s:${c}" aria-label="${n}" aria-pressed="${c===cur}" data-c="${c}"></button>`).join('')};
+const save=c=>{cur=c;try{c?localStorage.setItem(K,c):localStorage.removeItem(K)}catch(e){}apply(c);draw()};
+document.getElementById('accBtn').addEventListener('click',e=>{e.stopPropagation();draw();sh.classList.add('on')});
+g.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-c]');if(b)save(b.dataset.c)});
+document.getElementById('cReset').addEventListener('click',e=>{e.stopPropagation();save('')});
+document.getElementById('cDone').addEventListener('click',e=>{e.stopPropagation();sh.classList.remove('on')});
+sh.addEventListener('click',e=>{if(e.target===sh){e.stopPropagation();sh.classList.remove('on')}});})();
+</script>
 
 <script>
 {
@@ -312,7 +332,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.26.2';
+const APP_VERSION='0.27.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
