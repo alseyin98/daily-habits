@@ -282,7 +282,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.21.0';
+const APP_VERSION='0.22.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -310,7 +310,11 @@ function ensureList(){const l=lists();if(l.length)return l[0].id;write('lists','
 
 /* ---------- categories ---------- */
 function cats(){const m={};DEFCATS.forEach(([id,name,color],i)=>m[id]={id,name,color,order:i,def:true});for(const[id,c]of Object.entries(S.cats))m[id]={...(m[id]||{order:100}),...c,id};return Object.values(m).filter(c=>!c.hidden).sort((a,b)=>(a.order||0)-(b.order||0))}
-const catOf=it=>it.cat?cats().find(c=>c.id===it.cat):null;
+const catIds=it=>Array.isArray(it.cats)?it.cats.filter(Boolean):(it.cat?[it.cat]:[]);
+const hasCat=(it,id)=>id==='none'?!catIds(it).filter(c=>cats().some(x=>x.id===c)).length:catIds(it).includes(id);
+const catsOf=it=>catIds(it).map(id=>cats().find(c=>c.id===id)).filter(Boolean);
+const catOf=it=>catsOf(it)[0]||null;
+const NOCAT={id:'none',name:'No category',color:'#8a86a0'};
 const tag=c=>c?`<span class="tag" style="--t:${esc(c.color)}">${esc(c.name)}</span>`:'';
 
 /* ---------- repeats ---------- */
@@ -422,7 +426,7 @@ function render(){
   $('#title').firstChild.nodeValue=name;
   $('#sub').textContent=d.toLocaleDateString(undefined,{weekday:Math.abs(diff)<=1?'long':undefined,day:'numeric',month:'long',year:'numeric'});
   $('#toToday').style.visibility=diff===0?'hidden':'visible';
-  const its=allItems().filter(it=>occurs(it,d)&&(filter==='all'||it.list===filter)&&(catF==='all'||it.cat===catF));
+  const its=allItems().filter(it=>occurs(it,d)&&(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF)));
   const act=its.filter(it=>!skipped(it,sel)),dn=act.filter(it=>complete(it,sel)).length,p=act.length?Math.round(dn/act.length*100):0;
   $('#arc').style.strokeDashoffset=201-201*p/100;$('#pct').textContent=p+'%';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view||(view==='list'&&b.dataset.v==='lists')||(view==='habit'&&b.dataset.v==='stats')));
@@ -457,13 +461,13 @@ function dayProg(it,k){
   return memo[m0]=kd<s?null:{idx,total:n};
 }
 function row(it,opts={}){
-  if(reorder&&!opts.over){const ct=catOf(it);return rrow(it.id,it.title,[it.time?esc(it.time):'',ct?tag(ct):'',esc(repeatText(it))].filter(Boolean).join(' · '),listOf(it).color,'item')}
+  if(reorder&&!opts.over){return rrow(it.id,it.title,[it.time?esc(it.time):'',catsOf(it).map(tag).join(' '),esc(repeatText(it))].filter(Boolean).join(' · '),listOf(it).color,'item')}
   const k=opts.k!==undefined?opts.k:sel,n=it.start?count(it.id,k):(it.done?1:0),tg=target(it),ok=complete(it,k),l=listOf(it),sk=!opts.inList&&k&&skipped(it,k),meta=[];
   let bar='';
   if(isH(it)&&!finished(it)&&endKey(it)&&endKey(it)===(opts.inList?todayK():k))meta.push('<b class="last">Last day</b>');
   if(finished(it))meta.push(finLabel(it));else{const dp=dayProg(it,opts.inList?todayK():k);if(dp)meta.push(`<b class="pd">${dp.idx}/${dp.total}</b>`)}
   if(sk)meta.push('Skipped');
-  const ct=catOf(it);if(ct)meta.push(tag(ct));
+  {const cs=catsOf(it);if(cs.length)meta.push(cs.map(tag).join(' '))}
   if(opts.over)meta.push((oneOff(it)?'From ':'Missed ')+esc(fmt(k,{weekday:'short',day:'numeric',month:'short'})));
   if(filter==='all'&&!opts.inList)meta.push(esc(l.name));
   if(tg>1)meta.push(`${n}/${tg}${it.unit?' '+esc(it.unit):''}`);
@@ -487,19 +491,19 @@ function row(it,opts={}){
   return h;
 }
 function chips(){const l=lists();if(l.length<2)return '';return `<div class="chips">${[{id:'all',name:'All lists'},...l].map(x=>`<button aria-pressed="${filter===x.id}" data-act="filter" data-id="${esc(x.id)}">${x.color?`<span class="dot" style="--c:${esc(x.color)}"></span>`:''}${esc(x.name)}</button>`).join('')}</div>`}
-function catChips(){const used=new Set(allItems().map(i=>i.cat).filter(Boolean)),cs=cats().filter(c=>used.has(c.id));if(!cs.length)return '';
+function catChips(){const all=allItems(),used=new Set(all.flatMap(catIds)),cs=cats().filter(c=>used.has(c.id));if(!cs.length)return '';if(all.some(i=>hasCat(i,'none')))cs.push(NOCAT);
   return `<div class="chips cat">${[{id:'all',name:'All categories',color:'var(--ink)'},...cs].map(c=>`<button aria-pressed="${catF===c.id}" data-act="catf" data-id="${esc(c.id)}" style="--t:${esc(c.color)}">${esc(c.name)}</button>`).join('')}</div>`}
 function overdue(noFilter){
   const t=parse(todayK()),out=[];
   for(const it of allItems()){
-    if(isH(it)||!it.start||(it.missed||'carry')!=='carry'||(!noFilter&&((filter!=='all'&&it.list!==filter)||(catF!=='all'&&it.cat!==catF))))continue;
+    if(isH(it)||!it.start||(it.missed||'carry')!=='carry'||(!noFilter&&((filter!=='all'&&it.list!==filter)||(catF!=='all'&&!hasCat(it,catF)))))continue;
     if(oneOff(it)){if(it.start<todayK()&&!complete(it,it.start))out.push([it,it.start]);continue}
     for(let i=1,d=addD(t,-1);i<=60;i++,d=addD(d,-1)){const k=key(d);if(k<it.start)break;if(occurs(it,d)&&!skipped(it,k)){if(!complete(it,k))out.push([it,k]);break}}
   }
   return out;
 }
 function vToday(its){
-  let h=chips()+catChips();const isT=sel===todayK(),inF=it=>(filter==='all'||it.list===filter)&&(catF==='all'||it.cat===catF);
+  let h=chips()+catChips();const isT=sel===todayK(),inF=it=>(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF));
   const hs=its.filter(isH);
   let ts=its.filter(x=>!isH(x));
   const some=allItems().filter(it=>!isH(it)&&!it.start&&inF(it));
@@ -521,7 +525,7 @@ function vLists(){
     if(reorder)return rrow(x.id,x.name,plural(hn,'habit')+' · '+plural(c.length-hn,'task'),x.color,'list');
     return `<button class="row" data-act="open" data-id="${esc(x.id)}"><span class="dot" style="--c:${esc(x.color)};width:18px;height:18px;margin:0 6px"></span><span class="body">${esc(x.name)}<small>${plural(hn,'habit')} · ${plural(c.length-hn,'task')}</small></span><span class="ghost">Open</span></button>`}).join('')+'</div>':`<div class="empty">No lists yet. Make one for each area of your life, like Health, Work or Study.</div>`)
    +`<h2>New list</h2><form class="addf" id="newList"><input id="lIn" placeholder="List name" autocomplete="off" aria-label="List name"><button class="btn sun">Create</button></form>`
-   +`<div class="lh" style="margin-top:30px"><h3>Categories</h3></div><p style="color:var(--mut);font-size:14px;margin:6px 0 0">What kind of thing each habit or task is. Tap one to rename, recolour or delete it. Press and hold to drag it into a new order.</p><h2>Your categories</h2>`+'<div class="rsec">'+cats().map(c=>{const n=its.filter(i=>i.cat===c.id).length;return `<button class="row lp" data-act="copen" data-id="${esc(c.id)}" data-rid="${esc(c.id)}" data-kind="cat" data-lp><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(c)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost">Edit</span></button>`}).join('')+'</div>'
+   +`<div class="lh" style="margin-top:30px"><h3>Categories</h3></div><p style="color:var(--mut);font-size:14px;margin:6px 0 0">What kind of thing each habit or task is (an item can have several). Items with none are grouped under No category. Tap one to rename, recolour or delete it. Press and hold to drag it into a new order.</p><h2>Your categories</h2>`+'<div class="rsec">'+cats().map(c=>{const n=its.filter(i=>hasCat(i,c.id)).length;return `<button class="row lp" data-act="copen" data-id="${esc(c.id)}" data-rid="${esc(c.id)}" data-kind="cat" data-lp><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(c)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost">Edit</span></button>`}).join('')+'</div>'+(()=>{const n=its.filter(i=>hasCat(i,'none')).length;return n?`<div class="row" style="opacity:.85"><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(NOCAT)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost" style="color:var(--mut)">Automatic</span></div>`:''})()
    +`<h2>New category</h2><form class="addf" id="newCat"><input id="cIn" placeholder="e.g. Spiritual, Creative" autocomplete="off" aria-label="Category name"><button class="btn sun">Create</button></form>`;
 }
 function vList(){
@@ -627,7 +631,7 @@ function habitDue(x,n){/* scheduled vs done over the last n finished days (today
 function categoryCompare(hs,n){
   const act=hs.filter(x=>!finished(x)||endKey(x)>=key(addD(parse(todayK()),-n)));if(!act.length)return '';
   const groups=[...cats().map(c=>({id:c.id,name:c.name,color:c.color})),{id:'',name:'No category',color:'#8a86a0'}].map(c=>{
-    const hh=act.filter(x=>(x.cat||'')===c.id).map(x=>({x,...habitDue(x,n)}));const due=hh.reduce((a,b)=>a+b.due,0),done=hh.reduce((a,b)=>a+b.done,0);
+    const hh=act.filter(x=>hasCat(x,c.id||'none')).map(x=>({x,...habitDue(x,n)}));const due=hh.reduce((a,b)=>a+b.due,0),done=hh.reduce((a,b)=>a+b.done,0);
     return {...c,hh,due,done,miss:due-done,v:due?done/due:-1}}).filter(g=>g.hh.length);
   if(!groups.length)return '';
   const ranked=groups.filter(g=>g.v>=0).sort((a,b)=>a.v-b.v||b.miss-a.miss),rest=groups.filter(g=>g.v<0);
@@ -647,7 +651,7 @@ let catChart=null,catHi=null;
 function catChartHtml(hs){
   const t=parse(todayK()),tk=todayK(),act=hs;let n;
   if(cRange==='all'){const st=act.map(i=>i.start).filter(Boolean).sort()[0];n=st?Math.max(7,Math.min(1095,dd(parse(st),t)+1)):30}else n=+cRange;
-  const groups=[...cats().map(c=>({id:c.id,name:c.name,color:c.color})),{id:'',name:'No category',color:'#8a86a0'}].map(g=>({...g,hh:act.filter(x=>(x.cat||'')===g.id)})).filter(g=>g.hh.length);
+  const groups=[...cats().map(c=>({id:c.id,name:c.name,color:c.color})),{id:'',name:'No category',color:'#8a86a0'}].map(g=>({...g,hh:act.filter(x=>hasCat(x,g.id||'none'))})).filter(g=>g.hh.length);
   if(groups.length<1)return '';
   const days=[];for(let i=n-1;i>=0;i--){const d=addD(t,-i);days.push({d,k:key(d)})}
   const raw=groups.map(g=>days.map(({d,k})=>{let sum=0,tot=0;for(const x of g.hh){if(k<x.start)continue;const c=complete(x,k);
@@ -738,7 +742,7 @@ function vStats(){
     const od=overdue(1).length,sm=tasks.filter(x=>!x.start&&!x.done).length,late=tasks.filter(x=>x.due&&x.due<tk&&!complete(x,x.start||'')).length;
     h+=`<h2>Tasks</h2><div class="big"><div><b>${done}</b><span>done in range</span></div><button type="button" class="tile" data-act="goover"><b class="${od+late?'warn':''}">${od+late}</b><span>overdue now ›</span></button><button type="button" class="tile" data-act="gosome"><b>${sm}</b><span>in Someday ›</span></button></div>`}
   // categories
-  const used=cats().filter(c=>all.some(i=>i.cat===c.id));
+  const used=cats().filter(c=>all.some(i=>hasCat(i,c.id)));
   h+=categoryCompare(hs,Math.min(n,90));
   // habits
   const actH=hs.filter(x=>!finished(x)),finH=hs.filter(finished);if(hGroup==='done'&&!finH.length)hGroup='active';
@@ -768,7 +772,7 @@ function vHabit(){
   const {nx}=nextMs(x,sk);
   return `<div class="lh"><button class="ghost" data-act="view" data-v="stats">‹ Stats</button></div>
   <div class="lh" style="--c:${esc(l.color)}"><span class="dot" style="width:20px;height:20px"></span><h3>${esc(x.title)}</h3></div>
-  <p class="lede">${c?tag(c)+' ':''}${esc(l.name)} · ${esc(repeatText(x))}${finished(x)?' · '+finLabel(x):(dp=>dp?` · <b>day ${dp.idx} of ${dp.total}</b>`:'')(dayProg(x,tk))}${x.time?' at '+esc(x.time):''}${x.anchor?' · after '+esc(x.anchor.replace(/^after\s+/i,'')):''}</p>
+  <p class="lede">${catsOf(x).map(tag).join(' ')}${catsOf(x).length?' ':''}${esc(l.name)} · ${esc(repeatText(x))}${finished(x)?' · '+finLabel(x):(dp=>dp?` · <b>day ${dp.idx} of ${dp.total}</b>`:'')(dayProg(x,tk))}${x.time?' at '+esc(x.time):''}${x.anchor?' · after '+esc(x.anchor.replace(/^after\s+/i,'')):''}</p>
   <div class="big four"><div><b>${sk}</b><span>${u} streak</span></div><div><b>${bs}</b><span>best streak</span></div><div><b>${pc(habitRate(x,30))}</b><span>last 30 days</span></div><div><b>${tot}</b><span>days done</span></div></div>
   <h2>Calendar</h2><div class="card2" style="--c:${esc(l.color)}"><div class="mnav"><button data-act="mon" data-v="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</b><button data-act="mon" data-v="1" aria-label="Next month">›</button></div>
   <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}${cal}</div>
@@ -871,11 +875,11 @@ function celebrate(it,big,txt,acts){
 /* ---------- editor ---------- */
 function openEditor(id,kind,list){
   const k0=kind||'habit',defStart=sel<todayK()?todayK():sel;
-  const def={kind:k0,cat:catF!=='all'?catF:'',newCat:false,title:'',details:'',anchor:'',list:list||(filter!=='all'?filter:(lists()[0]||{}).id||''),time:'',remind:'none',start:defStart,due:'',missed:'carry',forgive:true,repeat:{unit:k0==='habit'?'day':'none',every:1,days:[],per:3,end:'never',until:'',count:13},target:1,unit:''};
+  const def={kind:k0,cats:catF!=='all'&&catF!=='none'?[catF]:[],newCat:false,title:'',details:'',anchor:'',list:list||(filter!=='all'?filter:(lists()[0]||{}).id||''),time:'',remind:'none',start:defStart,due:'',missed:'carry',forgive:true,repeat:{unit:k0==='habit'?'day':'none',every:1,days:[],per:3,end:'never',until:'',count:13},target:1,unit:''};
   const base=id?{...def,...S.items[id],id}:def,r=base.repeat||{};
   editing={...base,nodate:!base.start,start:base.start||defStart,repeat:{unit:r.unit||'none',every:r.every||1,days:[...(r.days||[])],per:r.per||3,end:r.end||'never',until:r.until||'',count:r.count||13}};
   if(!editing.repeat.days.length)editing.repeat.days=[parse(editing.start).getDay()];
-  delArm=false;drawEditor();$('#sheet').classList.add('on');if(!id)setTimeout(()=>$('#eTitle')&&$('#eTitle').focus(),50);
+  editing.cats=id?catIds(S.items[id]||{}):[...(editing.cats||[])];delArm=false;drawEditor();$('#sheet').classList.add('on');if(!id)setTimeout(()=>$('#eTitle')&&$('#eTitle').focus(),50);
 }
 function drawEditor(){
   const e=editing,r=e.repeat,ls=lists(),rep=r.unit!=='none',H=e.kind==='habit',nd=!H&&e.nodate;
@@ -886,7 +890,7 @@ function drawEditor(){
   <label for="eDet">Details</label><textarea id="eDet" placeholder="Notes, steps, links… (optional)">${esc(e.details)}</textarea>
   ${H?`<label for="eAnc">Cue: after I…</label><input type="text" id="eAnc" value="${esc(e.anchor)}" placeholder="e.g. have my morning coffee" maxlength="60"><p class="hint">Linking a new habit to something you already do every day makes it stick faster.</p>`:''}
   <label for="eList">List</label><select id="eList">${ls.length?ls.map(l=>`<option value="${esc(l.id)}"${l.id===e.list?' selected':''}>${esc(l.name)}</option>`).join(''):'<option value="">Personal (new)</option>'}</select>
-  <div class="lb">Category</div><div class="chips cat" style="flex-wrap:wrap;overflow:visible;padding:0">${[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>`<button type="button" aria-pressed="${(e.cat||'')===c.id}" data-act="cat" data-c="${esc(c.id)}" style="--t:${esc(c.color)}">${esc(c.name)}</button>`).join('')}<button type="button" data-act="catnew" style="--t:var(--sun)">+ New</button></div>
+  <div class="lb">Categories <small style="color:var(--mut);font-weight:600">(pick one or more)</small></div><div class="chips cat" style="flex-wrap:wrap;overflow:visible;padding:0">${[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>`<button type="button" aria-pressed="${c.id?e.cats.includes(c.id):!e.cats.length}" data-act="cat" data-c="${esc(c.id)}" style="--t:${esc(c.color)}">${esc(c.name)}</button>`).join('')}<button type="button" data-act="catnew" style="--t:var(--sun)">+ New</button></div>
   ${e.newCat?`<div class="inl" style="margin-top:8px"><input type="text" id="eNewCat" placeholder="New category name" maxlength="30"><button type="button" class="btn sun" style="min-height:46px" data-act="catadd">Add</button></div>`:''}
   ${!H?`<div class="lb">When</div><div class="seg">${[['0','On a date'],['1','No date (someday)']].map(([v,t])=>`<button type="button" aria-pressed="${String(+e.nodate)===v}" data-act="nodate" data-v="${v}">${t}</button>`).join('')}</div>`:''}
   ${nd?'':`<label for="eTime">Time</label><div class="inl"><input type="time" id="eTime" value="${esc(e.time)}">${e.time?'<button type="button" class="ghost" data-act="notime">No time</button>':''}</div>
@@ -944,7 +948,7 @@ function saveItem(){
   if(!nd&&r.unit!=='none'&&r.end==='on'&&(!r.until||r.until<e.start)){toast('End date must be after the start');return}
   const list=e.list&&S.lists[e.list]?e.list:ensureList(),unit=nd?'none':r.unit;
   const rep={unit,every:r.every,days:unit==='week'?r.days:[],per:r.per,end:unit==='none'?'never':r.end,until:unit!=='none'&&r.end==='on'?r.until:'',count:r.count};
-  const o={kind:e.kind,cat:e.cat||'',title:e.title.trim(),details:e.details.trim(),anchor:H?(e.anchor||'').trim():'',list,time:nd?'':(e.time||''),remind:!nd&&e.time?e.remind:'none',
+  const ec=(e.cats||[]).filter(c=>cats().some(x=>x.id===c));const o={kind:e.kind,cats:ec,cat:ec[0]||'',title:e.title.trim(),details:e.details.trim(),anchor:H?(e.anchor||'').trim():'',list,time:nd?'':(e.time||''),remind:!nd&&e.time?e.remind:'none',
     start:nd?'':e.start,repeat:rep,due:H?'':(e.due||''),missed:H?'let':e.missed,forgive:H?e.forgive!==false:false,
     target:H?Math.max(1,+e.target||1):1,unit:H?(e.unit||''):'',created:e.created||new Date().toISOString(),order:e.order??Date.now()};
   if(e.sugAt)o.sugAt=e.sugAt;if(!H&&e.done&&nd)o.done=true;if(H&&e.noExtAsk)o.noExtAsk=true;
@@ -966,12 +970,12 @@ function drawMenu(){
   items.push(['m-dup','Duplicate']);
   {const r=it.repeat||{};if(!o&&(r.end==='after'||(r.end==='on'&&r.until)))items.push(['m-ext','Extend',finished(it)?'finished':r.end==='after'?(r.count||1)+' times':'until '+fmt(r.until,{day:'numeric',month:'short'})])}
   items.push(['m-lists','Move to list',listOf(it).name]);
-  items.push(['m-cats','Change category',(catOf(it)||{name:'None'}).name]);
+  items.push(['m-cats','Categories',catsOf(it).map(c=>c.name).join(', ')||'None']);
   items.push(['m-kind',isH(it)?'Change to task':'Change to habit']);
   if(!M.arm)items.push(['m-del','Delete','','red']);
   $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3><p style="margin:0 0 8px;color:var(--mut);font-size:14px">${esc(listOf(it).name)} · ${esc(repeatText(it))}${it.time?' at '+esc(it.time):''}</p>`+
    items.map(([a,tx,sm,c])=>`<button class="mi${c?' '+c:''}" role="menuitem" data-act="${a}">${esc(tx)}${sm?`<small>${esc(sm)}</small>`:''}</button>`+
-     (a==='m-ext'&&M.ext?extPanel(it):'')+(a==='m-cats'&&M.cats?[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>`<button class="mi sub" role="menuitem" data-act="m-cv" data-c="${esc(c.id)}">${c.id?tag(c):'None'}${(it.cat||'')===c.id?'<small>current</small>':''}</button>`).join(''):'')+(a==='m-lists'&&M.lists?lists().map(l=>`<button class="mi sub" role="menuitem" data-act="m-mv" data-l="${esc(l.id)}"><span class="dot" style="--c:${esc(l.color)};margin-right:10px"></span>${esc(l.name)}${l.id===it.list?'<small>current</small>':''}</button>`).join(''):'')).join('')+
+     (a==='m-ext'&&M.ext?extPanel(it):'')+(a==='m-cats'&&M.cats?[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>{const on=c.id?catIds(it).includes(c.id):!catIds(it).length;return `<button class="mi sub" role="menuitemcheckbox" aria-checked="${on}" data-act="m-cv" data-c="${esc(c.id)}">${c.id?tag(c):'None'}<small>${on?'✓':''}</small></button>`}).join(''):'')+(a==='m-lists'&&M.lists?lists().map(l=>`<button class="mi sub" role="menuitem" data-act="m-mv" data-l="${esc(l.id)}"><span class="dot" style="--c:${esc(l.color)};margin-right:10px"></span>${esc(l.name)}${l.id===it.list?'<small>current</small>':''}</button>`).join(''):'')).join('')+
    (M.arm?delChoices('m-d').replace('${KIND}',isH(it)?'habit':'task'):'')+`<button class="btn soft" style="width:100%;margin-top:14px" data-act="m-close">Close</button>`;
 }
 
@@ -984,7 +988,7 @@ function extPanel(it){const r=it.repeat||{};
 
 /* ---------- category editor ---------- */
 function openCat(id){C={id,arm:false};drawCat();$('#msheet').classList.add('on')}
-function drawCat(){const c=cats().find(x=>x.id===C.id);if(!c){closeMenu();return}const n=allItems().filter(i=>i.cat===c.id).length;
+function drawCat(){const c=cats().find(x=>x.id===C.id);if(!c){closeMenu();return}const n=allItems().filter(i=>hasCat(i,c.id)).length;
   $('#menu').innerHTML=`<h3>Edit category</h3><label class="lb" for="cName">Name</label><input type="text" id="cName" value="${esc(c.name)}" maxlength="30" style="width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px">
   <div class="lb">Colour</div><div class="seg">${[...new Set([...COLORS,'#0f9d9a','#d9541e',c.color])].map(x=>`<button type="button" style="width:40px;border-radius:50%;background:${esc(x)};border:3px solid ${x===(C.color||c.color)?'var(--ink)':'transparent'}" aria-label="Colour" data-act="c-col" data-c="${esc(x)}"></button>`).join('')}</div>
   <div class="acts"><button class="del" data-act="c-del">${C.arm?`Tap again to delete${n?' (its '+plural(n,'item')+' keep working)':''}`:'Delete'}</button><button class="btn soft" data-act="c-close">Cancel</button><button class="btn sun" data-act="c-save">Save</button></div>`}
@@ -1128,9 +1132,9 @@ document.addEventListener('click',ev=>{
   else if(a==='mon'){const m=parse(detMonth||key(new Date(new Date().getFullYear(),new Date().getMonth(),1)));detMonth=key(new Date(m.getFullYear(),m.getMonth()+ +b.dataset.v,1));render()}
   else if(a==='caltog'){toggle(detail,b.dataset.k,'tog')}
   else if(a==='copen')openCat(id);
-  else if(a==='cat'){syncForm();editing.cat=b.dataset.c;drawEditor()}
+  else if(a==='cat'){syncForm();const c=b.dataset.c;if(!c)editing.cats=[];else{const i=editing.cats.indexOf(c);i<0?editing.cats.push(c):editing.cats.splice(i,1)}drawEditor()}
   else if(a==='catnew'){syncForm();editing.newCat=true;drawEditor();setTimeout(()=>$('#eNewCat')&&$('#eNewCat').focus(),30)}
-  else if(a==='catadd'){syncForm();const v=($('#eNewCat')||{}).value;if(!v||!v.trim()){toast('Type a name first');return}const nid=uid();write('cats',nid,{name:v.trim(),color:COLORS[cats().length%COLORS.length],order:Date.now()});editing.cat=nid;editing.newCat=false;drawEditor()}
+  else if(a==='catadd'){syncForm();const v=($('#eNewCat')||{}).value;if(!v||!v.trim()){toast('Type a name first');return}const nid=uid();write('cats',nid,{name:v.trim(),color:COLORS[cats().length%COLORS.length],order:Date.now()});editing.cats=[...(editing.cats||[]),nid];editing.newCat=false;drawEditor()}
   else if(a==='tog'||a==='inc'||a==='dec')toggle(id,b.dataset.k||sel,a);
   else if(a==='move'){write('items',id,{...S.items[id],start:todayK()})}
   else if(a==='dismiss'){setSkip(id,b.dataset.k,true);toast('Dismissed')}
@@ -1175,7 +1179,7 @@ function menuAct(a,b){
     if(n){const v=Math.round(+n.value||0);if(v<=(+r.count||1)){toast('Pick a number bigger than '+(r.count||1));return}write('items',id,{...it,noExtAsk:false,repeat:{...r,count:v}});closeMenu();toast('Extended to '+v+' times')}
     else if(dt){if(!dt.value||dt.value<=r.until){toast('Pick a date after the current end');return}write('items',id,{...it,noExtAsk:false,repeat:{...r,until:dt.value}});closeMenu();toast('Extended until '+fmt(dt.value,{day:'numeric',month:'short'}))}}
   else if(a==='m-cats'){M.cats=!M.cats;drawMenu()}
-  else if(a==='m-cv'){write('items',id,{...it,cat:b.dataset.c});closeMenu();toast(b.dataset.c?'Category changed':'Category removed')}
+  else if(a==='m-cv'){const c=b.dataset.c;let l=catIds(it);if(!c)l=[];else l=l.includes(c)?l.filter(x=>x!==c):[...l,c];write('items',id,{...it,cats:l,cat:l[0]||''});M.cats=true;drawMenu()}
   else if(a==='m-mv'){write('items',id,{...it,list:b.dataset.l});closeMenu();toast('Moved to '+(S.lists[b.dataset.l]||{}).name)}
   else if(a==='m-kind'){const h=it.kind!=='habit';const n={...it,kind:h?'habit':'task'};
     if(!h){n.target=1;n.unit='';n.anchor='';n.missed='carry';n.forgive=false}else{n.forgive=true;n.due='';n.missed='let';if(!n.start)n.start=todayK();if(oneOff(n))n.repeat={...(it.repeat||{}),unit:'day',every:1,end:'never'}}
@@ -1199,7 +1203,7 @@ document.addEventListener('submit',ev=>{
   ev.preventDefault();const f=ev.target.id;
   if(f==='ed'){if(document.activeElement&&document.activeElement.id==='eNewCat'){const b=$('[data-act=catadd]');if(b)b.click();return}saveItem()}
   else if(f==='quick'){const v=$('#qIn').value.trim();if(!v)return;$('#qIn').value='';const list=filter!=='all'&&S.lists[filter]?filter:ensureList();
-    write('items',uid(),{kind:'task',cat:catF!=='all'?catF:'',title:v,details:'',anchor:'',list,time:'',remind:'none',start:sel,due:'',missed:'carry',forgive:false,repeat:{unit:'none',every:1,days:[],per:3,end:'never',until:'',count:13},target:1,unit:'',created:new Date().toISOString(),order:Date.now()});setTimeout(()=>$('#qIn')&&$('#qIn').focus(),0)}
+    write('items',uid(),{kind:'task',cats:catF!=='all'&&catF!=='none'?[catF]:[],cat:catF!=='all'&&catF!=='none'?catF:'',title:v,details:'',anchor:'',list,time:'',remind:'none',start:sel,due:'',missed:'carry',forgive:false,repeat:{unit:'none',every:1,days:[],per:3,end:'never',until:'',count:13},target:1,unit:'',created:new Date().toISOString(),order:Date.now()});setTimeout(()=>$('#qIn')&&$('#qIn').focus(),0)}
   else if(f==='newCat'){const v=$('#cIn').value.trim();if(!v)return;write('cats',uid(),{name:v,color:COLORS[cats().length%COLORS.length],order:Date.now()});toast('Category created')}
   else if(f==='newList'){const v=$('#lIn').value.trim();if(!v)return;write('lists',uid(),{name:v,color:COLORS[lists().length%COLORS.length],order:Date.now()});toast('List created')}
   else if(f==='renList'){const v=$('#rIn').value.trim();if(!v)return;write('lists',curList,{...S.lists[curList],name:v});toast('Renamed')}
@@ -1220,7 +1224,7 @@ function migrate(){
 }
 
 /* ---------- Google Sheet sync (Android app; claude.ai pages can't reach other sites) ---------- */
-const GS_SCRIPT="/**\n * Daily habits: Google Sheet sync backend.\n * Paste this whole file into Extensions > Apps Script of your Google Sheet,\n * set TOKEN to the token shown in the app, then Deploy > New deployment > Web app\n * (Execute as: Me, Who has access: Anyone) and paste the Web app URL into the app.\n */\nvar TOKEN = 'PASTE-YOUR-TOKEN-HERE';\nvar COLS = ['lists', 'cats', 'items', 'days'];\n\nfunction doGet(e) {\n  return out({ ok: true, app: 'daily-habits', note: 'Send POST requests from the app.' });\n}\n\nfunction doPost(e) {\n  var p = {};\n  try { p = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad request' }); }\n  if (p.token !== TOKEN) return out({ ok: false, error: 'wrong token' });\n  var lock = LockService.getScriptLock();\n  lock.waitLock(25000);\n  try {\n    if (p.action === 'ping') return out({ ok: true, app: 'daily-habits' });\n    if (p.action === 'pull') return out({ ok: true, data: readAll() });\n    if (p.action === 'push') {\n      var n = applyOps(p.ops || []);\n      try { refreshViews(); } catch (err) { /* readable tabs are optional */ }\n      return out({ ok: true, n: n });\n    }\n    return out({ ok: false, error: 'unknown action' });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction out(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction dataSheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sh = ss.getSheetByName('_data');\n  if (!sh) {\n    sh = ss.insertSheet('_data');\n    sh.getRange(1, 1, 1, 4).setValues([['collection', 'id', 'json', 'updated']]).setFontWeight('bold');\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\n\nfunction readRows() {\n  var sh = dataSheet();\n  var last = sh.getLastRow();\n  if (last \u003c 2) return [];\n  return sh.getRange(2, 1, last - 1, 4).getValues();\n}\n\nfunction readAll() {\n  var data = { lists: {}, cats: {}, items: {}, days: {} };\n  readRows().forEach(function (r) {\n    if (!data[r[0]]) return;\n    try { data[r[0]][r[1]] = JSON.parse(r[2]); } catch (err) {}\n  });\n  return data;\n}\n\nfunction applyOps(ops) {\n  var rows = readRows();\n  var index = {};\n  rows.forEach(function (r, i) { index[r[0] + '|' + r[1]] = i; });\n  var now = new Date().toISOString();\n  var n = 0;\n  ops.forEach(function (op) {\n    if (!op || COLS.indexOf(op.c) \u003c 0 || !op.i) return;\n    var k = op.c + '|' + op.i;\n    if (op.o === null || op.o === undefined) {\n      if (k in index) { rows[index[k]] = null; delete index[k]; }\n    } else {\n      var row = [op.c, String(op.i), JSON.stringify(op.o), now];\n      if (k in index) rows[index[k]] = row; else { index[k] = rows.length; rows.push(row); }\n    }\n    n++;\n  });\n  rows = rows.filter(function (r) { return r; });\n  var sh = dataSheet();\n  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 4).clearContent();\n  if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);\n  return n;\n}\n\n/* ---------- readable tabs (rebuilt after every change) ---------- */\nfunction refreshViews() {\n  var d = readAll();\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var listName = function (id) { return (d.lists[id] && d.lists[id].name) || ''; };\n  var catName = function (id) { return (d.cats[id] && d.cats[id].name) || (id ? id.charAt(0).toUpperCase() + id.slice(1) : ''); };\n  var rep = function (it) {\n    var r = it.repeat || {};\n    if (!it.start) return 'No date';\n    if (!r.unit || r.unit === 'none') return 'Once (' + it.start + ')';\n    var t = r.unit === 'flex' ? (r.per || 1) + 'x a week' : 'Every ' + (r.every > 1 ? r.every + ' ' : '') + r.unit + (r.every > 1 ? 's' : '');\n    if (r.unit === 'week' && r.days && r.days.length) t += ' on ' + r.days.map(function (x) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x]; }).join(', ');\n    if (r.end === 'after') t += ', ' + r.count + ' times';\n    if (r.end === 'on' && r.until) t += ', until ' + r.until;\n    return t;\n  };\n  var items = Object.keys(d.items).map(function (id) { var x = d.items[id]; x.id = id; return x; })\n    .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });\n\n  var v = ss.getSheetByName('Habits & tasks') || ss.insertSheet('Habits & tasks', 0);\n  v.clearContents();\n  var rows = [['Type', 'Title', 'List', 'Category', 'Repeats', 'Starts', 'Time', 'Daily goal', 'Deadline', 'Details']];\n  items.forEach(function (x) {\n    rows.push([x.kind === 'habit' ? 'Habit' : 'Task', x.title || '', listName(x.list), catName(x.cat), rep(x), x.start || '', x.time || '',\n      x.kind === 'habit' ? (x.target || 1) + (x.unit ? ' ' + x.unit : '') : '', x.due || '', x.details || '']);\n  });\n  v.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n  v.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');\n  v.setFrozenRows(1);\n\n  var habits = items.filter(function (x) { return x.kind === 'habit'; });\n  var p = ss.getSheetByName('Progress') || ss.insertSheet('Progress', 1);\n  p.clearContents();\n  var dates = Object.keys(d.days).sort().reverse();\n  var prow = [['Date'].concat(habits.map(function (h) { return h.title; }))];\n  dates.forEach(function (k) {\n    var day = d.days[k] || {}, h = day.h || {}, s = day.s || {};\n    prow.push([k].concat(habits.map(function (x) {\n      if (s[x.id]) return 'skipped';\n      var c = h[x.id] || 0, tg = x.target || 1;\n      return c ? (tg > 1 ? c + '/' + tg : '\u2713') : '';\n    })));\n  });\n  p.getRange(1, 1, prow.length, prow[0].length).setValues(prow);\n  p.getRange(1, 1, 1, prow[0].length).setFontWeight('bold');\n  p.setFrozenRows(1);\n  p.setFrozenColumns(1);\n}\n";
+const GS_SCRIPT="/**\n * Daily habits: Google Sheet sync backend.\n * Paste this whole file into Extensions > Apps Script of your Google Sheet,\n * set TOKEN to the token shown in the app, then Deploy > New deployment > Web app\n * (Execute as: Me, Who has access: Anyone) and paste the Web app URL into the app.\n */\nvar TOKEN = 'PASTE-YOUR-TOKEN-HERE';\nvar COLS = ['lists', 'cats', 'items', 'days'];\n\nfunction doGet(e) {\n  return out({ ok: true, app: 'daily-habits', note: 'Send POST requests from the app.' });\n}\n\nfunction doPost(e) {\n  var p = {};\n  try { p = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad request' }); }\n  if (p.token !== TOKEN) return out({ ok: false, error: 'wrong token' });\n  var lock = LockService.getScriptLock();\n  lock.waitLock(25000);\n  try {\n    if (p.action === 'ping') return out({ ok: true, app: 'daily-habits' });\n    if (p.action === 'pull') return out({ ok: true, data: readAll() });\n    if (p.action === 'push') {\n      var n = applyOps(p.ops || []);\n      try { refreshViews(); } catch (err) { /* readable tabs are optional */ }\n      return out({ ok: true, n: n });\n    }\n    return out({ ok: false, error: 'unknown action' });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction out(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction dataSheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sh = ss.getSheetByName('_data');\n  if (!sh) {\n    sh = ss.insertSheet('_data');\n    sh.getRange(1, 1, 1, 4).setValues([['collection', 'id', 'json', 'updated']]).setFontWeight('bold');\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\n\nfunction readRows() {\n  var sh = dataSheet();\n  var last = sh.getLastRow();\n  if (last \u003c 2) return [];\n  return sh.getRange(2, 1, last - 1, 4).getValues();\n}\n\nfunction readAll() {\n  var data = { lists: {}, cats: {}, items: {}, days: {} };\n  readRows().forEach(function (r) {\n    if (!data[r[0]]) return;\n    try { data[r[0]][r[1]] = JSON.parse(r[2]); } catch (err) {}\n  });\n  return data;\n}\n\nfunction applyOps(ops) {\n  var rows = readRows();\n  var index = {};\n  rows.forEach(function (r, i) { index[r[0] + '|' + r[1]] = i; });\n  var now = new Date().toISOString();\n  var n = 0;\n  ops.forEach(function (op) {\n    if (!op || COLS.indexOf(op.c) \u003c 0 || !op.i) return;\n    var k = op.c + '|' + op.i;\n    if (op.o === null || op.o === undefined) {\n      if (k in index) { rows[index[k]] = null; delete index[k]; }\n    } else {\n      var row = [op.c, String(op.i), JSON.stringify(op.o), now];\n      if (k in index) rows[index[k]] = row; else { index[k] = rows.length; rows.push(row); }\n    }\n    n++;\n  });\n  rows = rows.filter(function (r) { return r; });\n  var sh = dataSheet();\n  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 4).clearContent();\n  if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);\n  return n;\n}\n\n/* ---------- readable tabs (rebuilt after every change) ---------- */\nfunction refreshViews() {\n  var d = readAll();\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var listName = function (id) { return (d.lists[id] && d.lists[id].name) || ''; };\n  var catName = function (id) { return (d.cats[id] && d.cats[id].name) || (id ? id.charAt(0).toUpperCase() + id.slice(1) : ''); };\n  var rep = function (it) {\n    var r = it.repeat || {};\n    if (!it.start) return 'No date';\n    if (!r.unit || r.unit === 'none') return 'Once (' + it.start + ')';\n    var t = r.unit === 'flex' ? (r.per || 1) + 'x a week' : 'Every ' + (r.every > 1 ? r.every + ' ' : '') + r.unit + (r.every > 1 ? 's' : '');\n    if (r.unit === 'week' && r.days && r.days.length) t += ' on ' + r.days.map(function (x) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x]; }).join(', ');\n    if (r.end === 'after') t += ', ' + r.count + ' times';\n    if (r.end === 'on' && r.until) t += ', until ' + r.until;\n    return t;\n  };\n  var items = Object.keys(d.items).map(function (id) { var x = d.items[id]; x.id = id; return x; })\n    .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });\n\n  var v = ss.getSheetByName('Habits & tasks') || ss.insertSheet('Habits & tasks', 0);\n  v.clearContents();\n  var rows = [['Type', 'Title', 'List', 'Category', 'Repeats', 'Starts', 'Time', 'Daily goal', 'Deadline', 'Details']];\n  items.forEach(function (x) {\n    rows.push([x.kind === 'habit' ? 'Habit' : 'Task', x.title || '', listName(x.list), (x.cats && x.cats.length ? x.cats : [x.cat]).filter(String).map(catName).join(', '), rep(x), x.start || '', x.time || '',\n      x.kind === 'habit' ? (x.target || 1) + (x.unit ? ' ' + x.unit : '') : '', x.due || '', x.details || '']);\n  });\n  v.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n  v.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');\n  v.setFrozenRows(1);\n\n  var habits = items.filter(function (x) { return x.kind === 'habit'; });\n  var p = ss.getSheetByName('Progress') || ss.insertSheet('Progress', 1);\n  p.clearContents();\n  var dates = Object.keys(d.days).sort().reverse();\n  var prow = [['Date'].concat(habits.map(function (h) { return h.title; }))];\n  dates.forEach(function (k) {\n    var day = d.days[k] || {}, h = day.h || {}, s = day.s || {};\n    prow.push([k].concat(habits.map(function (x) {\n      if (s[x.id]) return 'skipped';\n      var c = h[x.id] || 0, tg = x.target || 1;\n      return c ? (tg > 1 ? c + '/' + tg : '\u2713') : '';\n    })));\n  });\n  p.getRange(1, 1, prow.length, prow[0].length).setValues(prow);\n  p.getRange(1, 1, 1, prow[0].length).setFontWeight('bold');\n  p.setFrozenRows(1);\n  p.setFrozenColumns(1);\n}\n";
 const SYNC_KEY='habits-sync';
 let SY={url:'',token:'',queue:[],last:'',status:'',on:false},syBusy=false,syTimer=null;
 try{Object.assign(SY,JSON.parse(localStorage.getItem(SYNC_KEY)||'{}'))}catch(e){}

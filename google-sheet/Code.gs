@@ -109,7 +109,7 @@ function refreshViews() {
   v.clearContents();
   var rows = [['Type', 'Title', 'List', 'Category', 'Repeats', 'Starts', 'Time', 'Daily goal', 'Deadline', 'Details']];
   items.forEach(function (x) {
-    rows.push([x.kind === 'habit' ? 'Habit' : 'Task', x.title || '', listName(x.list), catName(x.cat), rep(x), x.start || '', x.time || '',
+    rows.push([x.kind === 'habit' ? 'Habit' : 'Task', x.title || '', listName(x.list), (x.cats && x.cats.length ? x.cats : [x.cat]).filter(String).map(catName).join(', '), rep(x), x.start || '', x.time || '',
       x.kind === 'habit' ? (x.target || 1) + (x.unit ? ' ' + x.unit : '') : '', x.due || '', x.details || '']);
   });
   v.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
