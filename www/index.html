@@ -151,6 +151,7 @@ main{padding-bottom:110px}
 .cdet{background:var(--bg);border-radius:12px;padding:4px 10px;margin:0 0 8px}
 .cleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cleg button{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:0 10px;min-height:34px;font-size:13px;font-weight:800}
 .cleg button i{width:14px;height:4px;border-radius:2px;background:var(--c)}.cleg button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;border:2px dashed var(--sun);border-radius:14px;font-weight:800;color:var(--sun);cursor:pointer}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -279,7 +280,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.19.0';
+const APP_VERSION='0.20.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -749,7 +750,7 @@ function vStats(){
     <div class="jr"><span>Habit journey</span><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
     ${badgeRow(x)}<div class="strip">${st}</div><div class="open">${finished(x)?`<span class="extb" role="button" tabindex="0" data-act="xopen" data-id="${esc(x.id)}">Extend</span>`:''}Open habit page ›</div></button>`}).join(''):`<div class="empty">Add repeating habits to see stats.</div>`);
   h+=achievements(hs);
-  h+=`<h2>Backup</h2><button class="btn" style="width:100%;margin-top:6px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import data</button><h2>Google Sheet sync</h2><button class="row" data-act="sy-open"><span class="body"><span>${canSync()&&SY.on?'Connected to your Google Sheet':'Save to your own Google Sheet'}</span><small id="syStat">${esc(syText())}</small></span><span class="ghost">${canSync()&&SY.on?'Open':'Set up'}</span></button>`;
+  h+=`<h2>Backup</h2><button class="btn" style="width:100%;margin-top:6px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import old data</button><h2>Google Sheet sync</h2><button class="row" data-act="sy-open"><span class="body"><span>${canSync()&&SY.on?'Connected to your Google Sheet':'Save to your own Google Sheet'}</span><small id="syStat">${esc(syText())}</small></span><span class="ghost">${canSync()&&SY.on?'Open':'Set up'}</span></button>`;
   chartData=chartSeries();return statsLayout(h);
 }
 function vHabit(){
@@ -1023,6 +1024,26 @@ function endDrag(){if(!drag)return;const {row,sec,moved}=drag;drag=null;row.clas
   if(moved)saveOrder(row.dataset.kind,[...sec.children].filter(x=>x.dataset.rid).map(x=>x.dataset.rid))}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 
+/* ---------- import old data: add only, never delete or overwrite ---------- */
+function impParse(txt){let j;try{j=JSON.parse((txt||'').trim())}catch(err){return "That isn't valid data. Use the full text from Copy my data (JSON), or the saved file."}
+  if(!j||typeof j!=='object'||(!j.items&&!j.days))return 'No habits, tasks or history found in this data.';return j}
+function impPlan(j){const ok=k=>/^[\w-]{1,64}$/.test(k),ops=[],cnt={lists:0,cats:0,items:0,days:0,kept:0};
+  for(const col of ['lists','cats','items']){const o=j[col];if(!o||typeof o!=='object')continue;
+    for(const[k,v]of Object.entries(o)){if(!ok(k)||!v||typeof v!=='object'||v.hidden)continue;if(S[col][k]){cnt.kept++;continue}ops.push({c:col,k,v});cnt[col]++}}
+  const od=j.days&&typeof j.days==='object'?j.days:{};
+  for(const[k,v]of Object.entries(od)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!v||typeof v!=='object')continue;const cur=S.days[k]||{},h={...(cur.h||{})},sk={...(cur.s||{})};let ch=false;
+    for(const[id,n]of Object.entries(v.h||{}))if(ok(id)&&+n>(+h[id]||0)){h[id]=+n;ch=true}
+    for(const id of Object.keys(v.s||{}))if(ok(id)&&!sk[id]&&!h[id]){sk[id]=1;ch=true}
+    if(ch){ops.push({c:'days',k,v:{...cur,h,s:sk}});cnt.days++}}
+  return {ops,...cnt}}
+function impPreview(){const pEl=$('#impP'),e=$('#impE');if(!pEl)return;e.textContent='';const v=$('#impT').value.trim();if(!v){pEl.textContent='';return}
+  const j=impParse(v);if(typeof j==='string'){pEl.textContent='';e.textContent=j;return}const p=impPlan(j);
+  pEl.innerHTML=p.ops.length?`Will add <b>${p.items}</b> habits/tasks, <b>${p.lists}</b> lists, <b>${p.cats}</b> categories and merge <b>${p.days}</b> days of history.${p.kept?` ${p.kept} already here and kept as they are.`:''}`:'Nothing new to add: everything in this backup is already in the app.'}
+document.addEventListener('input',ev=>{if(ev.target.id==='impT')impPreview()});
+document.addEventListener('change',ev=>{if(ev.target.id!=='impF')return;const f=ev.target.files&&ev.target.files[0];if(!f)return;
+  if(f.size>20e6){$('#impE').textContent='That file is too big to be a backup of this app.';return}
+  const r=new FileReader();r.onload=()=>{$('#impT').value=String(r.result||'');impPreview()};r.onerror=()=>{$('#impE').textContent="Couldn't read that file."};r.readAsText(f)});
+
 /* ---------- events ---------- */
 function toggle(id,k,a){
   const it={...S.items[id],id};
@@ -1068,11 +1089,16 @@ document.addEventListener('click',ev=>{
     er.textContent='Connecting…';b.disabled=true;syConnect(u).then(r=>{sySave();syOpen();toast(`Connected: ${r.got} items in the sheet, ${r.sent} sent from this phone`)}).catch(e=>{SY.on=false;sySave();er.textContent=e.message;b.disabled=false})}
   else if(a==='sy-now'){syFlush().then(syPull).then(()=>{syOpen();toast('Synced')})}
   else if(a==='sy-off'){if(!SY.arm){SY.arm=1;syOpen()}else{SY.on=false;SY.arm=0;SY.queue=[];sySave();syOpen();render();toast('Disconnected. Your data stays on this phone.')}}
-  else if(a==='imp-open'){$('#menu').innerHTML=`<h3>Import data</h3><p style="margin:0 0 10px;color:var(--mut);font-size:14px">Paste the text you copied with <b>Copy my data (JSON)</b>, for example from the web app into the phone app. Your lists, habits, tasks and history are added. Items that already exist here are updated, nothing else is removed.</p><textarea id="impT" aria-label="Data to import" placeholder='{"lists":{…},"items":{…},"days":{…}}' style="width:100%;min-height:160px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font:13px/1.4 ui-monospace,monospace"></textarea><p id="impE" role="alert" style="color:var(--red);font-size:14px;font-weight:700;margin:6px 0 0"></p><div class="acts"><button class="btn soft" data-act="m-close">Cancel</button><button class="btn sun" data-act="imp-go">Import</button></div>`;$('#msheet').classList.add('on');M={id:null,imp:1};setTimeout(()=>$('#impT')&&$('#impT').focus(),40)}
-  else if(a==='imp-go'){const e=$('#impE');let j;try{j=JSON.parse($('#impT').value)}catch(err){e.textContent="That isn't valid data. Copy it again with Copy my data (JSON) and paste all of it.";return}
-    if(!j||typeof j!=='object'||!j.items){e.textContent='No habits or tasks found in this text.';return}
-    let n=0;for(const col of ['lists','cats','items','days']){const o=j[col];if(!o||typeof o!=='object')continue;for(const[k,v]of Object.entries(o)){if(v&&typeof v==='object'&&/^[\w-]{1,64}$/.test(k)){write(col,k,v,1);if(col==='items')n++}}}
-    closeMenu();render();toast('Imported '+n+' habits and tasks')}
+  else if(a==='imp-open'){$('#menu').innerHTML=`<h3>Import old data</h3><p style="margin:0 0 10px;color:var(--mut);font-size:14px">Adds data from a backup made with <b>Copy my data (JSON)</b>, for example an old phone or the web app. <b>Nothing you have now is deleted or changed:</b> missing lists, categories, habits and tasks are added, and the history of each day is combined.</p>
+    <label class="filebtn"><input type="file" id="impF" accept=".json,.txt,application/json,text/plain">Choose a file…</label>
+    <p style="margin:10px 0 6px;color:var(--mut);font-size:13px;font-weight:700">or paste the text</p>
+    <textarea id="impT" aria-label="Data to import" placeholder='{"lists":{…},"items":{…},"days":{…}}' style="width:100%;min-height:130px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font:13px/1.4 ui-monospace,monospace"></textarea>
+    <p id="impP" style="font-size:14px;margin:8px 0 0"></p><p id="impE" role="alert" style="color:var(--red);font-size:14px;font-weight:700;margin:6px 0 0"></p>
+    <div class="acts"><button class="btn soft" data-act="m-close">Cancel</button><button class="btn sun" data-act="imp-go">Add to my data</button></div>`;$('#msheet').classList.add('on');M={id:null,imp:1}}
+  else if(a==='imp-go'){const e=$('#impE'),j=impParse($('#impT').value);if(typeof j==='string'){e.textContent=j;return}
+    const p=impPlan(j);if(!p.ops.length){e.textContent='Nothing new to add: everything in this backup is already in the app.';return}
+    for(const o of p.ops)write(o.c,o.k,o.v,1);closeMenu();render();
+    toast(`Added ${plural(p.items,'habit/task').replace('habit/tasks','habits/tasks')}, ${plural(p.lists,'list')}, ${plural(p.cats,'category').replace('categorys','categories')} · ${plural(p.days,'day')} of history merged. Nothing deleted.`)}
   else if(a==='crng'){cRange=b.dataset.v;if(cRange==='7'&&cGroup==='month')cGroup='day';render()}
   else if(a==='cgrp'){cGroup=b.dataset.v;render()}
   else if(a==='chab'){cHabit=id;render()}
