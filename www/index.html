@@ -154,6 +154,7 @@ main{padding-bottom:110px}
 .filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;border:2px dashed var(--sun);border-radius:14px;font-weight:800;color:var(--sun);cursor:pointer}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
 .delc{background:color-mix(in srgb,var(--red) 8%,var(--bg));border:2px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:16px;padding:12px;margin-top:14px;display:grid;gap:8px}
 .delc p{margin:0;font-weight:800}.delc small{color:var(--mut);font-size:12px;font-weight:600}.delc .btn{min-height:46px}.btn.red{background:var(--red);color:#fff}
+.frz{color:#3d7bff;font-weight:800}.risk .ghost{min-height:0;padding:0;font-size:14px}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -282,7 +283,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.22.0';
+const APP_VERSION='0.23.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -466,7 +467,7 @@ function row(it,opts={}){
   let bar='';
   if(isH(it)&&!finished(it)&&endKey(it)&&endKey(it)===(opts.inList?todayK():k))meta.push('<b class="last">Last day</b>');
   if(finished(it))meta.push(finLabel(it));else{const dp=dayProg(it,opts.inList?todayK():k);if(dp)meta.push(`<b class="pd">${dp.idx}/${dp.total}</b>`)}
-  if(sk)meta.push('Skipped');
+  if(sk)meta.push(isH(it)?'<b class="frz">❄ Frozen</b>':'Skipped');
   {const cs=catsOf(it);if(cs.length)meta.push(cs.map(tag).join(' '))}
   if(opts.over)meta.push((oneOff(it)?'From ':'Missed ')+esc(fmt(k,{weekday:'short',day:'numeric',month:'short'})));
   if(filter==='all'&&!opts.inList)meta.push(esc(l.name));
@@ -617,7 +618,7 @@ function overviewExtras(hs,all){
   const top=hs.map(x=>({x,st:streak(x)})).filter(o=>o.st>0).sort((a,b)=>b.st-a.st).slice(0,3);
   const risk=hs.filter(x=>!isFlex(x)&&forgive(x)&&!finished(x)&&streak(x)>0&&occurs(x,y)&&!skipped(x,yk)&&!complete(x,yk)&&!complete(x,tk));
   if(top.length||risk.length)h+=`<h2>Streaks</h2><div class="card2">${top.length?`<div class="tops">${top.map((o,i)=>`<div style="--c:${esc(listOf(o.x).color)}"><b>${o.st}</b><span>${esc(o.x.title)}</span><small>${unitW(o.x,o.st)} in a row</small></div>`).join('')}</div>`:''}
-    ${risk.map(x=>`<p class="risk">⚠ <b>${esc(x.title)}</b> was missed yesterday. Do it today to keep your ${streak(x)}-day streak.</p>`).join('')}</div>`;
+    ${risk.map(x=>`<p class="risk">⚠ <b>${esc(x.title)}</b> was missed yesterday. Do it today to keep your ${streak(x)}-day streak, or <button type="button" class="ghost" data-act="fzy" data-id="${esc(x.id)}" data-k="${yk}">❄ freeze yesterday</button></p>`).join('')}</div>`;
   return h;
 }
 /* ---------- categories compared: which kinds of habits get neglected ---------- */
@@ -712,14 +713,14 @@ function vStats(){
     for(let i=0;i<N;i++){const d=addD(t,-i),k=key(d);let dn=0,du=0,cells='';
       hs.forEach((x,j)=>{const col=esc(listOf(x).color),before=k<x.start,fx=isFlex(x),oc=!before&&(fx||occurs(x,d)),sp=oc&&skipped(x,k),c=count(x.id,k),tg=target(x),ok=c>=tg;
         let cls,txt='';
-        if(!oc)cls='na';else if(sp){cls='sk';txt='–'}else if(ok){cls='y';txt=tg>1?String(c):'✓'}else if(c>0){cls='pa';txt=c+'/'+tg}else cls=fx?'fx':i===0?'td':'no';
+        if(!oc)cls='na';else if(sp){cls='sk';txt='❄'}else if(ok){cls='y';txt=tg>1?String(c):'✓'}else if(c>0){cls='pa';txt=c+'/'+tg}else cls=fx?'fx':i===0?'td':'no';
         if(oc&&!sp&&(!fx||ok)&&!(i===0&&!ok)){du++;tot[j][1]++;if(ok){dn++;tot[j][0]++}}
         cells+=`<td><button class="pc ${cls}" style="--c:${col}" data-act="ptog" data-id="${esc(x.id)}" data-k="${k}"${oc?'':' disabled'} aria-label="${esc(x.title)}, ${esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}))}${ok?', done':''}">${txt}</button></td>`});
       rows+=`<tr${i===0?' class="tdr"':''}><th scope="row"><b>${i===0?'Today':i===1?'Yesterday':esc(d.toLocaleDateString(undefined,{weekday:'short'}))}</b><small>${esc(fmt(k,{day:'numeric',month:'short'}))}</small></th>${cells}<td class="pp">${du?Math.round(dn/du*100)+'%':'–'}</td></tr>`}
     h+=`<h2>Progress table</h2><div class="seg rng" role="group" aria-label="Days in table">${[7,14,30].map(v=>`<button type="button" aria-pressed="${tblN===v}" data-act="tbln" data-v="${v}">${v} days</button>`).join('')}</div>
     <div class="ptw"><table class="ptab"><thead><tr><th scope="col">Day</th>${hs.map(x=>`<th scope="col" title="${esc(x.title)}"><span class="dot" style="--c:${esc(listOf(x).color)}"></span>${esc(x.title)}</th>`).join('')}<th scope="col">Day %</th></tr></thead>
     <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${tot.map(([a,b])=>`<td>${b?Math.round(a/b*100)+'%':'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>
-    <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>skipped</span><span style="margin-left:auto">Tap a cell to tick or untick</span></p>
+    <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>❄ frozen</span><span style="margin-left:auto">Tap a cell to tick, untick or freeze</span></p>
     <button class="btn soft" style="width:100%;margin-top:10px" data-act="ptcopy">Copy table for Google Sheets</button>`}
   }}
   // patterns
@@ -776,7 +777,7 @@ function vHabit(){
   <div class="big four"><div><b>${sk}</b><span>${u} streak</span></div><div><b>${bs}</b><span>best streak</span></div><div><b>${pc(habitRate(x,30))}</b><span>last 30 days</span></div><div><b>${tot}</b><span>days done</span></div></div>
   <h2>Calendar</h2><div class="card2" style="--c:${esc(l.color)}"><div class="mnav"><button data-act="mon" data-v="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</b><button data-act="mon" data-v="1" aria-label="Next month">›</button></div>
   <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}${cal}</div>
-  <p class="leg"><span><i class="ly"></i>done</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>skipped</span><span style="margin-left:auto">Tap a day to fix it</span></p></div>
+  <p class="leg"><span><i class="ly"></i>done</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>❄ frozen</span><span style="margin-left:auto">Tap a day to fix or freeze it</span></p></div>
   <h2>Last 12 weeks</h2><div class="card2"><div class="wkb" style="--c:${esc(l.color)}">${wk.map(w=>`<div title="${esc(w.l)}: ${pc(w.v)}"><i style="height:${w.v<0?0:Math.max(3,Math.round(w.v*100))}%"></i></div>`).join('')}</div><p class="leg"><span>${esc(wk[0].l)}</span><span style="margin-left:auto">this week</span></p></div>
   ${isFlex(x)?'':`<h2>By weekday, last 90 days</h2><div class="card2">${bars(wdays.map(w=>({...w,c:l.color})))}</div>`}
   <h2>Habit journey</h2><div class="card2" style="--c:${esc(l.color)}"><div class="jr" style="margin-top:0"><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span><span>${nx?`next milestone: ${nx} ${unitW(x,nx)}`:'top of the ladder'}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
@@ -965,7 +966,7 @@ function drawMenu(){
   if(!S.items[M.id]){closeMenu();return}
   const it={...S.items[M.id],id:M.id},k=M.k,o=oneOff(it),t=todayK(),items=[];
   items.push(['m-edit','Edit']);
-  if(k&&!o)items.push(['m-skip',skipped(it,k)?'Undo skip':'Skip this day',k===t?'today':fmt(k,{day:'numeric',month:'short'})]);
+  if(k&&!o)items.push(['m-skip',isH(it)?(skipped(it,k)?'Unfreeze this day':'❄ Freeze this day'):(skipped(it,k)?'Undo skip':'Skip this day'),k===t?'today':fmt(k,{day:'numeric',month:'short'})]);
   if(o&&!isH(it)){if(it.start!==t)items.push(['m-today','Move to today']);items.push(['m-tom','Move to tomorrow']);if(it.start)items.push(['m-some','Move to someday','no date'])}
   items.push(['m-dup','Duplicate']);
   {const r=it.repeat||{};if(!o&&(r.end==='after'||(r.end==='on'&&r.until)))items.push(['m-ext','Extend',finished(it)?'finished':r.end==='after'?(r.count||1)+' times':'until '+fmt(r.until,{day:'numeric',month:'short'})])}
@@ -1062,6 +1063,23 @@ function deleteItem(id,withHist){const t=(S.items[id]||{}).title||'';write('item
 const orphanIds=()=>{const ids=new Set();for(const d of Object.values(S.days)){for(const id of Object.keys((d&&d.h)||{}))if(!S.items[id])ids.add(id);for(const id of Object.keys((d&&d.s)||{}))if(!S.items[id])ids.add(id)}return [...ids]};
 const delChoices=(p)=>`<div class="delc"><p>Delete this ${'${KIND}'}?</p><button type="button" class="btn soft" data-act="${p}-keep">Delete, keep its history</button><button type="button" class="btn red" data-act="${p}-all">Delete it and all its history</button><small>"All its history" also removes its ticks from every chart, the progress table, backups (JSON) and your synced Google Sheet. This can't be undone.</small><button type="button" class="ghost" data-act="${p}-no">Cancel</button></div>`;
 
+/* ---------- freeze a missed day: keeps the streak, doesn't add to it ---------- */
+let FZ=null;
+function dayAction(id,k){const it={...S.items[id],id};if(!S.items[id])return;const tk=todayK();
+  if(!isH(it)||k>tk||complete(it,k)||(k===tk&&!skipped(it,k))){toggle(id,k,'tog');return}
+  FZ={id,k};const fr=skipped(it,k),tg=target(it),n=count(id,k);
+  $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3><p style="margin:0 0 12px;color:var(--mut);font-size:14px">${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))} · ${fr?'❄ frozen':n?`${n}/${tg} done`:'missed'}</p>
+    <div class="delc" style="border-color:var(--line);background:var(--card)">
+    <button type="button" class="btn sun" data-act="fz-done">Mark as done${tg>1?` (${tg}/${tg})`:''}</button>
+    <button type="button" class="btn soft" data-act="${fr?'fz-un':'fz-on'}">${fr?'Unfreeze (count it as missed)':'❄ Freeze this day'}</button>
+    <small>A frozen day keeps your streak alive but doesn't add to it.</small></div>
+    <button class="btn soft" style="width:100%;margin-top:12px" data-act="m-close">Cancel</button>`;
+  $('#msheet').classList.add('on');M={id:null,imp:1}}
+function fzAct(a){if(!FZ)return;const {id,k}=FZ;FZ=null;closeMenu();
+  if(a==='fz-done'){const it=S.items[id];if(skipped({id},k))setSkip(id,k,false);const day={...(S.days[k]||{}),h:{...((S.days[k]||{}).h||{})}};day.h[id]=target(it);write('days',k,day);toast('Marked as done')}
+  else if(a==='fz-on'){setSkip(id,k,true);toast('Day frozen: your streak is safe and doesn\'t grow')}
+  else if(a==='fz-un'){setSkip(id,k,false);toast('Unfrozen')}}
+
 /* ---------- events ---------- */
 function toggle(id,k,a){
   const it={...S.items[id],id};
@@ -1088,6 +1106,8 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;render();scrollTo(0,0)}
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
+  else if(a==='fz-done'||a==='fz-on'||a==='fz-un')fzAct(a);
+  else if(a==='fzy'){setSkip(id,b.dataset.k,true);toast('Yesterday frozen: your streak is safe')}
   else if(a==='orph'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to remove it for good';b.classList.add('red');return}const n=purgeHistory(orphanIds());render();toast(`Removed ${n} leftover ticks of deleted habits and tasks`)}
   else if(a==='chi'){catHi=catHi===id?null:id;drawCatChart();document.querySelectorAll('[data-act=chi]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===catHi))}
   else if(a==='ccat'){catOpen=catOpen===id?null:id;render()}
@@ -1122,7 +1142,7 @@ document.addEventListener('click',ev=>{
   else if(a==='cgrp'){cGroup=b.dataset.v;render()}
   else if(a==='chab'){cHabit=id;render()}
   else if(a==='tbln'){tblN=+b.dataset.v;render()}
-  else if(a==='ptog'){toggle(id,b.dataset.k,'tog')}
+  else if(a==='ptog'){dayAction(id,b.dataset.k)}
   else if(a==='hcpick'){hcSel=id;render()}
   else if(a==='hgrp'){hGroup=b.dataset.v;hcSel=null;render()}
   else if(a==='reorder'){reorder=!reorder;render()}
@@ -1130,7 +1150,7 @@ document.addEventListener('click',ev=>{
   else if(a==='range'){range=b.dataset.v;render()}
   else if(a==='hd'){detail=id;detMonth=null;view='habit';render();scrollTo(0,0)}
   else if(a==='mon'){const m=parse(detMonth||key(new Date(new Date().getFullYear(),new Date().getMonth(),1)));detMonth=key(new Date(m.getFullYear(),m.getMonth()+ +b.dataset.v,1));render()}
-  else if(a==='caltog'){toggle(detail,b.dataset.k,'tog')}
+  else if(a==='caltog'){dayAction(detail,b.dataset.k)}
   else if(a==='copen')openCat(id);
   else if(a==='cat'){syncForm();const c=b.dataset.c;if(!c)editing.cats=[];else{const i=editing.cats.indexOf(c);i<0?editing.cats.push(c):editing.cats.splice(i,1)}drawEditor()}
   else if(a==='catnew'){syncForm();editing.newCat=true;drawEditor();setTimeout(()=>$('#eNewCat')&&$('#eNewCat').focus(),30)}
@@ -1167,7 +1187,7 @@ function menuAct(a,b){
   if(!M)return;const id=M.id,it=S.items[id];
   if(a==='m-close')closeMenu();
   else if(a==='m-edit'){closeMenu();openEditor(id)}
-  else if(a==='m-skip'){const on=!skipped({id},M.k);setSkip(id,M.k,on);closeMenu();toast(on?'Skipped, your streak is safe':'Skip undone')}
+  else if(a==='m-skip'){const on=!skipped({id},M.k);setSkip(id,M.k,on);closeMenu();toast(isH(it)?(on?'Day frozen: your streak is safe and doesn\'t grow':'Unfrozen'):(on?'Skipped':'Skip undone'))}
   else if(a==='m-today'){write('items',id,{...it,start:todayK()});closeMenu();toast('Moved to today')}
   else if(a==='m-tom'){const base=!it.start||it.start<todayK()?todayK():it.start;write('items',id,{...it,start:key(addD(parse(base),1))});closeMenu();toast('Moved to tomorrow')}
   else if(a==='m-some'){write('items',id,{...it,start:'',time:'',remind:'none',done:false});closeMenu();toast('Moved to someday')}
