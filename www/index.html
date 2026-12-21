@@ -131,6 +131,15 @@ main{padding-bottom:110px}
 .ach{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.ach:last-of-type{border-bottom:0}
 .abd{min-width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:13px;font-weight:800;flex:none}.abd.star{border-radius:12px}
 .ach .at{display:block;font-weight:800}.ach small{color:var(--mut);font-weight:600;font-size:13px}
+.todo .trow{display:flex;align-items:center;gap:10px;padding:4px 0}.todo .trow+.trow{border-top:1px solid var(--line)}
+.week7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end}
+.week7 .wd{display:flex;flex-direction:column;align-items:center;gap:4px}.week7 .wv{font-size:11px;font-weight:800;color:var(--mut);min-height:15px}
+.week7 .wb{width:100%;height:80px;background:var(--bg);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}.week7 .wb i{display:block;width:100%;background:var(--go);border-radius:8px}
+.week7 b{font-size:12px;color:var(--mut)}.week7 .now b{color:var(--sun)}.week7 .now .wb{outline:2px solid var(--sun);outline-offset:1px}.week7 .fut{opacity:.45}
+.upr{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px}.upr+.upr{border-top:1px solid var(--line)}
+.tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tops div{background:var(--bg);border-radius:12px;padding:10px;border-top:4px solid var(--c)}
+.tops b{display:block;font-size:26px;line-height:1.1}.tops span{display:block;font-weight:800;overflow-wrap:anywhere}.tops small{color:var(--mut);font-size:12px;font-weight:600}
+.risk{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--red)}.risk b{color:var(--ink)}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -259,7 +268,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.17.1';
+const APP_VERSION='0.18.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -525,7 +534,7 @@ function bars(rows){const mx=Math.max(...rows.map(r=>r.v),0);return rows.map(r=>
 const UIK='habits-ui';let UI={tab:'overview',fold:{}};try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK)||'{}'))}catch(e){}
 const uiSave=()=>{try{localStorage.setItem(UIK,JSON.stringify(UI))}catch(e){}};
 const STABS=[['overview','Overview'],['charts','Charts'],['table','Table'],['habits','Habits']];
-const SECTAB={'Needs attention':'overview','Tasks':'overview','By category':'overview','Progress chart':'charts','Last 15 weeks':'charts','Patterns':'charts','Progress table':'table','Your habits':'habits','Achievements':'habits','Backup':'habits','Google Sheet sync':'habits'};
+const SECTAB={'Still to do today':'overview','This week':'overview','Coming up':'overview','Streaks':'overview','Needs attention':'overview','Tasks':'overview','By category':'overview','Progress chart':'charts','Last 15 weeks':'charts','Patterns':'charts','Progress table':'table','Your habits':'habits','Achievements':'habits','Backup':'habits','Google Sheet sync':'habits'};
 function statsLayout(h){
   const [pre,rest0]=h.split('§R§'),i=rest0.indexOf('<h2>'),range=rest0.slice(0,i),rest=rest0.slice(i),lede=pre.replace('§T§','');
   const secs=rest.split('<h2>').filter(Boolean).map(p=>{const j=p.indexOf('</h2>');return {title:p.slice(0,j),body:p.slice(j+5)}});
@@ -564,6 +573,35 @@ function achievements(hs){
   return `<h2>Achievements</h2><div class="card2 achl">${shown.map(a=>`<div class="ach" style="--c:${esc(listOf(a.x).color)}"><b class="abd${a.m===FORMED&&!isFlex(a.x)?' star':''}">${a.m}</b><span><span class="at">${esc(a.x.title)}</span><small>${a.m} ${unitW(a.x,a.m)} in a row · ${esc(fmt(a.k,{day:'numeric',month:'short',year:'numeric'}))}</small></span></div>`).join('')}
     ${list.length>8?`<button class="btn soft" style="width:100%;margin-top:8px" data-act="achall">${achAll?'Show fewer':`Show all ${list.length}`}</button>`:''}</div>`}
 
+/* ---------- Overview extras ---------- */
+function overviewExtras(hs,all){
+  const t=parse(todayK()),tk=todayK();let h='';
+  /* 1. still to do today */
+  const left=all.filter(it=>it.start&&occurs(it,t)&&!skipped(it,tk)&&!complete(it,tk));
+  h+=`<h2>Still to do today</h2>`+(left.length?`<div class="card2 todo">${left.map(it=>{const tg=target(it),n=count(it.id,tk);
+    return `<div class="trow" style="--c:${esc(listOf(it).color)}"><button class="chk${isH(it)?'':' sqr'}${n>0?' part':''}" aria-pressed="false" aria-label="Mark ${esc(it.title)} done" data-act="tog" data-id="${esc(it.id)}" data-k="${tk}">${CHECK}</button><span class="body"><span>${esc(it.title)}</span><small>${[it.time?esc(it.time):'',isH(it)?'Habit':'Task',tg>1?`${n}/${tg}${it.unit?' '+esc(it.unit):''}`:''].filter(Boolean).join(' · ')}</small></span></div>`}).join('')}</div>`
+    :`<div class="empty">All done for today. Great work!</div>`);
+  /* 2. this week at a glance */
+  const mon=monday(t);let bars='';
+  for(let i=0;i<7;i++){const d=addD(mon,i),k=key(d),fut=d>t,e=fut?{v:-1}:dayExact(k),v=k===tk&&e.v<1?e.v:e.v;
+    bars+=`<div class="wd${k===tk?' now':''}${fut?' fut':''}" title="${esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}))}: ${pc2(v)}"><span class="wv">${fut||v<0?'':Math.round(v*100)+'%'}</span><span class="wb"><i style="height:${fut||v<0?0:Math.max(4,Math.round(v*100))}%"></i></span><b>${WN[d.getDay()]}</b></div>`}
+  const wk=[];for(let i=0;i<7;i++){const d=addD(mon,i);if(d<=t){const e=dayExact(key(d));if(e.v>=0&&!(key(d)===tk&&e.v<1))wk.push(e.v)}}
+  h+=`<h2>This week</h2><div class="card2"><div class="week7">${bars}</div><p class="leg" style="margin-top:8px"><span>${wk.length?`Average so far <b style="color:var(--ink)">${pc2(wk.reduce((a,b)=>a+b,0)/wk.length)}</b>`:'No finished days yet this week'}</span><span style="margin-left:auto">Today counts once it's done</span></p></div>`;
+  /* 3. coming up (next few days) */
+  const up=[];
+  for(const x of hs){if(finished(x))continue;const st=streak(x),{nx}=nextMs(x,st),u=isFlex(x)?'week':'day';
+    if(nx>1&&!isFlex(x)){const need=nx-st,away=complete(x,tk)?need:need-1;if(need>0&&away<=3)up.push({n:away,txt:`<b>${esc(x.title)}</b> · ${nx}-${u} badge ${away===0?'if you do it <b>today</b>':away===1?'tomorrow':`in ${away} days`}`,c:listOf(x).color})}
+    const e=endKey(x);if(e&&e>=tk){const dl=dd(t,parse(e));if(dl<=3)up.push({n:dl,txt:`<b>${esc(x.title)}</b> · ${dl===0?'last day <b>today</b>':dl===1?'last day tomorrow':`last day in ${dl} days`}`,c:listOf(x).color})}}
+  for(const x of all){if(isH(x)||!x.due||complete(x,x.start||''))continue;const dl=dd(t,parse(x.due));if(dl>=0&&dl<=7)up.push({n:dl,txt:`<b>${esc(x.title)}</b> · ${dl===0?'due <b>today</b>':dl===1?'due tomorrow':'due '+esc(fmt(x.due,{weekday:'short',day:'numeric',month:'short'}))}`,c:listOf(x).color})}
+  if(up.length)h+=`<h2>Coming up</h2><div class="card2">${up.sort((a,b)=>a.n-b.n).map(u=>`<div class="upr" style="--c:${esc(u.c)}"><span class="dot"></span><span>${u.txt}</span></div>`).join('')}</div>`;
+  /* 4. top streaks + streaks at risk */
+  const yk=key(addD(t,-1)),y=addD(t,-1);
+  const top=hs.map(x=>({x,st:streak(x)})).filter(o=>o.st>0).sort((a,b)=>b.st-a.st).slice(0,3);
+  const risk=hs.filter(x=>!isFlex(x)&&forgive(x)&&!finished(x)&&streak(x)>0&&occurs(x,y)&&!skipped(x,yk)&&!complete(x,yk)&&!complete(x,tk));
+  if(top.length||risk.length)h+=`<h2>Streaks</h2><div class="card2">${top.length?`<div class="tops">${top.map((o,i)=>`<div style="--c:${esc(listOf(o.x).color)}"><b>${o.st}</b><span>${esc(o.x.title)}</span><small>${unitW(o.x,o.st)} in a row</small></div>`).join('')}</div>`:''}
+    ${risk.map(x=>`<p class="risk">⚠ <b>${esc(x.title)}</b> was missed yesterday. Do it today to keep your ${streak(x)}-day streak.</p>`).join('')}</div>`;
+  return h;
+}
 function vStats(){
   const t=parse(todayK()),tk=todayK(),hs=allItems().filter(x=>isH(x)&&!oneOff(x)),all=allItems();
   const n=rangeN(),ser=series(n);
@@ -605,6 +643,7 @@ function vStats(){
     .map(([l,s,f])=>{const g=hs.filter(f),r=g.map(x=>habitRate(x,Math.min(n,90))).filter(v=>v>=0);return {l,s,n:g.length,v:r.length?avg(r):-1}}).filter(x=>x.n);
   if(slots.length){const tm=slots.filter(x=>x.l!=='No time set'&&x.v>=0);let tnote='';if(tm.length>=2){const b=tm.reduce((a,x)=>x.v>a.v?x:a);tnote=`Your <b>${b.l.toLowerCase()}</b> habits stick best.`}
     h+=`<div class="card2"><div class="ch">By time of day</div>${tnote?`<p class="ins">${tnote}</p>`:''}${bars(slots.map(x=>({l:x.l,v:x.v})))}</div>`}
+  h+=overviewExtras(hs,all);
   // needs attention
   const weak=hs.map(x=>({x,r:habitRate(x,14)})).filter(o=>o.r>=0&&o.r<.5&&dd(parse(o.x.start),t)>=6);
   if(weak.length)h+=`<h2>Needs attention</h2>`+weak.map(({x,r})=>{const tips=[];if(target(x)>1)tips.push(`lower the goal to ${Math.max(1,Math.floor(target(x)*.6))}${x.unit?' '+esc(x.unit):''} for now`);if(!x.anchor)tips.push('add a cue ("after I…")');if(x.time>='17:00')tips.push('try a morning time');if(!x.forgive&&x.forgive!==undefined)tips.push('turn on forgiving streak');if(!tips.length)tips.push('make it smaller, or skip planned rest days');
