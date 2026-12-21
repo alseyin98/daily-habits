@@ -283,7 +283,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.23.0';
+const APP_VERSION='0.23.1';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -373,6 +373,10 @@ const count=(id,k)=>(S.days[k]&&S.days[k].h&&S.days[k].h[id])||0;
 const target=it=>isH(it)?Math.max(1,+it.target||1):1;
 const complete=(it,k)=>it.start?count(it.id,k)>=target(it):!!it.done;
 const skipped=(it,k)=>!!(S.days[k]&&S.days[k].s&&S.days[k].s[it.id]);
+const MAXFZ=3;/* freezes allowed per calendar week (Mon–Sun) */
+function frozenRank(it,k){const m=monday(parse(k));let n=0;for(let i=0;i<7;i++){const kk=key(addD(m,i));if(kk>k)break;if(skipped(it,kk))n++}return n}
+const frozenOK=(it,k)=>!isH(it)||frozenRank(it,k)<=MAXFZ;
+const freezesLeft=(it,k)=>{const m=monday(parse(k));let n=0;for(let i=0;i<7;i++)if(skipped(it,key(addD(m,i))))n++;return Math.max(0,MAXFZ-n)};
 const forgive=it=>isH(it)&&it.forgive!==false;
 function weekDone(it,d){const m=monday(d);let n=0;for(let i=0;i<7;i++)if(complete(it,key(addD(m,i))))n++;return n}
 function streak(it){
@@ -382,7 +386,7 @@ function streak(it){
   if(isFlex(it)){const per=Math.max(1,+it.repeat.per||1);let m=monday(t);if(weekDone(it,m)>=per)n++;m=addD(m,-7);
     for(let i=0;i<520;i++){if(key(addD(m,6))<it.start)break;if(weekDone(it,m)>=per){n++;miss=0}else{if(!fg||++miss>=2)break}m=addD(m,-7)}return memo[m0]=n}
   let d=t;if(occurs(it,d)&&!complete(it,key(d)))d=addD(d,-1);
-  for(let i=0;i<4000;i++){const k=key(d);if(k<it.start)break;if(occurs(it,d)&&!skipped(it,k)){if(complete(it,k)){n++;miss=0}else if(!fg||++miss>=2)break}d=addD(d,-1)}
+  for(let i=0;i<4000;i++){const k=key(d);if(k<it.start)break;if(occurs(it,d)){if(skipped(it,k)){if(!frozenOK(it,k))break}else if(complete(it,k)){n++;miss=0}else if(!fg||++miss>=2)break}d=addD(d,-1)}
   return memo[m0]=n;
 }
 function bestStreak(it){
@@ -390,7 +394,7 @@ function bestStreak(it){
   const m0='bs'+it.id;if(m0 in memo)return memo[m0];
   const t=new Date();t.setHours(0,0,0,0);const tk=key(t),fg=forgive(it);let cur=0,best=0,miss=0;
   if(isFlex(it)){const per=Math.max(1,+it.repeat.per||1);for(let m=monday(parse(it.start)),i=0;m<=t&&i<600;m=addD(m,7),i++){const w=weekDone(it,m);if(w>=per){cur++;miss=0;best=Math.max(best,cur)}else if(key(m)!==key(monday(t))){if(!fg||++miss>=2)cur=0}}}
-  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d)||skipped(it,k))continue;if(complete(it,k)){cur++;miss=0;best=Math.max(best,cur)}else if(k!==tk){if(!fg||++miss>=2)cur=0}}
+  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d))continue;if(skipped(it,k)){if(!frozenOK(it,k)){cur=0;miss=0}continue}if(complete(it,k)){cur++;miss=0;best=Math.max(best,cur)}else if(k!==tk){if(!fg||++miss>=2)cur=0}}
   return memo[m0]=Math.max(best,streak(it));
 }
 const totalDone=it=>Object.keys(S.days).filter(k=>k>=(it.start||'')&&complete(it,k)).length;
@@ -574,7 +578,7 @@ function badgeLog(it){
   if(isFlex(it)){const per=Math.max(1,+it.repeat.per||1);
     for(let m=monday(parse(it.start)),i=0;m<=t&&i<600;m=addD(m,7),i++){let n=0,hit=null;for(let j=0;j<7;j++){const d=addD(m,j);if(d>t)break;if(complete(it,key(d))&&++n===per)hit=key(d)}
       if(hit){cur++;miss=0;if(lad.includes(cur)&&!rec[cur])rec[cur]=hit}else if(key(m)!==key(monday(t))){if(!fg||++miss>=2)cur=0}}}
-  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d)||skipped(it,k))continue;
+  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d))continue;if(skipped(it,k)){if(!frozenOK(it,k)){cur=0;miss=0}continue}
     if(complete(it,k)){cur++;miss=0;if(lad.includes(cur)&&!rec[cur])rec[cur]=k}else if(k!==tk){if(!fg||++miss>=2)cur=0}}
   return memo[m0]=rec;
 }
@@ -1072,12 +1076,14 @@ function dayAction(id,k){const it={...S.items[id],id};if(!S.items[id])return;con
     <div class="delc" style="border-color:var(--line);background:var(--card)">
     <button type="button" class="btn sun" data-act="fz-done">Mark as done${tg>1?` (${tg}/${tg})`:''}</button>
     <button type="button" class="btn soft" data-act="${fr?'fz-un':'fz-on'}">${fr?'Unfreeze (count it as missed)':'❄ Freeze this day'}</button>
-    <small>A frozen day keeps your streak alive but doesn't add to it.</small></div>
+    <small>A frozen day keeps your streak alive but doesn't add to it. Up to ${MAXFZ} per week (Mon–Sun); more breaks the streak. <b>${freezesLeft(it,k)} of ${MAXFZ} left this week.</b></small></div>
     <button class="btn soft" style="width:100%;margin-top:12px" data-act="m-close">Cancel</button>`;
   $('#msheet').classList.add('on');M={id:null,imp:1}}
+function canFreeze(id,k){const it={...S.items[id],id};if(!isH(it)||skipped(it,k))return true;if(freezesLeft(it,k)>0)return true;
+  toast(`Only ${MAXFZ} freezes per week (Mon–Sun). A 4th missed day this week breaks the streak.`);return false}
 function fzAct(a){if(!FZ)return;const {id,k}=FZ;FZ=null;closeMenu();
   if(a==='fz-done'){const it=S.items[id];if(skipped({id},k))setSkip(id,k,false);const day={...(S.days[k]||{}),h:{...((S.days[k]||{}).h||{})}};day.h[id]=target(it);write('days',k,day);toast('Marked as done')}
-  else if(a==='fz-on'){setSkip(id,k,true);toast('Day frozen: your streak is safe and doesn\'t grow')}
+  else if(a==='fz-on'){if(!canFreeze(id,k))return;setSkip(id,k,true);toast('Day frozen: your streak is safe and doesn\'t grow')}
   else if(a==='fz-un'){setSkip(id,k,false);toast('Unfrozen')}}
 
 /* ---------- events ---------- */
@@ -1107,7 +1113,7 @@ document.addEventListener('click',ev=>{
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
   else if(a==='fz-done'||a==='fz-on'||a==='fz-un')fzAct(a);
-  else if(a==='fzy'){setSkip(id,b.dataset.k,true);toast('Yesterday frozen: your streak is safe')}
+  else if(a==='fzy'){if(!canFreeze(id,b.dataset.k))return;setSkip(id,b.dataset.k,true);toast('Yesterday frozen: your streak is safe')}
   else if(a==='orph'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to remove it for good';b.classList.add('red');return}const n=purgeHistory(orphanIds());render();toast(`Removed ${n} leftover ticks of deleted habits and tasks`)}
   else if(a==='chi'){catHi=catHi===id?null:id;drawCatChart();document.querySelectorAll('[data-act=chi]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===catHi))}
   else if(a==='ccat'){catOpen=catOpen===id?null:id;render()}
@@ -1187,7 +1193,7 @@ function menuAct(a,b){
   if(!M)return;const id=M.id,it=S.items[id];
   if(a==='m-close')closeMenu();
   else if(a==='m-edit'){closeMenu();openEditor(id)}
-  else if(a==='m-skip'){const on=!skipped({id},M.k);setSkip(id,M.k,on);closeMenu();toast(isH(it)?(on?'Day frozen: your streak is safe and doesn\'t grow':'Unfrozen'):(on?'Skipped':'Skip undone'))}
+  else if(a==='m-skip'){const on=!skipped({id},M.k);if(on&&!canFreeze(id,M.k)){closeMenu();return}setSkip(id,M.k,on);closeMenu();toast(isH(it)?(on?'Day frozen: your streak is safe and doesn\'t grow':'Unfrozen'):(on?'Skipped':'Skip undone'))}
   else if(a==='m-today'){write('items',id,{...it,start:todayK()});closeMenu();toast('Moved to today')}
   else if(a==='m-tom'){const base=!it.start||it.start<todayK()?todayK():it.start;write('items',id,{...it,start:key(addD(parse(base),1))});closeMenu();toast('Moved to tomorrow')}
   else if(a==='m-some'){write('items',id,{...it,start:'',time:'',remind:'none',done:false});closeMenu();toast('Moved to someday')}
