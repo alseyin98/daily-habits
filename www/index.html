@@ -283,7 +283,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.23.1';
+const APP_VERSION='0.23.2';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -373,6 +373,7 @@ const count=(id,k)=>(S.days[k]&&S.days[k].h&&S.days[k].h[id])||0;
 const target=it=>isH(it)?Math.max(1,+it.target||1):1;
 const complete=(it,k)=>it.start?count(it.id,k)>=target(it):!!it.done;
 const skipped=(it,k)=>!!(S.days[k]&&S.days[k].s&&S.days[k].s[it.id]);
+const MAXGAP=3;/* more than 3 not-done days in a row (missed or frozen) breaks a streak */
 const MAXFZ=3;/* freezes allowed per calendar week (Mon–Sun) */
 function frozenRank(it,k){const m=monday(parse(k));let n=0;for(let i=0;i<7;i++){const kk=key(addD(m,i));if(kk>k)break;if(skipped(it,kk))n++}return n}
 const frozenOK=(it,k)=>!isH(it)||frozenRank(it,k)<=MAXFZ;
@@ -385,16 +386,16 @@ function streak(it){
   const t=new Date();t.setHours(0,0,0,0);const fg=forgive(it);let n=0,miss=0;
   if(isFlex(it)){const per=Math.max(1,+it.repeat.per||1);let m=monday(t);if(weekDone(it,m)>=per)n++;m=addD(m,-7);
     for(let i=0;i<520;i++){if(key(addD(m,6))<it.start)break;if(weekDone(it,m)>=per){n++;miss=0}else{if(!fg||++miss>=2)break}m=addD(m,-7)}return memo[m0]=n}
-  let d=t;if(occurs(it,d)&&!complete(it,key(d)))d=addD(d,-1);
-  for(let i=0;i<4000;i++){const k=key(d);if(k<it.start)break;if(occurs(it,d)){if(skipped(it,k)){if(!frozenOK(it,k))break}else if(complete(it,k)){n++;miss=0}else if(!fg||++miss>=2)break}d=addD(d,-1)}
+  let gap=0,d=t;if(occurs(it,d)&&!complete(it,key(d)))d=addD(d,-1);
+  for(let i=0;i<4000;i++){const k=key(d);if(k<it.start)break;if(occurs(it,d)){if(skipped(it,k)){if(!frozenOK(it,k)||++gap>MAXGAP)break}else if(complete(it,k)){n++;miss=0;gap=0}else if(!fg||++miss>=2||++gap>MAXGAP)break}d=addD(d,-1)}
   return memo[m0]=n;
 }
 function bestStreak(it){
   if(!it.start||oneOff(it))return 0;
   const m0='bs'+it.id;if(m0 in memo)return memo[m0];
-  const t=new Date();t.setHours(0,0,0,0);const tk=key(t),fg=forgive(it);let cur=0,best=0,miss=0;
+  const t=new Date();t.setHours(0,0,0,0);const tk=key(t),fg=forgive(it);let cur=0,best=0,miss=0,gap=0;
   if(isFlex(it)){const per=Math.max(1,+it.repeat.per||1);for(let m=monday(parse(it.start)),i=0;m<=t&&i<600;m=addD(m,7),i++){const w=weekDone(it,m);if(w>=per){cur++;miss=0;best=Math.max(best,cur)}else if(key(m)!==key(monday(t))){if(!fg||++miss>=2)cur=0}}}
-  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d))continue;if(skipped(it,k)){if(!frozenOK(it,k)){cur=0;miss=0}continue}if(complete(it,k)){cur++;miss=0;best=Math.max(best,cur)}else if(k!==tk){if(!fg||++miss>=2)cur=0}}
+  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d))continue;if(skipped(it,k)){if(!frozenOK(it,k)||++gap>MAXGAP){cur=0;miss=0}continue}if(complete(it,k)){cur++;miss=0;gap=0;best=Math.max(best,cur)}else if(k!==tk){if(!fg||++miss>=2||++gap>MAXGAP)cur=0}}
   return memo[m0]=Math.max(best,streak(it));
 }
 const totalDone=it=>Object.keys(S.days).filter(k=>k>=(it.start||'')&&complete(it,k)).length;
@@ -574,12 +575,12 @@ function statsLayout(h){
 /* ---------- milestone details: when each badge was first earned (never repeated) ---------- */
 function badgeLog(it){
   if(!it.start||oneOff(it))return {};const m0='bl'+it.id;if(m0 in memo)return memo[m0];
-  const t=parse(todayK()),tk=key(t),fg=forgive(it),lad=ladder(it),rec={};let cur=0,miss=0;
+  const t=parse(todayK()),tk=key(t),fg=forgive(it),lad=ladder(it),rec={};let cur=0,miss=0,gap=0;
   if(isFlex(it)){const per=Math.max(1,+it.repeat.per||1);
     for(let m=monday(parse(it.start)),i=0;m<=t&&i<600;m=addD(m,7),i++){let n=0,hit=null;for(let j=0;j<7;j++){const d=addD(m,j);if(d>t)break;if(complete(it,key(d))&&++n===per)hit=key(d)}
       if(hit){cur++;miss=0;if(lad.includes(cur)&&!rec[cur])rec[cur]=hit}else if(key(m)!==key(monday(t))){if(!fg||++miss>=2)cur=0}}}
-  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d))continue;if(skipped(it,k)){if(!frozenOK(it,k)){cur=0;miss=0}continue}
-    if(complete(it,k)){cur++;miss=0;if(lad.includes(cur)&&!rec[cur])rec[cur]=k}else if(k!==tk){if(!fg||++miss>=2)cur=0}}
+  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d))continue;if(skipped(it,k)){if(!frozenOK(it,k)||++gap>MAXGAP){cur=0;miss=0}continue}
+    if(complete(it,k)){cur++;miss=0;gap=0;if(lad.includes(cur)&&!rec[cur])rec[cur]=k}else if(k!==tk){if(!fg||++miss>=2||++gap>MAXGAP)cur=0}}
   return memo[m0]=rec;
 }
 let bdSel=null,achAll=false;
