@@ -295,7 +295,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.24.0';
+const APP_VERSION='0.24.1';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1149,7 +1149,7 @@ function chSection(){const l=chList().filter(c=>!c.dismissed);const act=l.filter
   return `<h2 class="chhead">Challenges <button class="ghost" data-act="chnew">+ New</button></h2>${[...ended,...act].map(chCard).join('')}`}
 /* editor */
 let CH=null;
-function chOpen(id){const c=id&&S.challenges[id]?{...S.challenges[id],id}:{title:'',habits:[],len:30,start:todayK(),rule:'streak',n:3};CH={...c,habits:[...(c.habits||[])],arm:false};chDraw();$('#msheet').classList.add('on');M={id:null,imp:1}}
+function chOpen(id){const c=id&&S.challenges[id]?{...S.challenges[id],id}:{title:'',habits:[],len:30,start:todayK(),rule:'streak',n:0};CH={...c,habits:[...(c.habits||[])],arm:false};chDraw();$('#msheet').classList.add('on');M={id:null,imp:1}}
 function chSync(){const v=s=>{const x=$(s);return x?x.value:null};if(v('#chT')!==null)CH.title=v('#chT');if(v('#chL')!==null)CH.len=Math.max(1,Math.min(365,+v('#chL')||1));if(v('#chS'))CH.start=v('#chS');if(v('#chN')!==null)CH.n=Math.max(0,Math.min(365,+v('#chN')||0))}
 function chDraw(){const c=CH,hs=allItems().filter(x=>isH(x)&&!oneOff(x)&&!finished(x));
   $('#menu').innerHTML=`<h3>${c.id?'Edit challenge':'New challenge'}</h3>
