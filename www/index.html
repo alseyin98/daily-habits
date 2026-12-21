@@ -173,6 +173,7 @@ main{padding-bottom:110px}
 .chbd{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 8px}.chbd b{min-width:30px;height:30px;padding:0 4px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--bg);color:var(--mut);border:2px solid var(--line)}
 .chbd b.on{background:var(--go);border-color:var(--go);color:#fff}.chbd b.nx{border:2px dashed var(--go);color:var(--ink)}.chbd b.fin{border-radius:9px}
 .chbd small{font-size:12px;color:var(--mut);font-weight:600;margin-left:4px}
+details.some details.some{margin:8px 0 0 12px;padding-left:10px;border-left:3px solid var(--line)}details.some details.some summary{font-size:14px;min-height:38px}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -301,7 +302,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.25.0';
+const APP_VERSION='0.25.1';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -535,10 +536,12 @@ function vToday(its){
   const soon=isT?some.filter(it=>!it.done&&it.due&&dd(parse(todayK()),parse(it.due))<=3):[];
   ts=[...ts,...soon];
   const hd=reorder?[]:hs.filter(x=>complete(x,sel)),ha=reorder?hs:hs.filter(x=>!complete(x,sel));
-  h+=rbar()+`<h2>Habits</h2>`+(hs.length?(ha.length?`<div class="rsec">${ha.map(x=>row(x)).join('')}</div>`:`<div class="empty">All habits done for this day.</div>`)+doneBox('dH',hd,'habit',x=>row(x)):`<div class="empty">No habits on this day.</div>`);
-  h+=`<h2>Tasks</h2><form class="addf" id="quick"><input id="qIn" placeholder="Quick add (tap + for date, time and more)" autocomplete="off" aria-label="New task"><button class="btn">Add</button></form>`;
+  h+=rbar()+`<details class="some" id="aH"${openD.aH===false?'':' open'}><summary>Habits${ha.length?' · '+ha.length+' to do':''}</summary>`+(hs.length?(ha.length?`<div class="rsec">${ha.map(x=>row(x)).join('')}</div>`:`<div class="empty">All habits done for this day.</div>`)+doneBox('dH',hd,'habit',x=>row(x)):`<div class="empty">No habits on this day.</div>`)+`</details>`;
+  const tk00=x=>complete(x,x.start?sel:''),taN=reorder?ts.length:ts.filter(x=>!tk00(x)).length;
+  h+=`<details class="some" id="aT"${openD.aT===false?'':' open'}><summary>Tasks${taN?' · '+taN+' to do':''}</summary><form class="addf" id="quick"><input id="qIn" placeholder="Quick add (tap + for date, time and more)" autocomplete="off" aria-label="New task"><button class="btn">Add</button></form>`;
   const tk0=x=>complete(x,x.start?sel:''),td=reorder?[]:ts.filter(tk0),ta=reorder?ts:ts.filter(x=>!tk0(x)),trow=x=>row(x,x.start?{}:{k:''});
   h+=ts.length?(ta.length?`<div class="rsec">${ta.map(trow).join('')}</div>`:`<div class="empty">All tasks done for this day.</div>`)+doneBox('dT',td,'task',trow):`<div class="empty">No tasks on this day.</div>`;
+  h+=`</details>`;
   if(isT){const ov=overdue();if(ov.length)h+=`<h2 id="over">Unfinished from earlier</h2>`+ov.map(([x,k])=>row(x,{over:1,k})).join('')}
   const rest=some.filter(it=>!it.done&&!soon.includes(it));
   if(rest.length)h+=`<details class="some" id="some"${someOpen?' open':''}><summary>Someday · ${plural(rest.length,'task')} with no date</summary><div class="rsec">${rest.map(x=>row(x,{k:''})).join('')}</div></details>`;
@@ -1323,7 +1326,7 @@ function menuAct(a,b){
   else if(a==='m-d-no'){M.arm=false;drawMenu()}
   else if(a==='m-d-keep'||a==='m-d-all'){closeMenu();deleteItem(id,a==='m-d-all')}
 }
-document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(ev.target.id==='dH'||ev.target.id==='dT')openD[ev.target.id]=ev.target.open},true);
+document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(['dH','dT','aH','aT'].includes(ev.target.id))openD[ev.target.id]=ev.target.open},true);
 document.addEventListener('change',ev=>{
   if(ev.target.id==='hcPick'){hcSel=ev.target.value;render();return}
   if(!editing||!ev.target.closest('#ed'))return;
