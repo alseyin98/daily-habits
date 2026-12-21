@@ -140,6 +140,9 @@ main{padding-bottom:110px}
 .tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tops div{background:var(--bg);border-radius:12px;padding:10px;border-top:4px solid var(--c)}
 .tops b{display:block;font-size:26px;line-height:1.1}.tops span{display:block;font-weight:800;overflow-wrap:anywhere}.tops small{color:var(--mut);font-size:12px;font-weight:600}
 .risk{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--red)}.risk b{color:var(--ink)}
+.big .tile{background:var(--card);border-radius:16px;padding:14px;text-align:left;min-height:0;display:block;width:100%}
+.big .tile b{display:block;font-size:30px;line-height:1.1}.big .tile span{font-size:13px;color:var(--sun);font-weight:800}
+#over,#some{scroll-margin-top:12px}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -268,7 +271,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.18.0';
+const APP_VERSION='0.18.1';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -475,10 +478,10 @@ function row(it,opts={}){
 function chips(){const l=lists();if(l.length<2)return '';return `<div class="chips">${[{id:'all',name:'All lists'},...l].map(x=>`<button aria-pressed="${filter===x.id}" data-act="filter" data-id="${esc(x.id)}">${x.color?`<span class="dot" style="--c:${esc(x.color)}"></span>`:''}${esc(x.name)}</button>`).join('')}</div>`}
 function catChips(){const used=new Set(allItems().map(i=>i.cat).filter(Boolean)),cs=cats().filter(c=>used.has(c.id));if(!cs.length)return '';
   return `<div class="chips cat">${[{id:'all',name:'All categories',color:'var(--ink)'},...cs].map(c=>`<button aria-pressed="${catF===c.id}" data-act="catf" data-id="${esc(c.id)}" style="--t:${esc(c.color)}">${esc(c.name)}</button>`).join('')}</div>`}
-function overdue(){
+function overdue(noFilter){
   const t=parse(todayK()),out=[];
   for(const it of allItems()){
-    if(isH(it)||!it.start||(it.missed||'carry')!=='carry'||(filter!=='all'&&it.list!==filter)||(catF!=='all'&&it.cat!==catF))continue;
+    if(isH(it)||!it.start||(it.missed||'carry')!=='carry'||(!noFilter&&((filter!=='all'&&it.list!==filter)||(catF!=='all'&&it.cat!==catF))))continue;
     if(oneOff(it)){if(it.start<todayK()&&!complete(it,it.start))out.push([it,it.start]);continue}
     for(let i=1,d=addD(t,-1);i<=60;i++,d=addD(d,-1)){const k=key(d);if(k<it.start)break;if(occurs(it,d)&&!skipped(it,k)){if(!complete(it,k))out.push([it,k]);break}}
   }
@@ -496,7 +499,7 @@ function vToday(its){
   h+=`<h2>Tasks</h2><form class="addf" id="quick"><input id="qIn" placeholder="Quick add (tap + for date, time and more)" autocomplete="off" aria-label="New task"><button class="btn">Add</button></form>`;
   const tk0=x=>complete(x,x.start?sel:''),td=reorder?[]:ts.filter(tk0),ta=reorder?ts:ts.filter(x=>!tk0(x)),trow=x=>row(x,x.start?{}:{k:''});
   h+=ts.length?(ta.length?`<div class="rsec">${ta.map(trow).join('')}</div>`:`<div class="empty">All tasks done for this day.</div>`)+doneBox('dT',td,'task',trow):`<div class="empty">No tasks on this day.</div>`;
-  if(isT){const ov=overdue();if(ov.length)h+=`<h2>Unfinished from earlier</h2>`+ov.map(([x,k])=>row(x,{over:1,k})).join('')}
+  if(isT){const ov=overdue();if(ov.length)h+=`<h2 id="over">Unfinished from earlier</h2>`+ov.map(([x,k])=>row(x,{over:1,k})).join('')}
   const rest=some.filter(it=>!it.done&&!soon.includes(it));
   if(rest.length)h+=`<details class="some" id="some"${someOpen?' open':''}><summary>Someday · ${plural(rest.length,'task')} with no date</summary><div class="rsec">${rest.map(x=>row(x,{k:''})).join('')}</div></details>`;
   return h;
@@ -651,8 +654,8 @@ function vStats(){
   // tasks
   const tasks=all.filter(x=>!isH(x));
   if(tasks.length){let done=0;const from=key(addD(t,-(n-1)));for(const x of tasks){if(x.start){for(const k of Object.keys(S.days))if(k>=from&&k<=tk&&S.days[k].h&&S.days[k].h[x.id])done++}else if(x.done&&(x.doneAt||'')>=from)done++}
-    const od=overdue().length,sm=tasks.filter(x=>!x.start&&!x.done).length,late=tasks.filter(x=>x.due&&x.due<tk&&!complete(x,x.start||'')).length;
-    h+=`<h2>Tasks</h2><div class="big"><div><b>${done}</b><span>done in range</span></div><div><b class="${od+late?'warn':''}">${od+late}</b><span>overdue now</span></div><div><b>${sm}</b><span>in Someday</span></div></div>`}
+    const od=overdue(1).length,sm=tasks.filter(x=>!x.start&&!x.done).length,late=tasks.filter(x=>x.due&&x.due<tk&&!complete(x,x.start||'')).length;
+    h+=`<h2>Tasks</h2><div class="big"><div><b>${done}</b><span>done in range</span></div><button type="button" class="tile" data-act="goover"><b class="${od+late?'warn':''}">${od+late}</b><span>overdue now ›</span></button><button type="button" class="tile" data-act="gosome"><b>${sm}</b><span>in Someday ›</span></button></div>`}
   // categories
   const used=cats().filter(c=>all.some(i=>i.cat===c.id));
   if(used.length)h+=`<h2>By category</h2><div class="card2">${bars(used.map(c=>{const r=hs.filter(i=>i.cat===c.id).map(x=>habitRate(x,Math.min(n,90))).filter(v=>v>=0);return {l:c.name,v:r.length?avg(r):-1,c:c.color}}))}</div>`;
@@ -968,6 +971,9 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;render();scrollTo(0,0)}
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
+  else if(a==='goover'||a==='gosome'){view='today';sel=todayK();filter='all';catF='all';reorder=false;if(a==='gosome')someOpen=true;render();
+    const tgt=a==='goover'?($('#over')||$('.due.late')):$('#some');
+    if(tgt)setTimeout(()=>tgt.scrollIntoView({behavior:'smooth',block:'start'}),40);else{scrollTo(0,0);toast(a==='goover'?'No overdue tasks right now':'No tasks in Someday')}}
   else if(a==='stab'){UI.tab=b.dataset.v;uiSave();render()}
   else if(a==='fold'){UI.fold[id]=!UI.fold[id];uiSave();render()}
   else if(a==='bdg'){bdSel=bdSel&&bdSel.id===id&&bdSel.m===+b.dataset.m?null:{id,m:+b.dataset.m};render()}
