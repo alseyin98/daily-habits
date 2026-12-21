@@ -143,6 +143,14 @@ main{padding-bottom:110px}
 .big .tile{background:var(--card);border-radius:16px;padding:14px;text-align:left;min-height:0;display:block;width:100%}
 .big .tile b{display:block;font-size:30px;line-height:1.1}.big .tile span{font-size:13px;color:var(--sun);font-weight:800}
 #over,#some{scroll-margin-top:12px}
+.ccmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 3.6em;grid-template-areas:"l b p" "s s s";gap:4px 10px;align-items:center;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);min-height:0}
+.ccmp .cl{grid-area:l;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ccmp .cl em{font-style:normal;font-size:11px;font-weight:800;color:var(--red)}
+.ccmp .bt{grid-area:b;height:12px;background:var(--bg);border-radius:6px;overflow:hidden}.ccmp .bt i{display:block;height:100%;background:var(--c);border-radius:6px}
+.ccmp>b{grid-area:p;text-align:right;font-size:14px}.ccmp small{grid-area:s;font-size:12px;color:var(--mut);font-weight:600}.ccmp small .mi{color:var(--red)}
+.ccmp.low>b{color:var(--red)}
+.cdet{background:var(--bg);border-radius:12px;padding:4px 10px;margin:0 0 8px}
+.cleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cleg button{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:0 10px;min-height:34px;font-size:13px;font-weight:800}
+.cleg button i{width:14px;height:4px;border-radius:2px;background:var(--c)}.cleg button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -271,13 +279,13 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.18.1';
+const APP_VERSION='0.19.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
 
 const S={lists:{},items:{},days:{},habits:{},tasks:{},cats:{}};
-let hGroup='active',hcSel=null,catF='all',tblN=14,cRange='30',cGroup='day',cHabit='all',C=null,range='30',detail=null,detMonth=null,chartData=null;const ro=window.ResizeObserver?new ResizeObserver(()=>drawChart()):{observe(){},disconnect(){}};
+let hGroup='active',hcSel=null,catF='all',tblN=14,cRange='30',cGroup='day',cHabit='all',C=null,range='30',detail=null,detMonth=null,chartData=null;const ro=window.ResizeObserver?new ResizeObserver(()=>{drawChart();drawCatChart()}):{observe(){},disconnect(){}};
 let db=null,mode='loading',ready=false,migrated=false,view='today',sel=todayK(),filter='all',curList=null,editing=null,delArm=false,listArm=false,someOpen=false;
 const q={},fresh=new Set();
 
@@ -422,7 +430,7 @@ function render(){
     `<p class="note">${mode==='loading'?'Loading your data…':mode==='db'?'Synced to your Claude account':(window.claude?'Saved in this browser only':'Saved on this device')} · v${APP_VERSION}</p>`;
   const n2=$('#qIn');if(n2&&tv)n2.value=tv;if(n2&&tf)n2.focus();
   hsc();
-  ro.disconnect();const cv=$('#chart');if(cv){drawChart();ro.observe(cv)}
+  ro.disconnect();const cv=$('#chart');if(cv){drawChart();ro.observe(cv)}const cc=$('#cchart');if(cc){drawCatChart();ro.observe(cc)}
 }
 /* day N of total, for repeats that end on a date or after N times */
 /* last scheduled day of a repeat that ends, and whether it is over */
@@ -537,7 +545,7 @@ function bars(rows){const mx=Math.max(...rows.map(r=>r.v),0);return rows.map(r=>
 const UIK='habits-ui';let UI={tab:'overview',fold:{}};try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK)||'{}'))}catch(e){}
 const uiSave=()=>{try{localStorage.setItem(UIK,JSON.stringify(UI))}catch(e){}};
 const STABS=[['overview','Overview'],['charts','Charts'],['table','Table'],['habits','Habits']];
-const SECTAB={'Still to do today':'overview','This week':'overview','Coming up':'overview','Streaks':'overview','Needs attention':'overview','Tasks':'overview','By category':'overview','Progress chart':'charts','Last 15 weeks':'charts','Patterns':'charts','Progress table':'table','Your habits':'habits','Achievements':'habits','Backup':'habits','Google Sheet sync':'habits'};
+const SECTAB={'Categories over time':'charts','Still to do today':'overview','This week':'overview','Coming up':'overview','Streaks':'overview','Needs attention':'overview','Tasks':'overview','By category':'overview','Progress chart':'charts','Last 15 weeks':'charts','Patterns':'charts','Progress table':'table','Your habits':'habits','Achievements':'habits','Backup':'habits','Google Sheet sync':'habits'};
 function statsLayout(h){
   const [pre,rest0]=h.split('§R§'),i=rest0.indexOf('<h2>'),range=rest0.slice(0,i),rest=rest0.slice(i),lede=pre.replace('§T§','');
   const secs=rest.split('<h2>').filter(Boolean).map(p=>{const j=p.indexOf('</h2>');return {title:p.slice(0,j),body:p.slice(j+5)}});
@@ -605,6 +613,75 @@ function overviewExtras(hs,all){
     ${risk.map(x=>`<p class="risk">⚠ <b>${esc(x.title)}</b> was missed yesterday. Do it today to keep your ${streak(x)}-day streak.</p>`).join('')}</div>`;
   return h;
 }
+/* ---------- categories compared: which kinds of habits get neglected ---------- */
+let catOpen=null;
+function habitDue(x,n){/* scheduled vs done over the last n finished days (today counts only once done) */
+  const t=parse(todayK()),tk=todayK();let due=0,done=0;
+  if(isFlex(x)){let days=0,c=0;for(let i=0;i<n;i++){const d=addD(t,-i),k=key(d);if(k<x.start)break;if(i===0&&!complete(x,k))continue;days++;if(complete(x,k))c++}
+    due=Math.round(Math.max(1,+x.repeat.per||1)*days/7);done=Math.min(c,due);return {due,done}}
+  for(let i=0;i<n;i++){const d=addD(t,-i),k=key(d);if(k<x.start)break;if(i===0&&!complete(x,k))continue;if(occurs(x,d)&&!skipped(x,k)){due++;if(complete(x,k))done++}}
+  return {due,done}}
+function categoryCompare(hs,n){
+  const act=hs.filter(x=>!finished(x)||endKey(x)>=key(addD(parse(todayK()),-n)));if(!act.length)return '';
+  const groups=[...cats().map(c=>({id:c.id,name:c.name,color:c.color})),{id:'',name:'No category',color:'#8a86a0'}].map(c=>{
+    const hh=act.filter(x=>(x.cat||'')===c.id).map(x=>({x,...habitDue(x,n)}));const due=hh.reduce((a,b)=>a+b.due,0),done=hh.reduce((a,b)=>a+b.done,0);
+    return {...c,hh,due,done,miss:due-done,v:due?done/due:-1}}).filter(g=>g.hh.length);
+  if(!groups.length)return '';
+  const ranked=groups.filter(g=>g.v>=0).sort((a,b)=>a.v-b.v||b.miss-a.miss),rest=groups.filter(g=>g.v<0);
+  let call='';if(ranked.length>=2){const w=ranked[0],b=ranked[ranked.length-1];
+    call=`<p class="ins">Least done: <b style="color:${esc(w.color)}">${esc(w.name)}</b> ${pc2(w.v)} (${w.miss} missed). Best: <b style="color:${esc(b.color)}">${esc(b.name)}</b> ${pc2(b.v)}.</p>`}
+  else if(ranked.length===1)call=`<p class="ins"><b>${esc(ranked[0].name)}</b> ${pc2(ranked[0].v)} done. Add categories to more habits to compare them.</p>`;
+  const rowsH=[...ranked,...rest].map((g,i)=>{const open=catOpen===(g.id||'none'),low=g.v>=0&&g.v<.5;
+    return `<button type="button" class="ccmp${low?' low':''}" data-act="ccat" data-id="${esc(g.id||'none')}" aria-expanded="${open}" style="--c:${esc(g.color)}">
+      <span class="cl"><span class="tag" style="--t:${esc(g.color)}">${esc(g.name)}</span>${i===0&&ranked.length>=2&&g.v>=0?'<em>needs attention</em>':''}</span>
+      <span class="bt"><i style="width:${g.v<0?0:Math.round(g.v*100)}%"></i></span><b>${pc2(g.v)}</b>
+      <small>${g.v<0?'nothing due yet':`${g.done} done · <span class="${g.miss?'mi':''}">${g.miss} missed</span>`} · ${plural(g.hh.length,'habit')}</small></button>
+      ${open?`<div class="cdet">${g.hh.sort((a,b)=>(a.due?a.done/a.due:2)-(b.due?b.done/b.due:2)).map(o=>`<div class="br" style="grid-template-columns:minmax(0,1fr) 5.5em 3.5em"><span style="overflow-wrap:anywhere">${esc(o.x.title)}</span><span style="font-size:12px;color:var(--mut);font-weight:600">${o.due?`${o.due-o.done} missed`:'—'}</span><b>${o.due?pc2(o.done/o.due):'–'}</b></div>`).join('')}</div>`:''}`}).join('');
+  return `<h2>By category</h2><div class="card2"><p class="leg" style="margin:0 0 6px"><span>Last ${plural(n,'day')} · weakest first · tap a category to see its habits</span></p>${call}${rowsH}</div>`}
+
+/* ---------- categories over time (one line per category) ---------- */
+let catChart=null,catHi=null;
+function catChartHtml(hs){
+  const t=parse(todayK()),tk=todayK(),act=hs;let n;
+  if(cRange==='all'){const st=act.map(i=>i.start).filter(Boolean).sort()[0];n=st?Math.max(7,Math.min(1095,dd(parse(st),t)+1)):30}else n=+cRange;
+  const groups=[...cats().map(c=>({id:c.id,name:c.name,color:c.color})),{id:'',name:'No category',color:'#8a86a0'}].map(g=>({...g,hh:act.filter(x=>(x.cat||'')===g.id)})).filter(g=>g.hh.length);
+  if(groups.length<1)return '';
+  const days=[];for(let i=n-1;i>=0;i--){const d=addD(t,-i);days.push({d,k:key(d)})}
+  const raw=groups.map(g=>days.map(({d,k})=>{let sum=0,tot=0;for(const x of g.hh){if(k<x.start)continue;const c=complete(x,k);
+      if(isFlex(x)){if(c){tot++;sum++}}else if(occurs(x,d)&&!skipped(x,k)){tot++;sum+=Math.min(1,count(x.id,k)/target(x))}}
+    let v=tot?sum/tot:-1;if(k===tk&&v>=0&&v<1)v=-1;return v}));
+  let labels,series;
+  if(cGroup==='day'){labels=days.map(o=>({k:o.k,l:fmt(o.k,{weekday:'short',day:'numeric',month:'short'})}));
+    series=groups.map((g,gi)=>({...g,vals:raw[gi].map((_,i)=>avg(raw[gi].slice(Math.max(0,i-6),i+1)))}))}
+  else{const b=[];days.forEach((o,i)=>{const kb=cGroup==='week'?key(monday(o.d)):o.k.slice(0,7)+'-01';let g=b[b.length-1];if(!g||g.k!==kb){g={k:kb,ix:[]};b.push(g)}g.ix.push(i)});
+    labels=b.map(x=>({k:x.k,l:cGroup==='week'?'Week of '+fmt(x.k,{day:'numeric',month:'short'}):fmt(x.k,{month:'long',year:'numeric'})}));
+    series=groups.map((g,gi)=>({...g,vals:b.map(x=>avg(x.ix.map(i=>raw[gi][i])))}))}
+  if(catHi&&!series.some(x=>(x.id||'none')===catHi))catHi=null;
+  catChart={labels,series,group:cGroup,sel:null};
+  return `<h2>Categories over time</h2><div class="chartbox"><p class="ctip" id="ccTip" aria-live="polite"></p><svg id="cchart" width="100%" height="220" role="img" aria-label="Line chart comparing categories over time"></svg>
+    <div class="cleg">${series.map(x=>`<button type="button" data-act="chi" data-id="${esc(x.id||'none')}" aria-pressed="${catHi===(x.id||'none')}" style="--c:${esc(x.color)}"><i></i>${esc(x.name)}</button>`).join('')}</div>
+    <p class="leg" style="margin-top:6px"><span>Same range and Daily / Weekly / Monthly as the Progress chart${cGroup==='day'?' (7-day average)':''} · tap a name to highlight it</span></p></div>`}
+function drawCatChart(){
+  const svg=$('#cchart');if(!svg||!catChart)return;const W=svg.clientWidth||320,H=220,L=36,R=12,T=12,B=26;
+  const {labels,series,group}=catChart,m=labels.length,X=i=>L+(m<2?(W-L-R)/2:i/(m-1)*(W-L-R)),Y=v=>T+(1-v)*(H-T-B);
+  let g='';for(const v of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"${v%.5?' stroke-dasharray="3 4"':''}/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v*100}%</text>`;
+  const path=vals=>{let d='',pen=false;vals.forEach((v,i)=>{if(v<0){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=true});return d};
+  const order=[...series].sort((a,b)=>((a.id||'none')===catHi)-((b.id||'none')===catHi));
+  for(const x of order){const hi=catHi===(x.id||'none'),dim=catHi&&!hi;
+    g+=`<path d="${path(x.vals)}" fill="none" stroke="${esc(x.color)}" stroke-width="${hi?4:2.5}" stroke-linejoin="round" stroke-linecap="round" opacity="${dim?.18:1}"/>`;
+    if(group!=='day'||m<=14)x.vals.forEach((v,i)=>{if(v>=0)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${hi?4.5:3}" fill="${esc(x.color)}" opacity="${dim?.18:1}"/>`})}
+  const sel=catChart.sel;if(sel!=null)g+=`<line x1="${X(sel)}" x2="${X(sel)}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="2 3" opacity=".5"/>`;
+  const lab=i=>esc(group==='month'?fmt(labels[i].k,{month:'short',year:'2-digit'}):fmt(labels[i].k,{day:'numeric',month:'short'}));
+  if(m){g+=`<text x="${L}" y="${H-6}" font-size="11" fill="var(--mut)">${lab(0)}</text>`;if(m>1)g+=`<text x="${W-R}" y="${H-6}" font-size="11" fill="var(--mut)" text-anchor="end">${lab(m-1)}</text>`}
+  if(!series.some(x=>x.vals.some(v=>v>=0)))g+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mut)">No data in this range yet</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  const tip=$('#ccTip');if(tip){if(sel==null)tip.innerHTML='<span style="color:var(--mut)">Tap the chart to compare the categories on one day</span>';
+    else{const rows=series.map(x=>({x,v:x.vals[sel]})).filter(o=>o.v>=0).sort((a,b)=>b.v-a.v);
+      tip.innerHTML=`<b>${esc(labels[sel].l)}</b> · `+(rows.length?rows.map(o=>`<span style="color:${esc(o.x.color)};font-weight:800">${esc(o.x.name)}</span> ${pc2(o.v)}`).join(' · '):'no data')}}
+  svg.onclick=e=>{const r=svg.getBoundingClientRect();if(!m)return;let i=Math.round(((e.clientX-r.left)*(W/(r.width||W))-L)/(W-L-R)*(m-1));catChart.sel=Math.max(0,Math.min(m-1,i));drawCatChart()};
+  svg.style.cursor='pointer';
+}
+
 function vStats(){
   const t=parse(todayK()),tk=todayK(),hs=allItems().filter(x=>isH(x)&&!oneOff(x)),all=allItems();
   const n=rangeN(),ser=series(n);
@@ -619,6 +696,7 @@ function vStats(){
   §R§<div class="seg rng" role="group" aria-label="Range">${RL.map(([v,l])=>`<button type="button" aria-pressed="${range===v}" data-act="range" data-v="${v}">${l}</button>`).join('')}</div>
   <h2>Progress chart</h2>${chartControls(hs)}<div class="chartbox"><p class="ctip" id="cTip" aria-live="polite"></p><svg id="chart" width="100%" height="200" role="img" aria-label="Line chart of habit completion"></svg>
   <p class="leg" id="cLeg"></p></div>`;
+  h+=catChartHtml(hs);
   {const st=addD(monday(t),-7*14);let cells='';for(let i=0;i<105;i++){const d=addD(st,i);if(d>t){cells+='<i style="visibility:hidden"></i>';continue}const v=dayScore(key(d));cells+=`<i style="--p:${v<0?0:Math.round(v*100)}%" title="${key(d)}: ${pc(v)}"></i>`}
    h+=`<h2>Last 15 weeks</h2><div class="heat" aria-label="Daily habit completion heatmap">${cells}</div><p class="leg" style="justify-content:flex-end"><span>less</span>${[0,35,70,100].map(p=>`<i style="background:color-mix(in srgb,var(--go) ${p}%,var(--line))"></i>`).join('')}<span>more</span></p>`}
   // progress table: rows = days, columns = habits
@@ -658,7 +736,7 @@ function vStats(){
     h+=`<h2>Tasks</h2><div class="big"><div><b>${done}</b><span>done in range</span></div><button type="button" class="tile" data-act="goover"><b class="${od+late?'warn':''}">${od+late}</b><span>overdue now ›</span></button><button type="button" class="tile" data-act="gosome"><b>${sm}</b><span>in Someday ›</span></button></div>`}
   // categories
   const used=cats().filter(c=>all.some(i=>i.cat===c.id));
-  if(used.length)h+=`<h2>By category</h2><div class="card2">${bars(used.map(c=>{const r=hs.filter(i=>i.cat===c.id).map(x=>habitRate(x,Math.min(n,90))).filter(v=>v>=0);return {l:c.name,v:r.length?avg(r):-1,c:c.color}}))}</div>`;
+  h+=categoryCompare(hs,Math.min(n,90));
   // habits
   const actH=hs.filter(x=>!finished(x)),finH=hs.filter(finished);if(hGroup==='done'&&!finH.length)hGroup='active';
   const grp=hGroup==='active'?actH:hGroup==='done'?finH:hs;
@@ -971,6 +1049,8 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;render();scrollTo(0,0)}
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
+  else if(a==='chi'){catHi=catHi===id?null:id;drawCatChart();document.querySelectorAll('[data-act=chi]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===catHi))}
+  else if(a==='ccat'){catOpen=catOpen===id?null:id;render()}
   else if(a==='goover'||a==='gosome'){view='today';sel=todayK();filter='all';catF='all';reorder=false;if(a==='gosome')someOpen=true;render();
     const tgt=a==='goover'?($('#over')||$('.due.late')):$('#some');
     if(tgt)setTimeout(()=>tgt.scrollIntoView({behavior:'smooth',block:'start'}),40);else{scrollTo(0,0);toast(a==='goover'?'No overdue tasks right now':'No tasks in Someday')}}
