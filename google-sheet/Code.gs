@@ -5,7 +5,7 @@
  * (Execute as: Me, Who has access: Anyone) and paste the Web app URL into the app.
  */
 var TOKEN = 'PASTE-YOUR-TOKEN-HERE';
-var COLS = ['lists', 'cats', 'items', 'days'];
+var COLS = ['lists', 'cats', 'items', 'days', 'challenges'];
 
 function doGet(e) {
   return out({ ok: true, app: 'daily-habits', note: 'Send POST requests from the app.' });
@@ -54,7 +54,7 @@ function readRows() {
 }
 
 function readAll() {
-  var data = { lists: {}, cats: {}, items: {}, days: {} };
+  var data = { lists: {}, cats: {}, items: {}, days: {}, challenges: {} };
   readRows().forEach(function (r) {
     if (!data[r[0]]) return;
     try { data[r[0]][r[1]] = JSON.parse(r[2]); } catch (err) {}

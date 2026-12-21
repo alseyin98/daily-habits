@@ -155,6 +155,18 @@ main{padding-bottom:110px}
 .delc{background:color-mix(in srgb,var(--red) 8%,var(--bg));border:2px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:16px;padding:12px;margin-top:14px;display:grid;gap:8px}
 .delc p{margin:0;font-weight:800}.delc small{color:var(--mut);font-size:12px;font-weight:600}.delc .btn{min-height:46px}.btn.red{background:var(--red);color:#fff}
 .frz{color:#3d7bff;font-weight:800}.risk .ghost{min-height:0;padding:0;font-size:14px}
+.chhead{display:flex;align-items:center;gap:8px}.chhead .ghost{margin-left:auto;min-height:32px}
+.chnew{display:flex;justify-content:flex-end;margin-top:6px}.chnew .ghost{min-height:36px}
+.chc{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;border-left:5px solid var(--sun);border-radius:0 16px 16px 0}
+.chc.won{border-left-color:var(--go)}.chc.lost{border-left-color:var(--red)}
+.chh{display:flex;align-items:center;gap:8px}.cht{flex:1;font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.chsub{font-size:14px;color:var(--mut);font-weight:600;margin:2px 0 8px}.chsub b{color:var(--ink)}
+.chres{font-weight:800;margin:2px 0 8px}.chres.won{color:var(--go)}.chres.lost{color:var(--red)}
+.chstrip{display:grid;gap:3px;margin-bottom:8px}.cs{height:12px;border-radius:3px;background:var(--line)}
+.cs.done{background:var(--go)}.cs.missed{background:var(--red)}.cs.frozen{background:#3d7bff}.cs.rest{background:transparent;border:1px dashed var(--line)}.cs.today{outline:2px solid var(--sun);outline-offset:1px}.cs.future{opacity:.45}
+.chhab{display:flex;flex-wrap:wrap;gap:6px}.chhab span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}.chhab span.ok{color:var(--go);border-color:var(--go)}
+.fin2{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px}
+.row.missed{box-shadow:inset 4px 0 0 var(--red);background:color-mix(in srgb,var(--red) 7%,var(--card))}.row.missed .chk{border-color:var(--red)}.msd{color:var(--red);font-weight:800}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -283,12 +295,12 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.23.2';
+const APP_VERSION='0.24.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
-const COLS=['lists','items','days','habits','tasks','cats'];
+const COLS=['lists','items','days','habits','tasks','cats','challenges'];
 
-const S={lists:{},items:{},days:{},habits:{},tasks:{},cats:{}};
+const S={lists:{},items:{},days:{},habits:{},tasks:{},cats:{},challenges:{}};
 let hGroup='active',hcSel=null,catF='all',tblN=14,cRange='30',cGroup='day',cHabit='all',C=null,range='30',detail=null,detMonth=null,chartData=null;const ro=window.ResizeObserver?new ResizeObserver(()=>{drawChart();drawCatChart()}):{observe(){},disconnect(){}};
 let db=null,mode='loading',ready=false,migrated=false,view='today',sel=todayK(),filter='all',curList=null,editing=null,delArm=false,listArm=false,someOpen=false;
 const q={},fresh=new Set();
@@ -473,6 +485,7 @@ function row(it,opts={}){
   if(isH(it)&&!finished(it)&&endKey(it)&&endKey(it)===(opts.inList?todayK():k))meta.push('<b class="last">Last day</b>');
   if(finished(it))meta.push(finLabel(it));else{const dp=dayProg(it,opts.inList?todayK():k);if(dp)meta.push(`<b class="pd">${dp.idx}/${dp.total}</b>`)}
   if(sk)meta.push(isH(it)?'<b class="frz">❄ Frozen</b>':'Skipped');
+  const missedRow=!opts.inList&&!ok&&!sk&&k&&it.start&&(opts.over||k<todayK());if(missedRow)meta.unshift('<b class="msd">Missed · tap ✓ to mark done</b>');
   {const cs=catsOf(it);if(cs.length)meta.push(cs.map(tag).join(' '))}
   if(opts.over)meta.push((oneOff(it)?'From ':'Missed ')+esc(fmt(k,{weekday:'short',day:'numeric',month:'short'})));
   if(filter==='all'&&!opts.inList)meta.push(esc(l.name));
@@ -485,7 +498,7 @@ function row(it,opts={}){
   if(!isH(it)&&!oneOff(it)&&!opts.inList&&!opts.over){const st=streak(it),bs=bestStreak(it);if(st||bs)meta.push(`${st} in a row${bs>st?` · best ${bs}`:''}`)}
   const du=!isH(it)?dueText(it):'';if(du)meta.push(du);
   const sub=isH(it)&&it.anchor?'After '+esc(it.anchor.replace(/^after\s+/i,'')):(it.details?esc(it.details):'');
-  let h=`<div class="row${ok&&!opts.inList?' done':''}${sk?' skip':''}" style="--c:${esc(l.color)}">
+  let h=`<div class="row${ok&&!opts.inList?' done':''}${sk?' skip':''}${missedRow?' missed':''}" style="--c:${esc(l.color)}">
   ${opts.inList?`<span class="dot" style="margin:0 6px"></span>`:`<button class="chk${isH(it)?'':' sqr'}${!ok&&n>0?' part':''}" aria-pressed="${ok}" aria-label="Mark ${esc(it.title)} done" data-act="tog" data-id="${esc(it.id)}" data-k="${esc(k)}">${CHECK}</button>`}
   <button class="body" data-act="edit" data-id="${esc(it.id)}"><span>${esc(it.title)}</span>${sub?`<em>${sub}</em>`:''}<small>${meta.join(' · ')}</small>${bar}</button>
   ${it.time?`<span class="tm">${esc(it.time)}</span>`:''}
@@ -509,7 +522,7 @@ function overdue(noFilter){
   return out;
 }
 function vToday(its){
-  let h=chips()+catChips();const isT=sel===todayK(),inF=it=>(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF));
+  let h=(sel===todayK()?chSection():'')+chips()+catChips();const isT=sel===todayK(),inF=it=>(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF));
   const hs=its.filter(isH);
   let ts=its.filter(x=>!isH(x));
   const some=allItems().filter(it=>!isH(it)&&!it.start&&inF(it));
@@ -591,10 +604,11 @@ function badgeRow(x){const bs=bestStreak(x),st=streak(x),{nx}=nextMs(x,st),flex=
   return `<div class="badges" aria-label="Milestones">${row}</div><p class="bdinfo">${info}</p>`}
 function achievements(hs){
   const list=[];for(const x of hs){const log=badgeLog(x);for(const[m,k]of Object.entries(log))list.push({x,m:+m,k})}
+  for(const c of chList()){const e=chEval(c);if(e.state==='won')list.push({ch:c,e,k:e.endK,m:c.len})}
   list.sort((a,b)=>b.k.localeCompare(a.k)||b.m-a.m);
   if(!list.length)return `<h2>Achievements</h2><div class="empty">Your first badge comes with your first day done.</div>`;
   const shown=achAll?list:list.slice(0,8);
-  return `<h2>Achievements</h2><div class="card2 achl">${shown.map(a=>`<div class="ach" style="--c:${esc(listOf(a.x).color)}"><b class="abd${a.m===FORMED&&!isFlex(a.x)?' star':''}">${a.m}</b><span><span class="at">${esc(a.x.title)}</span><small>${a.m} ${unitW(a.x,a.m)} in a row · ${esc(fmt(a.k,{day:'numeric',month:'short',year:'numeric'}))}</small></span></div>`).join('')}
+  return `<h2>Achievements</h2><div class="card2 achl">${shown.map(a=>a.ch?`<div class="ach" style="--c:var(--sun)"><b class="abd star">🏆</b><span><span class="at">${esc(a.ch.title)}</span><small>Challenge completed · ${a.ch.len} days · ${esc(fmt(a.k,{day:'numeric',month:'short',year:'numeric'}))}</small></span></div>`:`<div class="ach" style="--c:${esc(listOf(a.x).color)}"><b class="abd${a.m===FORMED&&!isFlex(a.x)?' star':''}">${a.m}</b><span><span class="at">${esc(a.x.title)}</span><small>${a.m} ${unitW(a.x,a.m)} in a row · ${esc(fmt(a.k,{day:'numeric',month:'short',year:'numeric'}))}</small></span></div>`).join('')}
     ${list.length>8?`<button class="btn soft" style="width:100%;margin-top:8px" data-act="achall">${achAll?'Show fewer':`Show all ${list.length}`}</button>`:''}</div>`}
 
 /* ---------- Overview extras ---------- */
@@ -1040,8 +1054,8 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 /* ---------- import old data: add only, never delete or overwrite ---------- */
 function impParse(txt){let j;try{j=JSON.parse((txt||'').trim())}catch(err){return "That isn't valid data. Use the full text from Copy my data (JSON), or the saved file."}
   if(!j||typeof j!=='object'||(!j.items&&!j.days))return 'No habits, tasks or history found in this data.';return j}
-function impPlan(j){const ok=k=>/^[\w-]{1,64}$/.test(k),ops=[],cnt={lists:0,cats:0,items:0,days:0,kept:0};
-  for(const col of ['lists','cats','items']){const o=j[col];if(!o||typeof o!=='object')continue;
+function impPlan(j){const ok=k=>/^[\w-]{1,64}$/.test(k),ops=[],cnt={lists:0,cats:0,items:0,days:0,challenges:0,kept:0};
+  for(const col of ['lists','cats','items','challenges']){const o=j[col];if(!o||typeof o!=='object')continue;
     for(const[k,v]of Object.entries(o)){if(!ok(k)||!v||typeof v!=='object'||v.hidden)continue;if(S[col][k]){cnt.kept++;continue}ops.push({c:col,k,v});cnt[col]++}}
   const od=j.days&&typeof j.days==='object'?j.days:{};
   for(const[k,v]of Object.entries(od)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!v||typeof v!=='object')continue;const cur=S.days[k]||{},h={...(cur.h||{})},sk={...(cur.s||{})};let ch=false;
@@ -1087,6 +1101,84 @@ function fzAct(a){if(!FZ)return;const {id,k}=FZ;FZ=null;closeMenu();
   else if(a==='fz-on'){if(!canFreeze(id,k))return;setSkip(id,k,true);toast('Day frozen: your streak is safe and doesn\'t grow')}
   else if(a==='fz-un'){setSkip(id,k,false);toast('Unfrozen')}}
 
+/* ---------- challenges: several habits, a fixed length and a rule ---------- */
+const chList=()=>Object.entries(S.challenges).map(([id,c])=>({...c,id})).sort((a,b)=>String(b.start).localeCompare(String(a.start))||(b.created||'').localeCompare(a.created||''));
+const RULES={streak:'Same as streak rules',total:'Allowed missed days in total',weekly:'Allowed missed days per week'};
+function chDay(c,d){/* done | frozen | missed | rest (nothing scheduled) */
+  const k=key(d),hh=(c.habits||[]).map(id=>S.items[id]?{...S.items[id],id}:null).filter(x=>x&&x.start&&k>=x.start&&(isFlex(x)||occurs(x,d)));
+  if(!hh.length)return 'rest';const nd=hh.filter(x=>!complete(x,k));if(!nd.length)return 'done';if(nd.every(x=>skipped(x,k)))return 'frozen';return 'missed'}
+function chEval(c){
+  const m0='ch'+c.id;if(m0 in memo)return memo[m0];
+  const t=parse(todayK()),tk=todayK(),s0=parse(c.start),len=Math.max(1,+c.len||1),n=Math.max(0,+c.n||0),days=[];
+  let state='active',failK=null,miss=0,gap=0,plain=0,used=0;const wkF={},wkM={};
+  for(let i=0;i<len;i++){const d=addD(s0,i),k=key(d);
+    if(d>t){days.push({k,st:'future'});continue}
+    let st=chDay(c,d);
+    if(k===tk&&st!=='done'){days.push({k,st:st==='frozen'?'frozen':'today'});if(st!=='frozen')continue}
+    else days.push({k,st});
+    if(st==='rest')continue;
+    const wk=key(monday(d));
+    if(st==='frozen'){wkF[wk]=(wkF[wk]||0)+1;if(wkF[wk]>MAXFZ){st='missed';days[days.length-1].st='missed'}}
+    if(st==='done'){gap=0;plain=0;continue}
+    if(st==='frozen'){gap++;if(c.rule==='streak'&&gap>MAXGAP){state='lost';failK=k;break}continue}
+    /* missed */
+    used++;wkM[wk]=(wkM[wk]||0)+1;gap++;
+    if(c.rule==='streak'){if(++plain>=2||gap>MAXGAP){state='lost';failK=k;break}}
+    else if(c.rule==='total'){if(used>n){state='lost';failK=k;break}}
+    else if(c.rule==='weekly'){if(wkM[wk]>n){state='lost';failK=k;break}}}
+  const endK=key(addD(s0,len-1));
+  if(state==='active'&&(endK<tk||(endK===tk&&chDay(c,t)==='done')))state='won';
+  const dayN=Math.min(len,Math.max(0,dd(s0,t)+1)),cnt=st=>days.filter(x=>x.st===st).length;
+  const wkNow=key(monday(t));
+  let left='';if(state==='active'){if(c.rule==='total')left=`${Math.max(0,n-used)} of ${n} missed days left`;
+    else if(c.rule==='weekly')left=`this week: ${wkM[wkNow]||0} of ${n} missed days used`;
+    else left=plain?'1 more miss in a row ends it':`streak rules · ${Math.max(0,MAXFZ-(wkF[wkNow]||0))} freezes left this week`}
+  return memo[m0]={state,failK,days,len,dayN,endK,done:cnt('done'),missed:cnt('missed'),frozen:cnt('frozen'),left,started:dd(s0,t)>=0}}
+function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S.items[id],id}:null).filter(Boolean),tk=todayK();
+  const strip=e.days.map(x=>`<i class="cs ${x.st}" title="${esc(fmt(x.k,{weekday:'short',day:'numeric',month:'short'}))}: ${x.st}"></i>`).join('');
+  const head=e.state==='won'?`<div class="chres won">🏆 Completed! <b>${e.done}</b> of ${e.len} days done</div>`
+    :e.state==='lost'?`<div class="chres lost">Challenge failed on ${esc(fmt(e.failK,{weekday:'short',day:'numeric',month:'short'}))} · ${e.done} days done</div>`
+    :!e.started?`<div class="chsub">Starts ${esc(fmt(c.start,{weekday:'short',day:'numeric',month:'short'}))}</div>`
+    :`<div class="chsub"><b>Day ${e.dayN} of ${e.len}</b> · ${esc(e.left)}</div>`;
+  return `<div class="chc ${e.state}"><div class="chh"><span class="cht">${esc(c.title||'Challenge')}</span><button class="dots" data-act="chedit" data-id="${esc(c.id)}" aria-label="Edit challenge">${DOTS}</button></div>${head}
+    <div class="chstrip" style="grid-template-columns:repeat(${Math.min(e.len,30)},minmax(0,1fr))">${strip}</div>
+    <div class="chhab">${hs.map(x=>`<span class="${complete(x,tk)?'ok':''}" style="--c:${esc(listOf(x).color)}">${complete(x,tk)?'✓ ':''}${esc(x.title)}</span>`).join('')||'<span>No habits left in this challenge</span>'}</div>
+    ${e.state==='active'?'':`<div class="acts" style="margin-top:8px">${e.state==='lost'?`<button class="btn sun" data-act="chagain" data-id="${esc(c.id)}">Try again</button>`:''}<button class="btn soft" data-act="chhide" data-id="${esc(c.id)}">Dismiss</button></div>`}</div>`}
+function chSection(){const l=chList().filter(c=>!c.dismissed);const act=l.filter(c=>chEval(c).state==='active'),ended=l.filter(c=>chEval(c).state!=='active');
+  if(!l.length)return `<div class="chnew"><button class="ghost" data-act="chnew">+ Start a challenge</button></div>`;
+  return `<h2 class="chhead">Challenges <button class="ghost" data-act="chnew">+ New</button></h2>${[...ended,...act].map(chCard).join('')}`}
+/* editor */
+let CH=null;
+function chOpen(id){const c=id&&S.challenges[id]?{...S.challenges[id],id}:{title:'',habits:[],len:30,start:todayK(),rule:'streak',n:3};CH={...c,habits:[...(c.habits||[])],arm:false};chDraw();$('#msheet').classList.add('on');M={id:null,imp:1}}
+function chSync(){const v=s=>{const x=$(s);return x?x.value:null};if(v('#chT')!==null)CH.title=v('#chT');if(v('#chL')!==null)CH.len=Math.max(1,Math.min(365,+v('#chL')||1));if(v('#chS'))CH.start=v('#chS');if(v('#chN')!==null)CH.n=Math.max(0,Math.min(365,+v('#chN')||0))}
+function chDraw(){const c=CH,hs=allItems().filter(x=>isH(x)&&!oneOff(x)&&!finished(x));
+  $('#menu').innerHTML=`<h3>${c.id?'Edit challenge':'New challenge'}</h3>
+  <label class="lb" for="chT">Name</label><input type="text" id="chT" value="${esc(c.title)}" placeholder="e.g. Healthy month, Night prayers 40 days" maxlength="60" class="fin2">
+  <div class="lb">Habits in this challenge <small style="color:var(--mut);font-weight:600">(a day counts when all are done)</small></div>
+  <div class="chips cat" style="flex-wrap:wrap;overflow:visible;padding:0">${hs.map(x=>`<button type="button" aria-pressed="${c.habits.includes(x.id)}" data-act="chh" data-id="${esc(x.id)}" style="--t:${esc(listOf(x).color)}">${esc(x.title)}</button>`).join('')||'<span style="color:var(--mut)">Create a repeating habit first.</span>'}</div>
+  <label class="lb" for="chL">Length (days)</label><div class="inl"><input type="number" id="chL" min="1" max="365" value="${esc(c.len)}" class="fin2" style="width:90px;flex:none"><div class="seg">${[7,21,30,40,60].map(v=>`<button type="button" data-act="chlen" data-v="${v}" aria-pressed="${+c.len===v}">${v}</button>`).join('')}</div></div>
+  <label class="lb" for="chS">Starts</label><input type="date" id="chS" value="${esc(c.start)}" class="fin2">
+  <div class="lb">Missed days rule</div><div class="seg" style="flex-direction:column;align-items:stretch">${Object.entries(RULES).map(([v,l])=>`<button type="button" data-act="chrule" data-v="${v}" aria-pressed="${c.rule===v}" style="text-align:left">${l}</button>`).join('')}</div>
+  ${c.rule==='streak'?`<p class="hint">Frozen days keep it going (max ${MAXFZ} per week), 1 plain miss is forgiven, and more than ${MAXGAP} not-done days in a row ends it.</p>`
+    :`<label class="lb" for="chN">${c.rule==='total'?'Missed days allowed for the whole challenge':'Missed days allowed per week (Mon–Sun)'}</label><input type="number" id="chN" min="0" max="365" value="${esc(c.n)}" class="fin2" style="width:90px"><p class="hint">Frozen days don't count as missed (max ${MAXFZ} per week; more count as missed).</p>`}
+  <p id="chE" role="alert" style="color:var(--red);font-weight:700;font-size:14px;margin:8px 0 0"></p>
+  ${c.id&&c.arm?`<div class="delc"><p>Delete this challenge?</p><small>Only the challenge is removed. Its habits and their history stay.</small><button type="button" class="btn red" data-act="chdel2">Delete challenge</button><button type="button" class="ghost" data-act="chdel0">Cancel</button></div>`:''}
+  <div class="acts">${c.id&&!c.arm?`<button type="button" class="del" data-act="chdel">Delete</button>`:''}<button type="button" class="btn soft" data-act="m-close">Cancel</button><button type="button" class="btn sun" data-act="chsave">${c.id?'Save':'Start challenge'}</button></div>`}
+function chAct(a,b){const id=b.dataset.id;
+  if(a==='chnew'){chOpen(null);setTimeout(()=>$('#chT')&&$('#chT').focus(),40)}
+  else if(a==='chedit')chOpen(id);
+  else if(a==='chh'){chSync();const i=CH.habits.indexOf(id);i<0?CH.habits.push(id):CH.habits.splice(i,1);chDraw()}
+  else if(a==='chlen'){chSync();CH.len=+b.dataset.v;chDraw()}
+  else if(a==='chrule'){chSync();CH.rule=b.dataset.v;if(CH.rule==='weekly'&&CH.n>6)CH.n=1;chDraw()}
+  else if(a==='chdel'){chSync();CH.arm=true;chDraw()}
+  else if(a==='chdel0'){chSync();CH.arm=false;chDraw()}
+  else if(a==='chdel2'){write('challenges',CH.id,null);closeMenu();toast('Challenge deleted')}
+  else if(a==='chsave'){chSync();const e=$('#chE');if(!CH.title.trim()){e.textContent='Give the challenge a name';return}if(!CH.habits.length){e.textContent='Pick at least one habit';return}
+    const o={title:CH.title.trim(),habits:CH.habits.filter(h=>S.items[h]),len:CH.len,start:CH.start||todayK(),rule:CH.rule,n:CH.rule==='streak'?0:CH.n,created:CH.created||new Date().toISOString()};
+    write('challenges',CH.id||uid(),o);closeMenu();toast(CH.id?'Challenge saved':'Challenge started. Good luck!')}
+  else if(a==='chhide'){write('challenges',id,{...S.challenges[id],dismissed:true});toast('Moved out of Today. It stays in your history')}
+  else if(a==='chagain'){const c=S.challenges[id];write('challenges',id,{...c,dismissed:true},1);write('challenges',uid(),{...c,dismissed:false,start:todayK(),created:new Date().toISOString(),tryOf:id});toast('New attempt started today')}}
+
 /* ---------- events ---------- */
 function toggle(id,k,a){
   const it={...S.items[id],id};
@@ -1113,6 +1205,7 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;render();scrollTo(0,0)}
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
+  else if(a.startsWith('ch')&&['chnew','chedit','chh','chlen','chrule','chdel','chdel0','chdel2','chsave','chhide','chagain'].includes(a))chAct(a,b);
   else if(a==='fz-done'||a==='fz-on'||a==='fz-un')fzAct(a);
   else if(a==='fzy'){if(!canFreeze(id,b.dataset.k))return;setSkip(id,b.dataset.k,true);toast('Yesterday frozen: your streak is safe')}
   else if(a==='orph'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to remove it for good';b.classList.add('red');return}const n=purgeHistory(orphanIds());render();toast(`Removed ${n} leftover ticks of deleted habits and tasks`)}
@@ -1188,7 +1281,7 @@ document.addEventListener('click',ev=>{
   else if(a==='idel'){syncForm();delArm=true;drawEditor();setTimeout(()=>{const x=$('.delc');x&&x.scrollIntoView&&x.scrollIntoView({block:'center'})},30)}
   else if(a==='e-d-no'){syncForm();delArm=false;drawEditor()}
   else if(a==='e-d-keep'||a==='e-d-all'){const id0=editing.id;closeEd();deleteItem(id0,a==='e-d-all')}
-  else if(a==='export'){const txt=JSON.stringify({app:'daily-habits',version:APP_VERSION,lists:S.lists,items:S.items,days:S.days,cats:S.cats},null,2);try{navigator.clipboard.writeText(txt).then(()=>toast('Copied to clipboard'),()=>toast('Copy was blocked'))}catch(err){toast('Copy was blocked')}}
+  else if(a==='export'){const txt=JSON.stringify({app:'daily-habits',version:APP_VERSION,lists:S.lists,items:S.items,days:S.days,cats:S.cats,challenges:S.challenges},null,2);try{navigator.clipboard.writeText(txt).then(()=>toast('Copied to clipboard'),()=>toast('Copy was blocked'))}catch(err){toast('Copy was blocked')}}
 });
 function menuAct(a,b){
   if(!M)return;const id=M.id,it=S.items[id];
@@ -1251,7 +1344,7 @@ function migrate(){
 }
 
 /* ---------- Google Sheet sync (Android app; claude.ai pages can't reach other sites) ---------- */
-const GS_SCRIPT="/**\n * Daily habits: Google Sheet sync backend.\n * Paste this whole file into Extensions > Apps Script of your Google Sheet,\n * set TOKEN to the token shown in the app, then Deploy > New deployment > Web app\n * (Execute as: Me, Who has access: Anyone) and paste the Web app URL into the app.\n */\nvar TOKEN = 'PASTE-YOUR-TOKEN-HERE';\nvar COLS = ['lists', 'cats', 'items', 'days'];\n\nfunction doGet(e) {\n  return out({ ok: true, app: 'daily-habits', note: 'Send POST requests from the app.' });\n}\n\nfunction doPost(e) {\n  var p = {};\n  try { p = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad request' }); }\n  if (p.token !== TOKEN) return out({ ok: false, error: 'wrong token' });\n  var lock = LockService.getScriptLock();\n  lock.waitLock(25000);\n  try {\n    if (p.action === 'ping') return out({ ok: true, app: 'daily-habits' });\n    if (p.action === 'pull') return out({ ok: true, data: readAll() });\n    if (p.action === 'push') {\n      var n = applyOps(p.ops || []);\n      try { refreshViews(); } catch (err) { /* readable tabs are optional */ }\n      return out({ ok: true, n: n });\n    }\n    return out({ ok: false, error: 'unknown action' });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction out(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction dataSheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sh = ss.getSheetByName('_data');\n  if (!sh) {\n    sh = ss.insertSheet('_data');\n    sh.getRange(1, 1, 1, 4).setValues([['collection', 'id', 'json', 'updated']]).setFontWeight('bold');\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\n\nfunction readRows() {\n  var sh = dataSheet();\n  var last = sh.getLastRow();\n  if (last \u003c 2) return [];\n  return sh.getRange(2, 1, last - 1, 4).getValues();\n}\n\nfunction readAll() {\n  var data = { lists: {}, cats: {}, items: {}, days: {} };\n  readRows().forEach(function (r) {\n    if (!data[r[0]]) return;\n    try { data[r[0]][r[1]] = JSON.parse(r[2]); } catch (err) {}\n  });\n  return data;\n}\n\nfunction applyOps(ops) {\n  var rows = readRows();\n  var index = {};\n  rows.forEach(function (r, i) { index[r[0] + '|' + r[1]] = i; });\n  var now = new Date().toISOString();\n  var n = 0;\n  ops.forEach(function (op) {\n    if (!op || COLS.indexOf(op.c) \u003c 0 || !op.i) return;\n    var k = op.c + '|' + op.i;\n    if (op.o === null || op.o === undefined) {\n      if (k in index) { rows[index[k]] = null; delete index[k]; }\n    } else {\n      var row = [op.c, String(op.i), JSON.stringify(op.o), now];\n      if (k in index) rows[index[k]] = row; else { index[k] = rows.length; rows.push(row); }\n    }\n    n++;\n  });\n  rows = rows.filter(function (r) { return r; });\n  var sh = dataSheet();\n  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 4).clearContent();\n  if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);\n  return n;\n}\n\n/* ---------- readable tabs (rebuilt after every change) ---------- */\nfunction refreshViews() {\n  var d = readAll();\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var listName = function (id) { return (d.lists[id] && d.lists[id].name) || ''; };\n  var catName = function (id) { return (d.cats[id] && d.cats[id].name) || (id ? id.charAt(0).toUpperCase() + id.slice(1) : ''); };\n  var rep = function (it) {\n    var r = it.repeat || {};\n    if (!it.start) return 'No date';\n    if (!r.unit || r.unit === 'none') return 'Once (' + it.start + ')';\n    var t = r.unit === 'flex' ? (r.per || 1) + 'x a week' : 'Every ' + (r.every > 1 ? r.every + ' ' : '') + r.unit + (r.every > 1 ? 's' : '');\n    if (r.unit === 'week' && r.days && r.days.length) t += ' on ' + r.days.map(function (x) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x]; }).join(', ');\n    if (r.end === 'after') t += ', ' + r.count + ' times';\n    if (r.end === 'on' && r.until) t += ', until ' + r.until;\n    return t;\n  };\n  var items = Object.keys(d.items).map(function (id) { var x = d.items[id]; x.id = id; return x; })\n    .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });\n\n  var v = ss.getSheetByName('Habits & tasks') || ss.insertSheet('Habits & tasks', 0);\n  v.clearContents();\n  var rows = [['Type', 'Title', 'List', 'Category', 'Repeats', 'Starts', 'Time', 'Daily goal', 'Deadline', 'Details']];\n  items.forEach(function (x) {\n    rows.push([x.kind === 'habit' ? 'Habit' : 'Task', x.title || '', listName(x.list), (x.cats && x.cats.length ? x.cats : [x.cat]).filter(String).map(catName).join(', '), rep(x), x.start || '', x.time || '',\n      x.kind === 'habit' ? (x.target || 1) + (x.unit ? ' ' + x.unit : '') : '', x.due || '', x.details || '']);\n  });\n  v.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n  v.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');\n  v.setFrozenRows(1);\n\n  var habits = items.filter(function (x) { return x.kind === 'habit'; });\n  var p = ss.getSheetByName('Progress') || ss.insertSheet('Progress', 1);\n  p.clearContents();\n  var dates = Object.keys(d.days).sort().reverse();\n  var prow = [['Date'].concat(habits.map(function (h) { return h.title; }))];\n  dates.forEach(function (k) {\n    var day = d.days[k] || {}, h = day.h || {}, s = day.s || {};\n    prow.push([k].concat(habits.map(function (x) {\n      if (s[x.id]) return 'skipped';\n      var c = h[x.id] || 0, tg = x.target || 1;\n      return c ? (tg > 1 ? c + '/' + tg : '\u2713') : '';\n    })));\n  });\n  p.getRange(1, 1, prow.length, prow[0].length).setValues(prow);\n  p.getRange(1, 1, 1, prow[0].length).setFontWeight('bold');\n  p.setFrozenRows(1);\n  p.setFrozenColumns(1);\n}\n";
+const GS_SCRIPT="/**\n * Daily habits: Google Sheet sync backend.\n * Paste this whole file into Extensions > Apps Script of your Google Sheet,\n * set TOKEN to the token shown in the app, then Deploy > New deployment > Web app\n * (Execute as: Me, Who has access: Anyone) and paste the Web app URL into the app.\n */\nvar TOKEN = 'PASTE-YOUR-TOKEN-HERE';\nvar COLS = ['lists', 'cats', 'items', 'days', 'challenges'];\n\nfunction doGet(e) {\n  return out({ ok: true, app: 'daily-habits', note: 'Send POST requests from the app.' });\n}\n\nfunction doPost(e) {\n  var p = {};\n  try { p = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad request' }); }\n  if (p.token !== TOKEN) return out({ ok: false, error: 'wrong token' });\n  var lock = LockService.getScriptLock();\n  lock.waitLock(25000);\n  try {\n    if (p.action === 'ping') return out({ ok: true, app: 'daily-habits' });\n    if (p.action === 'pull') return out({ ok: true, data: readAll() });\n    if (p.action === 'push') {\n      var n = applyOps(p.ops || []);\n      try { refreshViews(); } catch (err) { /* readable tabs are optional */ }\n      return out({ ok: true, n: n });\n    }\n    return out({ ok: false, error: 'unknown action' });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction out(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction dataSheet() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sh = ss.getSheetByName('_data');\n  if (!sh) {\n    sh = ss.insertSheet('_data');\n    sh.getRange(1, 1, 1, 4).setValues([['collection', 'id', 'json', 'updated']]).setFontWeight('bold');\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\n\nfunction readRows() {\n  var sh = dataSheet();\n  var last = sh.getLastRow();\n  if (last \u003c 2) return [];\n  return sh.getRange(2, 1, last - 1, 4).getValues();\n}\n\nfunction readAll() {\n  var data = { lists: {}, cats: {}, items: {}, days: {}, challenges: {} };\n  readRows().forEach(function (r) {\n    if (!data[r[0]]) return;\n    try { data[r[0]][r[1]] = JSON.parse(r[2]); } catch (err) {}\n  });\n  return data;\n}\n\nfunction applyOps(ops) {\n  var rows = readRows();\n  var index = {};\n  rows.forEach(function (r, i) { index[r[0] + '|' + r[1]] = i; });\n  var now = new Date().toISOString();\n  var n = 0;\n  ops.forEach(function (op) {\n    if (!op || COLS.indexOf(op.c) \u003c 0 || !op.i) return;\n    var k = op.c + '|' + op.i;\n    if (op.o === null || op.o === undefined) {\n      if (k in index) { rows[index[k]] = null; delete index[k]; }\n    } else {\n      var row = [op.c, String(op.i), JSON.stringify(op.o), now];\n      if (k in index) rows[index[k]] = row; else { index[k] = rows.length; rows.push(row); }\n    }\n    n++;\n  });\n  rows = rows.filter(function (r) { return r; });\n  var sh = dataSheet();\n  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 4).clearContent();\n  if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);\n  return n;\n}\n\n/* ---------- readable tabs (rebuilt after every change) ---------- */\nfunction refreshViews() {\n  var d = readAll();\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var listName = function (id) { return (d.lists[id] && d.lists[id].name) || ''; };\n  var catName = function (id) { return (d.cats[id] && d.cats[id].name) || (id ? id.charAt(0).toUpperCase() + id.slice(1) : ''); };\n  var rep = function (it) {\n    var r = it.repeat || {};\n    if (!it.start) return 'No date';\n    if (!r.unit || r.unit === 'none') return 'Once (' + it.start + ')';\n    var t = r.unit === 'flex' ? (r.per || 1) + 'x a week' : 'Every ' + (r.every > 1 ? r.every + ' ' : '') + r.unit + (r.every > 1 ? 's' : '');\n    if (r.unit === 'week' && r.days && r.days.length) t += ' on ' + r.days.map(function (x) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x]; }).join(', ');\n    if (r.end === 'after') t += ', ' + r.count + ' times';\n    if (r.end === 'on' && r.until) t += ', until ' + r.until;\n    return t;\n  };\n  var items = Object.keys(d.items).map(function (id) { var x = d.items[id]; x.id = id; return x; })\n    .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });\n\n  var v = ss.getSheetByName('Habits & tasks') || ss.insertSheet('Habits & tasks', 0);\n  v.clearContents();\n  var rows = [['Type', 'Title', 'List', 'Category', 'Repeats', 'Starts', 'Time', 'Daily goal', 'Deadline', 'Details']];\n  items.forEach(function (x) {\n    rows.push([x.kind === 'habit' ? 'Habit' : 'Task', x.title || '', listName(x.list), (x.cats && x.cats.length ? x.cats : [x.cat]).filter(String).map(catName).join(', '), rep(x), x.start || '', x.time || '',\n      x.kind === 'habit' ? (x.target || 1) + (x.unit ? ' ' + x.unit : '') : '', x.due || '', x.details || '']);\n  });\n  v.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n  v.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');\n  v.setFrozenRows(1);\n\n  var habits = items.filter(function (x) { return x.kind === 'habit'; });\n  var p = ss.getSheetByName('Progress') || ss.insertSheet('Progress', 1);\n  p.clearContents();\n  var dates = Object.keys(d.days).sort().reverse();\n  var prow = [['Date'].concat(habits.map(function (h) { return h.title; }))];\n  dates.forEach(function (k) {\n    var day = d.days[k] || {}, h = day.h || {}, s = day.s || {};\n    prow.push([k].concat(habits.map(function (x) {\n      if (s[x.id]) return 'skipped';\n      var c = h[x.id] || 0, tg = x.target || 1;\n      return c ? (tg > 1 ? c + '/' + tg : '\u2713') : '';\n    })));\n  });\n  p.getRange(1, 1, prow.length, prow[0].length).setValues(prow);\n  p.getRange(1, 1, 1, prow[0].length).setFontWeight('bold');\n  p.setFrozenRows(1);\n  p.setFrozenColumns(1);\n}\n";
 const SYNC_KEY='habits-sync';
 let SY={url:'',token:'',queue:[],last:'',status:'',on:false},syBusy=false,syTimer=null;
 try{Object.assign(SY,JSON.parse(localStorage.getItem(SYNC_KEY)||'{}'))}catch(e){}
@@ -1262,16 +1355,16 @@ const syOn=()=>canSync()&&SY.on&&SY.url&&SY.token;
 async function syCall(body){const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,token:SY.token}),redirect:'follow'});
   let j;try{j=await r.json()}catch(e){throw new Error('The sheet didn\'t answer. Check the Web app URL and that access is set to "Anyone".')}
   if(!j.ok)throw new Error(j.error==='wrong token'?'The token in the script doesn\'t match the app. Copy the script again and redeploy.':(j.error||'Sync error'));return j}
-function syQueue(col,id,obj){if(!syOn()||!['lists','cats','items','days'].includes(col))return;SY.queue.push({c:col,i:id,o:obj||null});sySave();clearTimeout(syTimer);syTimer=setTimeout(syFlush,1500);syShow()}
+function syQueue(col,id,obj){if(!syOn()||!['lists','cats','items','days','challenges'].includes(col))return;SY.queue.push({c:col,i:id,o:obj||null});sySave();clearTimeout(syTimer);syTimer=setTimeout(syFlush,1500);syShow()}
 async function syFlush(){if(!syOn()||syBusy||!SY.queue.length)return;syBusy=true;const batch=SY.queue.slice(0,300);
   try{await syCall({action:'push',ops:batch});SY.queue.splice(0,batch.length);SY.last=new Date().toISOString();SY.status='ok';sySave();syBusy=false;syShow();if(SY.queue.length)return syFlush()}
   catch(e){SY.status='offline';SY.err=e.message;sySave();syBusy=false;clearTimeout(syTimer);syTimer=setTimeout(syFlush,30000);syShow()}}
 async function syPull(){if(!syOn()||syBusy)return;if(SY.queue.length){await syFlush();if(SY.queue.length)return}
-  syBusy=true;try{const j=await syCall({action:'pull'});for(const c of ['lists','cats','items','days'])S[c]=j.data[c]||{};SY.last=new Date().toISOString();SY.status='ok';saveLocal();sySave();syBusy=false;render()}
+  syBusy=true;try{const j=await syCall({action:'pull'});for(const c of ['lists','cats','items','days'])S[c]=j.data[c]||{};if(j.data.challenges)S.challenges=j.data.challenges;SY.last=new Date().toISOString();SY.status='ok';saveLocal();sySave();syBusy=false;render()}
   catch(e){syBusy=false;SY.status='offline';SY.err=e.message;sySave();syShow()}}
 async function syConnect(url){
   SY.url=url;const j=await syCall({action:'pull'}),rem=j.data||{};let sent=0;SY.on=true;
-  for(const c of ['lists','cats','items','days']){const r=rem[c]||{},l=S[c]||{};
+  for(const c of ['lists','cats','items','days','challenges']){const r=rem[c]||{},l=S[c]||{};
     for(const[id,v]of Object.entries(l)){if(!(id in r)){SY.queue.push({c,i:id,o:v});sent++}
       else if(c==='days'){const m={...v,...r[id],h:{...(v.h||{}),...(r[id].h||{})},s:{...(v.s||{}),...(r[id].s||{})}};if(JSON.stringify(m)!==JSON.stringify(r[id])){r[id]=m;SY.queue.push({c,i:id,o:m});sent++}}}
     S[c]={...l,...r}}
