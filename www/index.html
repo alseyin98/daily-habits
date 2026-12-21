@@ -119,6 +119,18 @@ main{padding-bottom:110px}
 .cext{display:flex;gap:8px;margin-top:8px}.cext .btn{flex:1;min-height:46px;padding:0 8px}
 .extb{color:var(--sun);margin-right:14px;padding:6px 0}
 .row.lp{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.stabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--card);border-radius:14px;padding:4px;margin:12px 0 4px;position:sticky;top:0;z-index:2}
+.stabs button{border-radius:10px;font-weight:800;font-size:14px;color:var(--mut)}
+.stabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sec .sh{margin:22px 0 8px}.sec .sh button{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0;font:inherit;font-weight:800;color:var(--mut);text-align:left}
+.sec .sh .chev{margin-left:auto;font-size:20px;transition:transform .15s;transform:rotate(90deg)}
+.sec.fold .sh .chev{transform:none}.sec.fold .secb{display:none}
+.ctip{margin:0 0 6px;font-size:14px;min-height:21px}
+.badges b{cursor:pointer}.badges b.sel{outline:3px solid var(--ink);outline-offset:1px}
+.bdinfo{margin:8px 0 0;font-size:13px;color:var(--mut);font-weight:600}.bdinfo b{color:var(--ink)}
+.ach{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.ach:last-of-type{border-bottom:0}
+.abd{min-width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:13px;font-weight:800;flex:none}.abd.star{border-radius:12px}
+.ach .at{display:block;font-weight:800}.ach small{color:var(--mut);font-weight:600;font-size:13px}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -247,7 +259,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.16.0';
+const APP_VERSION='0.17.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -503,6 +515,49 @@ const pc=v=>v<0?'–':Math.round(v*100)+'%';
 function habitRate(it,n){const t=parse(todayK());let s=0,c=0;for(let i=0;i<n;i++){const d=addD(t,-i),k=key(d);if(k<it.start)break;if(i===0&&!complete(it,k))continue;if(isFlex(it)){if(complete(it,k))c++;continue}if(occurs(it,d)&&!skipped(it,k)){s++;if(complete(it,k))c++}}
   if(isFlex(it)){const w=Math.max(1,Math.min(n,dd(parse(it.start),t)+1)/7);return Math.min(1,c/(w*Math.max(1,+it.repeat.per||1)))}return s?c/s:-1}
 function bars(rows){const mx=Math.max(...rows.map(r=>r.v),0);return rows.map(r=>`<div class="br"><span>${esc(r.l)}</span><span class="bt"><i style="width:${r.v<0?0:Math.round(r.v*100)}%;background:${r.c||'var(--go)'}"></i></span><b>${pc(r.v)}</b></div>`).join('')}
+/* ---------- Stats layout: tabs + foldable sections ---------- */
+const UIK='habits-ui';let UI={tab:'overview',fold:{}};try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK)||'{}'))}catch(e){}
+const uiSave=()=>{try{localStorage.setItem(UIK,JSON.stringify(UI))}catch(e){}};
+const STABS=[['overview','Overview'],['charts','Charts'],['table','Table'],['habits','Habits']];
+const SECTAB={'Needs attention':'overview','Tasks':'overview','By category':'overview','Progress chart':'charts','Last 15 weeks':'charts','Patterns':'charts','Progress table':'table','Your habits':'habits','Achievements':'habits','Backup':'habits','Google Sheet sync':'habits'};
+function statsLayout(h){
+  const [pre,rest0]=h.split('§R§'),i=rest0.indexOf('<h2>'),range=rest0.slice(0,i),rest=rest0.slice(i),lede=pre.replace('§T§','');
+  const secs=rest.split('<h2>').filter(Boolean).map(p=>{const j=p.indexOf('</h2>');return {title:p.slice(0,j),body:p.slice(j+5)}});
+  const tab=STABS.some(t=>t[0]===UI.tab)?UI.tab:'overview';
+  let o=`<div class="lh"><h3>Stats</h3></div><div class="stabs" role="tablist" aria-label="Stats sections">${STABS.map(([v,l])=>`<button type="button" role="tab" aria-selected="${tab===v}" data-act="stab" data-v="${v}">${l}</button>`).join('')}</div>`;
+  if(tab==='overview')o+=lede+range;else if(tab==='charts')o+=range;
+  const mine=secs.filter(x=>(SECTAB[x.title]||'habits')===tab);
+  o+=mine.length?mine.map(x=>{const id=x.title.toLowerCase().replace(/[^a-z0-9]+/g,'-'),f=!!UI.fold[id];
+    return `<section class="sec${f?' fold':''}"><h2 class="sh"><button type="button" data-act="fold" data-id="${id}" aria-expanded="${!f}">${x.title}<span class="chev" aria-hidden="true">›</span></button></h2><div class="secb">${x.body}</div></section>`}).join('')
+    :(tab==='overview'?'':`<div class="empty" style="margin-top:16px">Nothing here yet. Add repeating habits to see this.</div>`);
+  return o;
+}
+
+/* ---------- milestone details: when each badge was first earned (never repeated) ---------- */
+function badgeLog(it){
+  if(!it.start||oneOff(it))return {};const m0='bl'+it.id;if(m0 in memo)return memo[m0];
+  const t=parse(todayK()),tk=key(t),fg=forgive(it),lad=ladder(it),rec={};let cur=0,miss=0;
+  if(isFlex(it)){const per=Math.max(1,+it.repeat.per||1);
+    for(let m=monday(parse(it.start)),i=0;m<=t&&i<600;m=addD(m,7),i++){let n=0,hit=null;for(let j=0;j<7;j++){const d=addD(m,j);if(d>t)break;if(complete(it,key(d))&&++n===per)hit=key(d)}
+      if(hit){cur++;miss=0;if(lad.includes(cur)&&!rec[cur])rec[cur]=hit}else if(key(m)!==key(monday(t))){if(!fg||++miss>=2)cur=0}}}
+  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d)||skipped(it,k))continue;
+    if(complete(it,k)){cur++;miss=0;if(lad.includes(cur)&&!rec[cur])rec[cur]=k}else if(k!==tk){if(!fg||++miss>=2)cur=0}}
+  return memo[m0]=rec;
+}
+let bdSel=null,achAll=false;
+function badgeRow(x){const bs=bestStreak(x),st=streak(x),{nx}=nextMs(x,st),flex=isFlex(x),log=badgeLog(x);
+  const row=ladder(x).map(m=>`<b class="${m<=bs?'on':m===nx?'nx':''}${m===FORMED&&!flex?' star':''}${bdSel&&bdSel.id===x.id&&bdSel.m===m?' sel':''}" role="button" tabindex="0" data-act="bdg" data-id="${esc(x.id)}" data-m="${m}" aria-label="${m} ${unitW(x,m)} badge${m<=bs?', earned':''}">${m}</b>`).join('');
+  let info=nx?`Next: <b>${nx} ${unitW(x,nx)}</b>, ${nx-st} to go`:'You reached the top of the ladder';
+  if(bdSel&&bdSel.id===x.id){const m=bdSel.m,k=log[m];info=m<=bs?`<b>${m}-${flex?'week':'day'} badge</b> · Earned ${k?esc(fmt(k,{day:'numeric',month:'short',year:'numeric'})):''} · ${m} ${unitW(x,m)} in a row`:`<b>${m}-${flex?'week':'day'} badge</b> · not earned yet · ${Math.max(0,m-st)} ${unitW(x,Math.max(0,m-st))} to go`}
+  return `<div class="badges" aria-label="Milestones">${row}</div><p class="bdinfo">${info}</p>`}
+function achievements(hs){
+  const list=[];for(const x of hs){const log=badgeLog(x);for(const[m,k]of Object.entries(log))list.push({x,m:+m,k})}
+  list.sort((a,b)=>b.k.localeCompare(a.k)||b.m-a.m);
+  if(!list.length)return `<h2>Achievements</h2><div class="empty">Your first badge comes with your first day done.</div>`;
+  const shown=achAll?list:list.slice(0,8);
+  return `<h2>Achievements</h2><div class="card2 achl">${shown.map(a=>`<div class="ach" style="--c:${esc(listOf(a.x).color)}"><b class="abd${a.m===FORMED&&!isFlex(a.x)?' star':''}">${a.m}</b><span><span class="at">${esc(a.x.title)}</span><small>${a.m} ${unitW(a.x,a.m)} in a row · ${esc(fmt(a.k,{day:'numeric',month:'short',year:'numeric'}))}</small></span></div>`).join('')}
+    ${list.length>8?`<button class="btn soft" style="width:100%;margin-top:8px" data-act="achall">${achAll?'Show fewer':`Show all ${list.length}`}</button>`:''}</div>`}
+
 function vStats(){
   const t=parse(todayK()),tk=todayK(),hs=allItems().filter(x=>isH(x)&&!oneOff(x)),all=allItems();
   const n=rangeN(),ser=series(n);
@@ -511,12 +566,11 @@ function vStats(){
   const perfect=ser.filter(x=>x.v===1).length;let run=0;{let i=ser.length-1;if(ser[i]&&ser[i].v!==1)i--;for(;i>=0&&ser[i].v===1;i--)run++}
   const badges=hs.reduce((s,h)=>s+ladder(h).filter(x=>x<=bestStreak(h)).length,0);
   const RL=[['7','Week'],['30','Month'],['365','Year'],['all','All']];
-  let h=`<div class="lh"><h3>Stats</h3></div>
-  <p class="lede">${due.length?(left?`Today: ${due.length-left} of ${due.length} habits done, ${left} to go.`:`Today: all ${due.length} habits done. Great day!`):'No habits due today.'}</p>
+  let h=`§T§<p class="lede">${due.length?(left?`Today: ${due.length-left} of ${due.length} habits done, ${left} to go.`:`Today: all ${due.length} habits done. Great day!`):'No habits due today.'}</p>
   <div class="big"><div><b>${pc(w1)}</b><span>last 7 days${delta===null?'':` <em class="${delta>=0?'up':'dn'}">${delta>=0?'▲':'▼'} ${Math.abs(delta)}%</em> vs the 7 before`}</span></div>
   <div><b>${perfect}</b><span>perfect days in range${run?` · ${run} in a row now`:''}</span></div><div><b>${badges}</b><span>milestones earned</span></div></div>
-  <div class="seg rng" role="group" aria-label="Range">${RL.map(([v,l])=>`<button type="button" aria-pressed="${range===v}" data-act="range" data-v="${v}">${l}</button>`).join('')}</div>
-  <h2>Progress chart</h2>${chartControls(hs)}<div class="chartbox"><svg id="chart" width="100%" height="200" role="img" aria-label="Line chart of habit completion"></svg>
+  §R§<div class="seg rng" role="group" aria-label="Range">${RL.map(([v,l])=>`<button type="button" aria-pressed="${range===v}" data-act="range" data-v="${v}">${l}</button>`).join('')}</div>
+  <h2>Progress chart</h2>${chartControls(hs)}<div class="chartbox"><p class="ctip" id="cTip" aria-live="polite"></p><svg id="chart" width="100%" height="200" role="img" aria-label="Line chart of habit completion"></svg>
   <p class="leg" id="cLeg"></p></div>`;
   {const st=addD(monday(t),-7*14);let cells='';for(let i=0;i<105;i++){const d=addD(st,i);if(d>t){cells+='<i style="visibility:hidden"></i>';continue}const v=dayScore(key(d));cells+=`<i style="--p:${v<0?0:Math.round(v*100)}%" title="${key(d)}: ${pc(v)}"></i>`}
    h+=`<h2>Last 15 weeks</h2><div class="heat" aria-label="Daily habit completion heatmap">${cells}</div><p class="leg" style="justify-content:flex-end"><span>less</span>${[0,35,70,100].map(p=>`<i style="background:color-mix(in srgb,var(--go) ${p}%,var(--line))"></i>`).join('')}<span>more</span></p>`}
@@ -567,9 +621,10 @@ function vStats(){
     const bd=ladder(x).map(m=>`<b class="${m<=bs?'on':m===nx?'nx':''}${m===FORMED&&!flex?' star':''}" title="${m} ${unitW(x,m)}">${m}</b>`).join('');
     return `<button class="hcard" data-act="hd" data-id="${esc(x.id)}" style="--c:${esc(listOf(x).color)}"><div class="hd"><span style="overflow-wrap:anywhere">${esc(x.title)}</span><small>${finished(x)?finLabel(x)+'<br>':''}${sk}-${u} streak<br>Best ${bs} · ${pc(habitRate(x,30))} (30 d)</small></div>
     <div class="jr"><span>Habit journey</span><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
-    <div class="badges" aria-label="Milestones">${bd}</div><div class="strip">${st}</div><div class="open">${finished(x)?`<span class="extb" role="button" tabindex="0" data-act="xopen" data-id="${esc(x.id)}">Extend</span>`:''}Open habit page ›</div></button>`}).join(''):`<div class="empty">Add repeating habits to see stats.</div>`);
-  h+=`<button class="btn" style="width:100%;margin-top:16px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import data</button><h2>Google Sheet sync</h2><button class="row" data-act="sy-open"><span class="body"><span>${canSync()&&SY.on?'Connected to your Google Sheet':'Save to your own Google Sheet'}</span><small id="syStat">${esc(syText())}</small></span><span class="ghost">${canSync()&&SY.on?'Open':'Set up'}</span></button>`;
-  chartData=chartSeries();return h;
+    ${badgeRow(x)}<div class="strip">${st}</div><div class="open">${finished(x)?`<span class="extb" role="button" tabindex="0" data-act="xopen" data-id="${esc(x.id)}">Extend</span>`:''}Open habit page ›</div></button>`}).join(''):`<div class="empty">Add repeating habits to see stats.</div>`);
+  h+=achievements(hs);
+  h+=`<h2>Backup</h2><button class="btn" style="width:100%;margin-top:6px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import data</button><h2>Google Sheet sync</h2><button class="row" data-act="sy-open"><span class="body"><span>${canSync()&&SY.on?'Connected to your Google Sheet':'Save to your own Google Sheet'}</span><small id="syStat">${esc(syText())}</small></span><span class="ghost">${canSync()&&SY.on?'Open':'Set up'}</span></button>`;
+  chartData=chartSeries();return statsLayout(h);
 }
 function vHabit(){
   const x0=S.items[detail];if(!x0){view='stats';return vStats()}
@@ -592,7 +647,7 @@ function vHabit(){
   <h2>Last 12 weeks</h2><div class="card2"><div class="wkb" style="--c:${esc(l.color)}">${wk.map(w=>`<div title="${esc(w.l)}: ${pc(w.v)}"><i style="height:${w.v<0?0:Math.max(3,Math.round(w.v*100))}%"></i></div>`).join('')}</div><p class="leg"><span>${esc(wk[0].l)}</span><span style="margin-left:auto">this week</span></p></div>
   ${isFlex(x)?'':`<h2>By weekday, last 90 days</h2><div class="card2">${bars(wdays.map(w=>({...w,c:l.color})))}</div>`}
   <h2>Habit journey</h2><div class="card2" style="--c:${esc(l.color)}"><div class="jr" style="margin-top:0"><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span><span>${nx?`next milestone: ${nx} ${unitW(x,nx)}`:'top of the ladder'}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
-  <div class="badges">${ladder(x).map(mm=>`<b class="${mm<=bs?'on':mm===nx?'nx':''}${mm===FORMED&&!isFlex(x)?' star':''}">${mm}</b>`).join('')}</div></div>
+  ${badgeRow(x)}</div>
   <div class="acts">${endKey(x)?`<button class="btn ${finished(x)?'sun':'soft'}" data-act="xopen" data-id="${esc(x.id)}">Extend</button>`:''}<button class="btn soft" data-act="edit" data-id="${esc(x.id)}">Edit habit</button><button class="btn soft" data-act="menu" data-id="${esc(x.id)}" data-k="${tk}">More…</button></div>`;
 }
 const CRANGES=[['7','7 days'],['14','14 days'],['30','30 days'],['40','40 days'],['90','90 days'],['180','6 months'],['365','1 year'],['all','All time']];
@@ -602,29 +657,42 @@ function chartControls(hs){
   <div class="seg rng" role="group" aria-label="One point per">${[['day','Daily'],['week','Weekly'],['month','Monthly']].map(([v,l])=>`<button type="button" aria-pressed="${cGroup===v}" data-act="cgrp" data-v="${v}">${l}</button>`).join('')}</div>
   ${hs.length>1?`<div class="chips cctl" role="group" aria-label="Habit shown">${[{id:'all',title:'All habits'},...hs].map(x=>`<button type="button" aria-pressed="${cHabit===x.id}" data-act="chab" data-id="${esc(x.id)}">${x.id==='all'?'':`<span class="dot" style="--c:${esc(listOf(x).color)}"></span>`}${esc(x.title)}</button>`).join('')}</div>`:''}`;
 }
+/* exact day score: partial goals count as a fraction (5 of 8 glasses = 62.5%) */
+function dayExact(k){const d=parse(k);let sum=0,tot=0,dn=0;
+  for(const it of allItems()){if(!isH(it))continue;const c=complete(it,k);
+    if(isFlex(it)){if(c){tot++;dn++;sum++}}else if(occurs(it,d)&&!skipped(it,k)){tot++;if(c)dn++;sum+=Math.min(1,count(it.id,k)/target(it))}}
+  return {v:tot?sum/tot:-1,done:dn,total:tot}}
+const pc2=v=>{if(v<0)return '–';const p=Math.round(v*1000)/10;return (Number.isInteger(p)?p:p.toFixed(1))+'%'};
+function tipText(p,cd){if(!p||p.v<0)return `${p?esc(p.l)+' · ':''}no data`;const i=p.info||{},x=cd.x;
+  if(cd.group==='day'){if(!x)return `<b>${esc(p.l)}</b> · ${i.dn} of ${i.tot} habits done · <b>${pc2(p.v)}</b>`;
+    if(isFlex(x))return `<b>${esc(p.l)}</b> · done`;return `<b>${esc(p.l)}</b> · ${i.tg>1?`${i.c}/${i.tg}${x.unit?' '+esc(x.unit):''}`:(i.c?'done':'not done')} · <b>${pc2(p.v)}</b>`}
+  if(!x)return `<b>${esc(p.l)}</b> · average <b>${pc2(p.v)}</b> · ${i.dn} of ${i.tot} habit-days done`;
+  if(isFlex(x))return `<b>${esc(p.l)}</b> · ${i.times} times · <b>${pc2(p.v)}</b> of the goal`;return `<b>${esc(p.l)}</b> · <b>${pc2(p.v)}</b>`}
 function chartSeries(){
   const t=parse(todayK()),tk=todayK(),x=cHabit!=='all'&&S.items[cHabit]?{...S.items[cHabit],id:cHabit}:null;let n;
   if(cRange==='all'){const st=x?x.start:allItems().filter(i=>isH(i)&&i.start).map(i=>i.start).sort()[0];n=st?Math.max(7,Math.min(1095,dd(parse(st),t)+1)):30}else n=+cRange;
   const days=[];
   for(let i=n-1;i>=0;i--){const d=addD(t,-i),k=key(d);let v,done=0;
-    if(!x)v=dayScore(k);
+    let info={};
+    if(!x){const e=dayExact(k);v=e.v;info={dn:e.done,tot:e.total}}
     else if(k<x.start)v=-1;
     else if(isFlex(x)){done=complete(x,k)?1:0;v=done?1:-1}
-    else if(occurs(x,d)&&!skipped(x,k))v=Math.min(1,count(x.id,k)/target(x));else v=-1;
+    else if(occurs(x,d)&&!skipped(x,k)){v=Math.min(1,count(x.id,k)/target(x));info={c:count(x.id,k),tg:target(x)}}else v=-1;
     if(k===tk&&v>=0&&v<1)v=-1;/* today isn't over yet */
-    days.push({k,d,v,done})}
+    days.push({k,d,v,done,info})}
   let pts,line;const dl=k=>fmt(k,{day:'numeric',month:'short'});
-  if(cGroup==='day'){pts=days.map(p=>({k:p.k,v:p.v,l:dl(p.k)}));line=pts.map((p,i)=>({v:avg(pts.slice(Math.max(0,i-6),i+1).map(c=>c.v))}))}
+  if(cGroup==='day'){pts=days.map(p=>({k:p.k,v:p.v,l:fmt(p.k,{weekday:'short',day:'numeric',month:'short'}),info:p.info}));line=pts.map((p,i)=>({v:avg(pts.slice(Math.max(0,i-6),i+1).map(c=>c.v))}))}
   else{const gs=[];for(const p of days){const b=cGroup==='week'?key(monday(p.d)):p.k.slice(0,7)+'-01';let g=gs[gs.length-1];if(!g||g.b!==b){g={b,a:[]};gs.push(g)}g.a.push(p)}
     pts=gs.map(g=>{let v;if(x&&isFlex(x)){const per=Math.max(1,+x.repeat.per||1),live=g.a.filter(p=>p.k>=x.start);v=live.length?Math.min(1,live.reduce((s,p)=>s+p.done,0)/(per*live.length/7)):-1}else v=avg(g.a.map(p=>p.v));
-      return {k:g.b,v,l:cGroup==='week'?'Week of '+dl(g.b):fmt(g.b,{month:'long',year:'numeric'})}});line=pts}
+      const live=g.a.filter(p=>p.v>=0),info=x?(isFlex(x)?{times:g.a.reduce((s,p)=>s+p.done,0)}:{}):{dn:live.reduce((s,p)=>s+(p.info.dn||0),0),tot:live.reduce((s,p)=>s+(p.info.tot||0),0)};
+      return {k:g.b,v,info,l:cGroup==='week'?'Week of '+dl(g.b):fmt(g.b,{month:'long',year:'numeric'})}});line=pts}
   const valid=pts.filter(p=>p.v>=0);
-  return {pts,line,group:cGroup,color:x?listOf(x).color:'var(--sun)',name:x?x.title:'All habits',avg:valid.length?valid.reduce((s,p)=>s+p.v,0)/valid.length:-1};
+  return {pts,line,group:cGroup,x,sel:null,color:x?listOf(x).color:'var(--sun)',name:x?x.title:'All habits',avg:valid.length?valid.reduce((s,p)=>s+p.v,0)/valid.length:-1};
 }
 function drawChart(){
   const svg=$('#chart');if(!svg||!chartData)return;const W=svg.clientWidth||320,H=200,L=36,R=12,T=12,B=26,C=chartData.color;
   const {pts,line,group}=chartData,m=pts.length,X=i=>L+(m<2?(W-L-R)/2:i/(m-1)*(W-L-R)),Y=v=>T+(1-v)*(H-T-B);
-  let g='';for(const v of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"${v%.5?' stroke-dasharray="3 4"':''}/>${v%.5?'':`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v*100}%</text>`}`;
+  let g='';for(const v of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"${v%.5?' stroke-dasharray="3 4"':''}/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v*100}%</text>`;
   const path=arr=>{let d='',pen=false;arr.forEach((p,i)=>{if(p.v<0){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(p.v).toFixed(1);pen=true});return d};
   if(group==='day'){
     if(m<=60)pts.forEach((p,i)=>{if(p.v>=0)g+=`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${m>30?2.5:3.5}" fill="${C}" opacity=".35"><title>${esc(p.l)}: ${pc(p.v)}</title></circle>`});
@@ -639,7 +707,14 @@ function drawChart(){
   const lab=i=>esc(group==='month'?fmt(pts[i].k,{month:'short',year:'2-digit'}):fmt(pts[i].k,{day:'numeric',month:'short'}));
   if(m){g+=`<text x="${L}" y="${H-6}" font-size="11" fill="var(--mut)">${lab(0)}</text>`;if(m>1)g+=`<text x="${W-R}" y="${H-6}" font-size="11" fill="var(--mut)" text-anchor="end">${lab(m-1)}</text>`;if(m>4)g+=`<text x="${X(Math.floor((m-1)/2))}" y="${H-6}" font-size="11" fill="var(--mut)" text-anchor="middle">${lab(Math.floor((m-1)/2))}</text>`}
   if(!pts.some(p=>p.v>=0))g+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mut)">No data in this range yet</text>`;
+  const sel=chartData.sel;
+  if(sel!=null&&pts[sel]&&pts[sel].v>=0){const sx=X(sel),sy=Y(pts[sel].v);g+=`<line x1="${sx}" x2="${sx}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/><circle cx="${sx}" cy="${sy}" r="6.5" fill="${C}" stroke="var(--card)" stroke-width="2.5"/>`}
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  const tip=$('#cTip');if(tip)tip.innerHTML=sel!=null&&pts[sel]?tipText(pts[sel],chartData):'<span style="color:var(--mut)">Tap the chart to see the exact value of a day</span>';
+  svg.onclick=e=>{const r=svg.getBoundingClientRect();if(!m)return;let i=Math.round(((e.clientX-r.left)*(W/(r.width||W))-L)/(W-L-R)*(m-1));i=Math.max(0,Math.min(m-1,i));
+    let best=-1;for(let dlt=0;dlt<m&&best<0;dlt++){if(pts[i-dlt]&&pts[i-dlt].v>=0)best=i-dlt;else if(pts[i+dlt]&&pts[i+dlt].v>=0)best=i+dlt}
+    chartData.sel=best<0?null:best;drawChart()};
+  svg.style.cursor='pointer';
   const leg=$('#cLeg');if(leg)leg.innerHTML=`<span><i style="background:${C};height:4px"></i>${esc(chartData.name)}${group==='day'?' · 7-day average':group==='week'?' · weekly':' · monthly'}</span>${group==='day'?`<span><i style="background:${C};opacity:.35;border-radius:50%"></i>each day</span>`:''}<span style="margin-left:auto">Average <b style="color:var(--ink)">${pc(chartData.avg)}</b></span>`;
 }
 
@@ -848,6 +923,10 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;render();scrollTo(0,0)}
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
+  else if(a==='stab'){UI.tab=b.dataset.v;uiSave();render()}
+  else if(a==='fold'){UI.fold[id]=!UI.fold[id];uiSave();render()}
+  else if(a==='bdg'){bdSel=bdSel&&bdSel.id===id&&bdSel.m===+b.dataset.m?null:{id,m:+b.dataset.m};render()}
+  else if(a==='achall'){achAll=!achAll;render()}
   else if(a==='ptcopy'){const tb=$('.ptab');if(!tb)return;const clean=c=>{const bt=c.querySelector('button');let t=(bt?bt.textContent:c.textContent).replace(/\s+/g,' ').trim();
       if(bt&&!t){t=bt.classList.contains('no')?'missed':''}if(c.tagName==='TH'&&c.querySelector('small')){t=c.querySelector('small').textContent.trim()}return t};
     const rows=[...tb.rows].map(tr=>[...tr.cells].map(clean).join('\t')).join('\n');
