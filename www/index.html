@@ -152,6 +152,8 @@ main{padding-bottom:110px}
 .cleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cleg button{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:0 10px;min-height:34px;font-size:13px;font-weight:800}
 .cleg button i{width:14px;height:4px;border-radius:2px;background:var(--c)}.cleg button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 .filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;border:2px dashed var(--sun);border-radius:14px;font-weight:800;color:var(--sun);cursor:pointer}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.delc{background:color-mix(in srgb,var(--red) 8%,var(--bg));border:2px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:16px;padding:12px;margin-top:14px;display:grid;gap:8px}
+.delc p{margin:0;font-weight:800}.delc small{color:var(--mut);font-size:12px;font-weight:600}.delc .btn{min-height:46px}.btn.red{background:var(--red);color:#fff}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -280,7 +282,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.20.0';
+const APP_VERSION='0.21.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats'];
@@ -750,7 +752,7 @@ function vStats(){
     <div class="jr"><span>Habit journey</span><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
     ${badgeRow(x)}<div class="strip">${st}</div><div class="open">${finished(x)?`<span class="extb" role="button" tabindex="0" data-act="xopen" data-id="${esc(x.id)}">Extend</span>`:''}Open habit page ›</div></button>`}).join(''):`<div class="empty">Add repeating habits to see stats.</div>`);
   h+=achievements(hs);
-  h+=`<h2>Backup</h2><button class="btn" style="width:100%;margin-top:6px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import old data</button><h2>Google Sheet sync</h2><button class="row" data-act="sy-open"><span class="body"><span>${canSync()&&SY.on?'Connected to your Google Sheet':'Save to your own Google Sheet'}</span><small id="syStat">${esc(syText())}</small></span><span class="ghost">${canSync()&&SY.on?'Open':'Set up'}</span></button>`;
+  h+=`<h2>Backup</h2><button class="btn" style="width:100%;margin-top:6px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import old data</button>${(()=>{const o=orphanIds();return o.length?`<button class="btn soft" style="width:100%;margin-top:8px" data-act="orph">Remove history of deleted items (${histCount(o)} ticks)</button>`:''})()}<h2>Google Sheet sync</h2><button class="row" data-act="sy-open"><span class="body"><span>${canSync()&&SY.on?'Connected to your Google Sheet':'Save to your own Google Sheet'}</span><small id="syStat">${esc(syText())}</small></span><span class="ghost">${canSync()&&SY.on?'Open':'Set up'}</span></button>`;
   chartData=chartSeries();return statsLayout(h);
 }
 function vHabit(){
@@ -908,7 +910,8 @@ function drawEditor(){
   ${H?`<label>Daily goal</label><div class="two"><input type="number" id="eTg" min="1" max="999" value="${esc(e.target||1)}" aria-label="Goal amount"><input type="text" id="eGU" value="${esc(e.unit)}" placeholder="unit, e.g. glasses (optional)" aria-label="Goal unit"></div><p class="hint">Start small. After 2 steady weeks the app suggests raising it.</p>
   ${(r.unit!=='none'&&(r.end==='after'||r.end==='on'))?`<label class="tick"><input type="checkbox" id="eAsk"${e.noExtAsk?'':' checked'}><span>Ask me to extend when it ends<small>Shows the "Keep going?" choices when you tick the last day. "Let it finish" turns this off.</small></span></label>`:''}
   <label class="tick"><input type="checkbox" id="eFg"${e.forgive!==false?' checked':''}><span>Forgiving streak<small>One missed ${r.unit==='flex'?'week':'day'} won't break it. Two in a row will.</small></span></label>`:''}
-  <div class="acts">${e.id?`<button type="button" class="del" data-act="idel">${delArm?'Tap again to delete':'Delete'}</button>`:''}<button type="button" class="btn soft" data-act="close">Cancel</button><button class="btn sun">Save</button></div>`;
+  ${e.id&&delArm?delChoices('e-d').replace('${KIND}',H?'habit':'task'):''}
+  <div class="acts">${e.id&&!delArm?`<button type="button" class="del" data-act="idel">Delete</button>`:''}<button type="button" class="btn soft" data-act="close">Cancel</button><button class="btn sun">Save</button></div>`;
 }
 function sumText(e){return esc(repeatText(e))+(e.time?' at '+esc(e.time):'')+(e.time&&e.remind!=='none'?' · reminder '+esc(REM[e.remind].toLowerCase()):'')}
 const endFor={eUntil:'on',eCount:'after'};
@@ -965,11 +968,11 @@ function drawMenu(){
   items.push(['m-lists','Move to list',listOf(it).name]);
   items.push(['m-cats','Change category',(catOf(it)||{name:'None'}).name]);
   items.push(['m-kind',isH(it)?'Change to task':'Change to habit']);
-  items.push(['m-del',M.arm?'Tap again to delete':'Delete','','red']);
+  if(!M.arm)items.push(['m-del','Delete','','red']);
   $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3><p style="margin:0 0 8px;color:var(--mut);font-size:14px">${esc(listOf(it).name)} · ${esc(repeatText(it))}${it.time?' at '+esc(it.time):''}</p>`+
    items.map(([a,tx,sm,c])=>`<button class="mi${c?' '+c:''}" role="menuitem" data-act="${a}">${esc(tx)}${sm?`<small>${esc(sm)}</small>`:''}</button>`+
      (a==='m-ext'&&M.ext?extPanel(it):'')+(a==='m-cats'&&M.cats?[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>`<button class="mi sub" role="menuitem" data-act="m-cv" data-c="${esc(c.id)}">${c.id?tag(c):'None'}${(it.cat||'')===c.id?'<small>current</small>':''}</button>`).join(''):'')+(a==='m-lists'&&M.lists?lists().map(l=>`<button class="mi sub" role="menuitem" data-act="m-mv" data-l="${esc(l.id)}"><span class="dot" style="--c:${esc(l.color)};margin-right:10px"></span>${esc(l.name)}${l.id===it.list?'<small>current</small>':''}</button>`).join(''):'')).join('')+
-   `<button class="btn soft" style="width:100%;margin-top:14px" data-act="m-close">Close</button>`;
+   (M.arm?delChoices('m-d').replace('${KIND}',isH(it)?'habit':'task'):'')+`<button class="btn soft" style="width:100%;margin-top:14px" data-act="m-close">Close</button>`;
 }
 
 function extPanel(it){const r=it.repeat||{};
@@ -1044,6 +1047,17 @@ document.addEventListener('change',ev=>{if(ev.target.id!=='impF')return;const f=
   if(f.size>20e6){$('#impE').textContent='That file is too big to be a backup of this app.';return}
   const r=new FileReader();r.onload=()=>{$('#impT').value=String(r.result||'');impPreview()};r.onerror=()=>{$('#impE').textContent="Couldn't read that file."};r.readAsText(f)});
 
+/* ---------- delete with or without history ---------- */
+function histCount(ids){const set=new Set(ids);let n=0;for(const d of Object.values(S.days)){for(const id of Object.keys((d&&d.h)||{}))if(set.has(id))n++;for(const id of Object.keys((d&&d.s)||{}))if(set.has(id))n++}return n}
+function purgeHistory(ids){const set=new Set(ids);let n=0;
+  for(const[k,d]of Object.entries(S.days)){if(!d)continue;const h={...(d.h||{})},sk={...(d.s||{})};let ch=false;
+    for(const id of set){if(id in h){delete h[id];ch=true;n++}if(id in sk){delete sk[id];ch=true;n++}}
+    if(ch)write('days',k,Object.keys(h).length||Object.keys(sk).length?{...d,h,s:sk}:null,1)}return n}
+function deleteItem(id,withHist){const t=(S.items[id]||{}).title||'';write('items',id,null,1);const n=withHist?purgeHistory([id]):0;render();
+  toast(withHist?`Deleted "${t}" and ${plural(n,'day')} of its history`:`Deleted "${t}". Its history is kept`)}
+const orphanIds=()=>{const ids=new Set();for(const d of Object.values(S.days)){for(const id of Object.keys((d&&d.h)||{}))if(!S.items[id])ids.add(id);for(const id of Object.keys((d&&d.s)||{}))if(!S.items[id])ids.add(id)}return [...ids]};
+const delChoices=(p)=>`<div class="delc"><p>Delete this ${'${KIND}'}?</p><button type="button" class="btn soft" data-act="${p}-keep">Delete, keep its history</button><button type="button" class="btn red" data-act="${p}-all">Delete it and all its history</button><small>"All its history" also removes its ticks from every chart, the progress table, backups (JSON) and your synced Google Sheet. This can't be undone.</small><button type="button" class="ghost" data-act="${p}-no">Cancel</button></div>`;
+
 /* ---------- events ---------- */
 function toggle(id,k,a){
   const it={...S.items[id],id};
@@ -1070,6 +1084,7 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;render();scrollTo(0,0)}
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
+  else if(a==='orph'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to remove it for good';b.classList.add('red');return}const n=purgeHistory(orphanIds());render();toast(`Removed ${n} leftover ticks of deleted habits and tasks`)}
   else if(a==='chi'){catHi=catHi===id?null:id;drawCatChart();document.querySelectorAll('[data-act=chi]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===catHi))}
   else if(a==='ccat'){catOpen=catOpen===id?null:id;render()}
   else if(a==='goover'||a==='gosome'){view='today';sel=todayK();filter='all';catF='all';reorder=false;if(a==='gosome')someOpen=true;render();
@@ -1139,7 +1154,9 @@ document.addEventListener('click',ev=>{
   else if(a==='notime'){syncForm();editing.time='';editing.remind='none';drawEditor()}
   else if(a==='nodue'){syncForm();editing.due='';drawEditor()}
   else if(a==='day'){syncForm();const x=+b.dataset.d,i=editing.repeat.days.indexOf(x);i<0?editing.repeat.days.push(x):editing.repeat.days.splice(i,1);drawEditor()}
-  else if(a==='idel'){if(!delArm){syncForm();delArm=true;drawEditor()}else{write('items',editing.id,null);closeEd();toast('Deleted')}}
+  else if(a==='idel'){syncForm();delArm=true;drawEditor();setTimeout(()=>{const x=$('.delc');x&&x.scrollIntoView&&x.scrollIntoView({block:'center'})},30)}
+  else if(a==='e-d-no'){syncForm();delArm=false;drawEditor()}
+  else if(a==='e-d-keep'||a==='e-d-all'){const id0=editing.id;closeEd();deleteItem(id0,a==='e-d-all')}
   else if(a==='export'){const txt=JSON.stringify({app:'daily-habits',version:APP_VERSION,lists:S.lists,items:S.items,days:S.days,cats:S.cats},null,2);try{navigator.clipboard.writeText(txt).then(()=>toast('Copied to clipboard'),()=>toast('Copy was blocked'))}catch(err){toast('Copy was blocked')}}
 });
 function menuAct(a,b){
@@ -1163,7 +1180,9 @@ function menuAct(a,b){
   else if(a==='m-kind'){const h=it.kind!=='habit';const n={...it,kind:h?'habit':'task'};
     if(!h){n.target=1;n.unit='';n.anchor='';n.missed='carry';n.forgive=false}else{n.forgive=true;n.due='';n.missed='let';if(!n.start)n.start=todayK();if(oneOff(n))n.repeat={...(it.repeat||{}),unit:'day',every:1,end:'never'}}
     write('items',id,n);closeMenu();toast(h?'Now a habit':'Now a task')}
-  else if(a==='m-del'){if(!M.arm){M.arm=true;drawMenu()}else{write('items',id,null);closeMenu();toast('Deleted')}}
+  else if(a==='m-del'){M.arm=true;drawMenu()}
+  else if(a==='m-d-no'){M.arm=false;drawMenu()}
+  else if(a==='m-d-keep'||a==='m-d-all'){closeMenu();deleteItem(id,a==='m-d-all')}
 }
 document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(ev.target.id==='dH'||ev.target.id==='dT')openD[ev.target.id]=ev.target.open},true);
 document.addEventListener('change',ev=>{
