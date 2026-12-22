@@ -109,6 +109,9 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .pc.y{background:var(--c);color:#fff}.pc.pa{background:color-mix(in srgb,var(--c) 30%,var(--bg))}
 .pc.no{box-shadow:inset 0 0 0 2px var(--red)}.pc.sk{background:var(--line);color:var(--mut)}
 .pc.pz,.cd.pz,.strip i.z,.lz{background:linear-gradient(135deg,#e6e9ef,#aab1be);color:#3d4250}.pc.pz,.cd.pz{cursor:default;opacity:1}
+.hm{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:14px;line-height:1.1;min-height:0;padding:0;background:color-mix(in srgb,var(--go) var(--p),var(--line))}
+.hm.hi{color:#fff}.hm.pz{background:linear-gradient(135deg,#e6e9ef,#aab1be);color:#3d4250}.hm small{font-size:10px}.hm:disabled{opacity:.3}.hm.td{box-shadow:inset 0 0 0 2px var(--sun)}.hm[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.hmi{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.hmr{margin:6px 0 0;font-size:14px;overflow-wrap:anywhere}.hmr.ok b{color:var(--go)}.mnav button:disabled{opacity:.25}
 .pc.na{background:transparent;cursor:default}.pc.td{box-shadow:inset 0 0 0 2px var(--line)}
 .tdr th b{color:var(--sun)!important}
 .pp{font-size:13px;font-weight:800;text-align:right;padding-left:6px!important;color:var(--mut)}
@@ -335,7 +338,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.30.0';
+const APP_VERSION='0.31.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -792,6 +795,31 @@ function streakRanking(hs){
   return `<h2>Streak ranking</h2><div class="seg rng" role="group" aria-label="Sort by">${[['cur','Current streak'],['best','Best streak']].map(([v,l])=>`<button type="button" aria-pressed="${srMode===v}" data-act="srm" data-v="${v}">${l}</button>`).join('')}</div>
     <div class="card2" style="margin-top:10px">${body}<p class="leg" style="margin-top:8px"><span><i style="background:var(--go)"></i>current streak</span><span><i style="background:color-mix(in srgb,var(--go) 25%,var(--line))"></i>best streak</span><span style="margin-left:auto">tap a habit to open it</span></p></div>`}
 
+/* ---------- Stats month calendar: one day = all habits ---------- */
+let hmMonth=null,hmDay=null;
+function dayHabits(hs,k){const d=parse(k),out={done:[],missed:[],frozen:[],paused:[]};
+  for(const x of hs){if(!x.start||k<x.start)continue;
+    if(pzDay(x,k))out.paused.push(x);else if(isFlex(x)){if(complete(x,k))out.done.push(x)}else if(occurs(x,d)){if(complete(x,k))out.done.push(x);else if(skipped(x,k))out.frozen.push(x);else out.missed.push(x)}}
+  return out}
+function monthCal(hs){
+  const first=hs.map(x=>x.start).filter(Boolean).sort()[0];if(!first)return '';
+  const t=parse(todayK()),tk=todayK(),cur=key(new Date(t.getFullYear(),t.getMonth(),1)),min=key(new Date(parse(first).getFullYear(),parse(first).getMonth(),1));
+  let mo=hmMonth||cur;if(mo<min&&min<=cur)mo=min;const m=parse(mo),last=new Date(m.getFullYear(),m.getMonth()+1,0);
+  if(!hmDay||hmDay.slice(0,7)!==mo.slice(0,7))hmDay=mo===cur?tk:null;
+  let cells='';
+  for(let d=monday(m);d<=last||d.getDay()!==1;d=addD(d,1)){const k=key(d);
+    if(d.getMonth()!==m.getMonth()){cells+='<span></span>';continue}
+    const off=d>t||k<first,g=off?null:dayHabits(hs,k),e=off?{v:-1}:dayExact(k),pz=!off&&!g.done.length&&!g.missed.length&&!g.frozen.length&&g.paused.length>0,p=e.v<0?0:Math.round(e.v*100);
+    cells+=`<button type="button" class="hm${pz?' pz':''}${p>55?' hi':''}${k===tk?' td':''}" style="--p:${p}%" ${off?'disabled':''} aria-pressed="${k===hmDay}" data-act="hmd" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${off?'':pz?', all paused':e.v<0?', nothing scheduled':', '+p+'% done'}">${pz?`${d.getDate()}<small>⏸</small>`:d.getDate()}</button>`}
+  let info='<p class="hint" style="margin:10px 0 0">Tap a day to see its habits.</p>';
+  if(hmDay){const g=dayHabits(hs,hmDay),e=dayExact(hmDay),isT=hmDay===tk,
+      line=(label,a,cls)=>a.length?`<p class="hmr ${cls}"><b>${label}</b> ${a.map(x=>esc(x.title)).join('، ')}</p>`:'';
+    const body=line('✓ Done',g.done,'ok')+line(isT?'○ To do':'✕ Missed',g.missed,isT?'':'msd')+line('❄ Frozen',g.frozen,'')+line('⏸ Paused',g.paused,'');
+    info=`<div class="hmi"><b>${esc(fmt(hmDay,{weekday:'long',day:'numeric',month:'long'}))}${e.v<0?'':' · '+pc2(e.v)}</b>${body||'<p class="hmr">No habits on this day.</p>'}</div>`}
+  return `<h2>Calendar</h2><div class="card2"><div class="mnav"><button type="button" data-act="hm" data-v="-1" aria-label="Previous month"${mo<=min?' disabled':''}>‹</button><b>${esc(m.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</b><button type="button" data-act="hm" data-v="1" aria-label="Next month"${mo>=cur?' disabled':''}>›</button></div>
+  <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}${cells}</div>
+  <p class="leg"><span>less</span>${[0,35,70,100].map(v=>`<i style="background:color-mix(in srgb,var(--go) ${v}%,var(--line))"></i>`).join('')}<span>more</span><span style="margin-left:auto"><i class="lz"></i>⏸ all paused</span></p>${info}</div>`}
+
 function vStats(){
   const t=parse(todayK()),tk=todayK(),hs=allItems().filter(x=>isH(x)&&!oneOff(x)),all=allItems();
   const n=rangeN(),ser=series(n);
@@ -807,8 +835,7 @@ function vStats(){
   <h2>Progress chart</h2>${chartControls(hs)}<div class="chartbox"><p class="ctip" id="cTip" aria-live="polite"></p><svg id="chart" width="100%" height="200" role="img" aria-label="Line chart of habit completion"></svg>
   <p class="leg" id="cLeg"></p></div>`;
   h+=catChartHtml(hs);
-  {const f=hs.map(x=>x.start).filter(Boolean).sort()[0],w15=addD(monday(t),-7*14),cut=!!f&&f>key(w15),st=cut?monday(parse(f)):w15;let cells='';for(let i=0;i<105;i++){const d=addD(st,i);if(d>t||(cut&&key(d)<f)){cells+='<i style="visibility:hidden"></i>';continue}const v=dayScore(key(d));cells+=`<i style="--p:${v<0?0:Math.round(v*100)}%" title="${key(d)}: ${pc(v)}"></i>`}
-   h+=`<h2>${cut?'Since you started':'Last 15 weeks'}</h2><div class="heat" aria-label="Daily habit completion heatmap">${cells}</div><p class="leg" style="justify-content:flex-end"><span>less</span>${[0,35,70,100].map(p=>`<i style="background:color-mix(in srgb,var(--go) ${p}%,var(--line))"></i>`).join('')}<span>more</span></p>`}
+  h+=monthCal(hs);
   // progress table: rows = days, columns = habits
   {const tStart=key(addD(t,-(tblN-1))),hs0=hs;{const hs=hs0.filter(x=>!finished(x)||(x.stop||endKey(x))>=tStart);
   if(hs.length){const N=tblN,tot=hs.map(()=>[0,0]);let rows='';
@@ -887,7 +914,7 @@ function vHabit(){
   ${isFlex(x)?'':`<h2>By weekday, last 90 days</h2><div class="card2">${bars(wdays.map(w=>({...w,c:l.color})))}</div>`}
   <h2>Habit journey</h2><div class="card2" style="--c:${esc(l.color)}"><div class="jr" style="margin-top:0"><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span><span>${nx?`next milestone: ${nx} ${unitW(x,nx)}`:'top of the ladder'}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
   ${badgeRow(x)}</div>
-  ${oneOff(x)?'':`<div class="acts">${x.stop?`<button class="btn sun" data-act="hrestart" data-id="${esc(x.id)}">Restart habit</button>`:`<button class="btn ${openPause(x)?'sun':'soft'}" data-act="${openPause(x)?'hresume':'hpause'}" data-id="${esc(x.id)}">${isPaused(x)?'▶ Resume':openPause(x)?'✕ Cancel pause':'⏸ Pause'}</button>${openPause(x)?'':`<button class="btn soft" data-act="hpfrom" data-id="${esc(x.id)}">📅 From date…</button>`}${finished(x)?'':`<button class="btn soft" data-act="menu" data-id="${esc(x.id)}" data-k="${tk}">⏹ End…</button>`}`}</div>`}
+  ${oneOff(x)?'':`<div class="acts">${x.stop?`<button class="btn sun" data-act="hrestart" data-id="${esc(x.id)}">Restart habit</button>`:`<button class="btn ${openPause(x)?'sun':'soft'}" data-act="${openPause(x)?'hresume':'hpfrom'}" data-id="${esc(x.id)}">${isPaused(x)?'▶ Resume':openPause(x)?'✕ Cancel pause':'⏸ Pause'}</button>${finished(x)?'':`<button class="btn soft" data-act="menu" data-id="${esc(x.id)}" data-k="${tk}">⏹ End…</button>`}`}</div>`}
   <div class="acts">${endKey(x)&&!x.stop?`<button class="btn ${finished(x)?'sun':'soft'}" data-act="xopen" data-id="${esc(x.id)}">Extend</button>`:''}<button class="btn soft" data-act="edit" data-id="${esc(x.id)}">Edit habit</button><button class="btn soft" data-act="menu" data-id="${esc(x.id)}" data-k="${tk}">More…</button></div>`;
 }
 const CRANGES=[['7','7 days'],['14','14 days'],['30','30 days'],['40','40 days'],['90','90 days'],['180','6 months'],['365','1 year'],['all','All time']];
@@ -1031,6 +1058,7 @@ function liveEnd(t){if(!editing||!t||!t.closest||!t.closest('#ed'))return false;
   syncForm();if(editing.repeat.end==='on'&&!editing.repeat.until)editing.repeat.until=key(addD(parse(editing.start),90));
   const s=$('#eSum');if(s)s.innerHTML=sumText(editing);return true}
 document.addEventListener('input',ev=>liveEnd(ev.target));
+document.addEventListener('input',ev=>{if(ev.target.id==='mPD')document.querySelectorAll('[data-act=m-pq]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===ev.target.value))});
 document.addEventListener('input',ev=>{if(ev.target.id==='mExtN'){const l=$('#mExtL');if(l)l.textContent=ev.target.value}});
 document.addEventListener('focusin',ev=>{if(endFor[ev.target.id])liveEnd(ev.target)});
 function syncForm(){
@@ -1078,7 +1106,7 @@ function drawMenu(){
   {const r=it.repeat||{};if(!o&&!it.stop&&(r.end==='after'||(r.end==='on'&&r.until)))items.push(['m-ext','Extend',finished(it)?'finished':r.end==='after'?(r.count||1)+' times':'until '+fmt(r.until,{day:'numeric',month:'short'})])}
   if(isH(it)&&!o){if(it.stop)items.push(['m-restart','▶ Restart habit','ended']);
     else{if(openPause(it))items.push(['m-resume',isPaused(it)?'▶ Resume habit':'✕ Cancel the planned pause',(isPaused(it)?'paused since ':'from ')+fmt(openPause(it)[0],{day:'numeric',month:'short'})]);
-      else items.push(['m-pause','⏸ Pause habit','no misses while paused'],['m-pfrom','📅 Pause from a date…']);
+      else items.push(['m-pfrom','⏸ Pause habit','no misses while paused']);
       if(!finished(it))items.push(['m-end',M.endArm?'Tap again to end it':'⏹ End habit','history is kept'])}}
   items.push(['m-lists','Move to list',listOf(it).name]);
   items.push(['m-cats','Categories',catsOf(it).map(c=>c.name).join(', ')||'None']);
@@ -1090,8 +1118,9 @@ function drawMenu(){
    (M.arm?delChoices('m-d').replace('${KIND}',isH(it)?'habit':'task'):'')+`<button class="btn soft" style="width:100%;margin-top:14px" data-act="m-close">Close</button>`;
 }
 
-function pausePanel(it){return `<div class="ext"><label class="lb" for="mPD">Pause from</label><div class="inl"><input type="date" id="mPD" min="${esc(it.start)}" value="${todayK()}"></div>
-    <p class="hint">Past or future date. Days you already ticked stay done.</p><button class="btn sun" data-act="m-pgo" style="width:100%;margin-top:6px">⏸ Pause from this date</button></div>`}
+function pausePanel(it){return `<div class="ext"><label class="lb" for="mPD">Pause from</label><div class="inl"><input type="date" id="mPD" min="${esc(it.start)}" value="${it.start>todayK()?esc(it.start):todayK()}"></div>
+    <div class="seg">${[['Today',todayK()],['First day',it.start]].filter(([,v])=>v>=it.start).map(([l,v])=>`<button type="button" aria-pressed="${v===(it.start>todayK()?it.start:todayK())}" data-act="m-pq" data-v="${esc(v)}">${l}</button>`).join('')}</div>
+    <p class="hint">Past or future date. Days you already ticked stay done.</p><button class="btn sun" data-act="m-pgo" style="width:100%;margin-top:10px">⏸ Pause</button></div>`}
 function extPanel(it){const r=it.repeat||{};
   if(r.end==='after'){const c=Math.max(1,+r.count||1);return `<div class="ext"><label class="lb" for="mExtN">Total number of times</label><div class="inl"><input type="number" id="mExtN" min="${c+1}" max="9999" value="${c*2}"><span>was ${c}</span></div>
     <div class="seg">${[['+7',c+7],['+30',c+30],['×2',c*2]].map(([l,v])=>`<button type="button" data-act="m-extq" data-v="${v}">${l}</button>`).join('')}</div><button class="btn sun" data-act="m-exts" style="width:100%;margin-top:10px">Extend to <span id="mExtL">${c*2}</span> times</button></div>`}
@@ -1314,6 +1343,8 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;endArm=null;render();scrollTo(0,0)}
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
+  else if(a==='hm'){const m=parse(hmMonth||key(new Date(new Date().getFullYear(),new Date().getMonth(),1)));hmMonth=key(new Date(m.getFullYear(),m.getMonth()+ +b.dataset.v,1));hmDay=null;render()}
+  else if(a==='hmd'){hmDay=b.dataset.k;render()}
   else if(a==='srm'){srMode=b.dataset.v;render()}
   else if(a.startsWith('ch')&&['chnew','chedit','chh','chlen','chrule','chdel','chdel0','chdel2','chsave','chhide','chagain'].includes(a))chAct(a,b);
   else if(a==='fz-done'||a==='fz-on'||a==='fz-un')fzAct(a);
@@ -1408,6 +1439,7 @@ function menuAct(a,b){
   else if(a==='m-dup'){const nid=uid();write('items',nid,{...it,pauses:[],stop:'',title:it.title+' (copy)',created:new Date().toISOString(),order:(it.order||0)+1});closeMenu();openEditor(nid);toast('Duplicated')}
   else if(a==='m-pause'){pauseHabit(id);closeMenu();render();toast('Paused. Your streak waits until you resume')}
   else if(a==='m-pfrom'){M.pf=!M.pf;drawMenu()}
+  else if(a==='m-pq'){$('#mPD').value=b.dataset.v;document.querySelectorAll('[data-act=m-pq]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
   else if(a==='m-pgo'){const v=$('#mPD').value;if(!v){toast('Pick a date');return}if(v<it.start){toast('This habit starts on '+fmt(it.start,{day:'numeric',month:'short'}));return}
     pauseHabit(id,v);closeMenu();render();toast('Paused from '+fmt(v,{weekday:'short',day:'numeric',month:'short'}))}
   else if(a==='m-resume'){resumeHabit(id);closeMenu();render();toast('Resumed')}
