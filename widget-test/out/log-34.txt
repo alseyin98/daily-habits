@@ -1,5 +1,135 @@
-12-22 17:49:11.640  5664  5664 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-12-22 17:49:11.657  5664  5664 I AndroidRuntime: Using default boot image
-12-22 17:49:11.657  5664  5664 I AndroidRuntime: Leaving lock profiling enabled
-12-22 17:49:11.863  5664  5664 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-22 17:49:11.877  5664  5664 I AndroidRuntime: VM exiting with result code 1.
+12-22 18:03:15.910  5871  5871 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 18:03:15.926  5871  5871 I AndroidRuntime: Using default boot image
+12-22 18:03:15.926  5871  5871 I AndroidRuntime: Leaving lock profiling enabled
+12-22 18:03:16.183  5871  5871 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 18:03:16.528  5902  5921 I TestRunner: started: shot(com.ali.dailyhabits.WidgetShot)
+12-22 18:03:16.697  5924  5924 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 18:03:16.701  5924  5924 I AndroidRuntime: Using default boot image
+12-22 18:03:16.701  5924  5924 I AndroidRuntime: Leaving lock profiling enabled
+12-22 18:03:17.118  5924  5924 D AndroidRuntime: Calling main entry com.android.commands.appwidget.AppWidget
+12-22 18:03:17.128  5924  5924 D AndroidRuntime: Shutting down VM
+12-22 18:03:34.638   521   885 I AppWidgetServiceImpl: Bound widget 2 to provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.ali.dailyhabits/com.ali.dailyhabits.PrayerWidget}}
+12-22 18:03:34.640  5902  5902 I WidgetShot: bound: true
+12-22 18:03:34.660   521   885 I AppWidgetServiceImpl: Bound widget 3 to provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.ali.dailyhabits/com.ali.dailyhabits.CombinedWidget}}
+12-22 18:03:34.660  5902  5902 I WidgetShot: bound: true
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: Error inflating RemoteViews
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: android.widget.RemoteViews$ActionException: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatTextView can't use method with RemoteViews: setBackgroundResource(int)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1776)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.performApply(RemoteViews.java:6000)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5624)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5616)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5608)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHostView.applyRemoteViews(AppWidgetHostView.java:587)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHostView.updateAppWidget(AppWidgetHostView.java:520)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHost.updateAppWidgetView(AppWidgetHost.java:555)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHost$UpdateHandler.handleMessage(AppWidgetHost.java:147)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.os.Looper.loop(Looper.java:294)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: Caused by: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatTextView can't use method with RemoteViews: setBackgroundResource(int)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.getMethod(RemoteViews.java:1383)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.-$$Nest$smgetMethod(Unknown Source:0)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1774)
+12-22 18:03:34.812  5902  5902 W AppWidgetHostView: 	... 15 more
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: Error inflating RemoteViews
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: android.widget.RemoteViews$ActionException: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatTextView can't use method with RemoteViews: setBackgroundResource(int)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1776)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.performApply(RemoteViews.java:6000)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5624)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5616)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5608)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHostView.applyRemoteViews(AppWidgetHostView.java:587)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHostView.updateAppWidget(AppWidgetHostView.java:520)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHost.updateAppWidgetView(AppWidgetHost.java:555)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHost$UpdateHandler.handleMessage(AppWidgetHost.java:147)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.os.Looper.loop(Looper.java:294)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: Caused by: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatTextView can't use method with RemoteViews: setBackgroundResource(int)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.getMethod(RemoteViews.java:1383)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.-$$Nest$smgetMethod(Unknown Source:0)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1774)
+12-22 18:03:34.834  5902  5902 W AppWidgetHostView: 	... 15 more
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: Error inflating RemoteViews
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: android.widget.RemoteViews$ActionException: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatTextView can't use method with RemoteViews: setBackgroundResource(int)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1776)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.performApply(RemoteViews.java:6000)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5624)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5616)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5608)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHostView.applyRemoteViews(AppWidgetHostView.java:587)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHostView.updateAppWidget(AppWidgetHostView.java:520)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHost.updateAppWidgetView(AppWidgetHost.java:555)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHost$UpdateHandler.handleMessage(AppWidgetHost.java:147)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.os.Looper.loop(Looper.java:294)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: Caused by: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatTextView can't use method with RemoteViews: setBackgroundResource(int)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.getMethod(RemoteViews.java:1383)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.-$$Nest$smgetMethod(Unknown Source:0)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1774)
+12-22 18:03:34.860  5902  5902 W AppWidgetHostView: 	... 15 more
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: Error inflating RemoteViews
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: android.widget.RemoteViews$ActionException: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatTextView can't use method with RemoteViews: setBackgroundResource(int)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1776)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.performApply(RemoteViews.java:6000)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5624)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5616)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5608)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHostView.applyRemoteViews(AppWidgetHostView.java:587)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHostView.updateAppWidget(AppWidgetHostView.java:520)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHost.updateAppWidgetView(AppWidgetHost.java:555)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHost$UpdateHandler.handleMessage(AppWidgetHost.java:147)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.os.Looper.loop(Looper.java:294)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: Caused by: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatTextView can't use method with RemoteViews: setBackgroundResource(int)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.getMethod(RemoteViews.java:1383)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.-$$Nest$smgetMethod(Unknown Source:0)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1774)
+12-22 18:03:34.988  5902  5902 W AppWidgetHostView: 	... 15 more
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: Error inflating RemoteViews
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: android.widget.RemoteViews$ActionException: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatTextView can't use method with RemoteViews: setBackgroundResource(int)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1776)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.performApply(RemoteViews.java:6000)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5624)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5616)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.apply(RemoteViews.java:5608)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHostView.applyRemoteViews(AppWidgetHostView.java:587)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHostView.updateAppWidget(AppWidgetHostView.java:520)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHost.updateAppWidgetView(AppWidgetHost.java:555)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.appwidget.AppWidgetHost$UpdateHandler.handleMessage(AppWidgetHost.java:147)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.os.Looper.loop(Looper.java:294)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at java.lang.reflect.Method.invoke(Native Method)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: Caused by: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatTextView can't use method with RemoteViews: setBackgroundResource(int)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.getMethod(RemoteViews.java:1383)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews.-$$Nest$smgetMethod(Unknown Source:0)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	at android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1774)
+12-22 18:03:35.076  5902  5902 W AppWidgetHostView: 	... 15 more
+12-22 18:03:36.378  4709  4752 W GLSUser : Caused by: avvw: Parse Proto Exception.
+12-22 18:03:36.378  4709  4752 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-22 18:03:44.747  5902  5902 I WidgetShot: text: Couldn't add widget.
+12-22 18:03:44.747  5902  5902 I WidgetShot: text: Couldn't add widget.
+12-22 18:03:45.970  5902  5921 I TestRunner: finished: shot(com.ali.dailyhabits.WidgetShot)
+12-22 18:03:46.433  5871  5871 I AndroidRuntime: VM exiting with result code 0.
