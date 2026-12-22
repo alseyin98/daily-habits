@@ -27,6 +27,8 @@ public class PrayerWidget extends AppWidgetProvider {
     static final String REFRESH = "com.ali.dailyhabits.PRAYER_REFRESH";
     private static final int[] NAMES = {R.id.pw_n0, R.id.pw_n1, R.id.pw_n2, R.id.pw_n3, R.id.pw_n4, R.id.pw_n5, R.id.pw_n6, R.id.pw_n7};
     private static final int[] TIMES = {R.id.pw_t0, R.id.pw_t1, R.id.pw_t2, R.id.pw_t3, R.id.pw_t4, R.id.pw_t5, R.id.pw_t6, R.id.pw_t7};
+    /** The same times on a filled pill, shown for the next prayer. Home screens refuse a run-time background. */
+    private static final int[] MARKS = {R.id.pw_m0, R.id.pw_m1, R.id.pw_m2, R.id.pw_m3, R.id.pw_m4, R.id.pw_m5, R.id.pw_m6, R.id.pw_m7};
     /** Columns that count as "next prayer": not Duha and not Qiyam. */
     private static final int[] PRAYERS = {0, 1, 3, 4, 5, 6};
 
@@ -117,10 +119,12 @@ public class PrayerWidget extends AppWidgetProvider {
             for (int c = 0; c < NAMES.length; c++) {
                 long at = c == 0 && tomorrowFajr > 0 ? tomorrowFajr : times.optLong(c);
                 views.setTextViewText(NAMES[c], names.getString(c));
-                views.setTextViewText(TIMES[c], at > 0 ? clock.format(new Date(at)) : "-");
+                String text = at > 0 ? clock.format(new Date(at)) : "-";
                 boolean marked = c == column;
-                views.setInt(TIMES[c], "setBackgroundResource", marked ? R.drawable.widget_prayer_next : 0);
-                views.setTextColor(TIMES[c], marked ? 0xFFFFFFFF : context.getColor(R.color.widget_text));
+                views.setTextViewText(TIMES[c], text);
+                views.setTextViewText(MARKS[c], text);
+                views.setViewVisibility(TIMES[c], marked ? View.GONE : View.VISIBLE);
+                views.setViewVisibility(MARKS[c], marked ? View.VISIBLE : View.GONE);
             }
             return next;
         }
