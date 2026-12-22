@@ -343,7 +343,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.33.0';
+const APP_VERSION='0.34.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -395,16 +395,18 @@ function baseMatch(it,d){
 /* paused (pauses:[[from,to]], to='' while still paused) and ended (stop = first day no longer scheduled) */
 const isPausedDay=(it,k)=>(!it.stop||k<it.stop)&&(it.pauses||[]).some(p=>k>=p[0]&&(!p[1]||k<=p[1]));
 const isOff=(it,k)=>!!((it.stop&&k>=it.stop)||(isPausedDay(it,k)&&!complete(it,k)));/* a day you did it always counts */
-const openPause=it=>it.stop?null:(it.pauses||[]).find(p=>!p[1])||null;/* paused now or scheduled */
+const openPause=it=>it.stop?null:(it.pauses||[]).find(p=>!p[1]||p[1]>=todayK())||null;/* paused now or scheduled */
 const isPaused=it=>{const p=openPause(it);if(!p)return false;const t=todayK();return p[0]<=t||(p[0]===key(addD(parse(t),1))&&complete(it,t))};
 const pzDay=(it,k)=>!!it.start&&k>=it.start&&isPausedDay(it,k)&&!complete(it,k)&&(isFlex(it)||baseMatch(it,parse(k)))&&(!endKey(it)||k<=endKey(it));/* drawn silver */
 const weekOff=(it,m)=>{for(let i=0;i<7;i++)if(isOff(it,key(addD(m,i))))return true;return false};
 const offFrom=it=>complete(it,todayK())?key(addD(parse(todayK()),1)):todayK();
 function pauseHabit(id,from){const raw=S.items[id],it={...raw,id};if(!raw||raw.stop||openPause(raw))return false;write('items',id,{...raw,pauses:[...(raw.pauses||[]),[from||offFrom(it),'']]},1);return true}
-function resumeHabit(id){const raw=S.items[id];if(!raw||!openPause({...raw,id}))return false;const y=key(addD(parse(todayK()),-1));
-  write('items',id,{...raw,pauses:(raw.pauses||[]).map(p=>p[1]?p:[p[0],y]).filter(p=>p[1]>=p[0])},1);return true}
+/* from = first day it is active again (default today); a later date plans the resume, a date on or before the pause start cancels the pause */
+function resumeHabit(id,from){const raw=S.items[id],op=raw&&openPause({...raw,id});if(!op)return false;const to=key(addD(parse(from||todayK()),-1));
+  write('items',id,{...raw,pauses:(raw.pauses||[]).map(p=>p===op?[p[0],to]:p).filter(p=>!p[1]||p[1]>=p[0])},1);return true}
+const resumeOn=p=>p&&p[1]?fmt(key(addD(parse(p[1]),1)),{day:'numeric',month:'short'}):'';
 function endHabit(id){const raw=S.items[id],it={...raw,id};if(!raw||raw.stop)return false;const stop=offFrom(it),last=key(addD(parse(stop),-1));
-  write('items',id,{...raw,stop,pauses:(raw.pauses||[]).map(p=>p[1]?p:[p[0],last]).filter(p=>p[1]>=p[0])},1);return true}
+  write('items',id,{...raw,stop,pauses:(raw.pauses||[]).map(p=>p[1]&&p[1]<=last?p:[p[0],last]).filter(p=>p[1]>=p[0])},1);return true}
 function restartHabit(id){const raw=S.items[id];if(!raw||!raw.stop)return false;const n={...raw},y=key(addD(parse(todayK()),-1));
   if(raw.stop<=y)n.pauses=[...(raw.pauses||[]),[raw.stop,y]];delete n.stop;write('items',id,n,1);return true}
 function occurs(it,d){
@@ -548,7 +550,7 @@ function row(it,opts={}){
   let bar='';
   if(isH(it)&&!finished(it)&&endKey(it)&&endKey(it)===(opts.inList?todayK():k))meta.push('<b class="last">Last day</b>');
   if(finished(it))meta.push(finLabel(it));else{const dp=dayProg(it,opts.inList?todayK():k);if(dp)meta.push(`<b class="pd">${dp.idx}/${dp.total}</b>`)}
-  if(openPause(it)){if(!isPaused(it))meta.push(`<b class="frz">⏸ Pauses from ${esc(fmt(openPause(it)[0],{day:'numeric',month:'short'}))}</b>`);else if(opts.inList)meta.push('<b class="frz">⏸ Paused</b>')}
+  if(openPause(it)){if(!isPaused(it))meta.push(`<b class="frz">⏸ Pauses from ${esc(fmt(openPause(it)[0],{day:'numeric',month:'short'}))}</b>`);else if(opts.inList)meta.push('<b class="frz">⏸ Paused</b>');if(openPause(it)[1])meta.push(`<b class="frz">▶ Resumes ${esc(resumeOn(openPause(it)))}</b>`)}
   if(sk)meta.push(isH(it)?'<b class="frz">❄ Frozen</b>':'Skipped');
   const missedRow=!opts.inList&&!ok&&!sk&&k&&it.start&&(opts.over||k<todayK());if(missedRow)meta.unshift('<b class="msd">Missed · tap ✓ to mark done</b>');
   {const cs=catsOf(it);if(cs.length)meta.push(cs.map(tag).join(' '))}
@@ -571,7 +573,7 @@ function row(it,opts={}){
   ${big?(v=>`<span class="tstk${v?'':' zero'}"><b>${v}</b><small>${isFlex(it)?'week':'day'}${v===1?'':'s'}</small></span>`)(streak(it)):''}
   ${opts.over?(oneOff(it)?`<button class="ghost" data-act="move" data-id="${esc(it.id)}">Move to today</button>`:`<button class="ghost" data-act="dismiss" data-id="${esc(it.id)}" data-k="${esc(k)}">Dismiss</button>`):''}
   ${opts.inList&&it.stop?`<button class="ghost" data-act="hrestart" data-id="${esc(it.id)}">Restart</button>`:opts.inList&&finished(it)?`<button class="ghost" data-act="xopen" data-id="${esc(it.id)}">Extend</button>`:''}
-  ${isPaused(it)?`<button class="ghost" data-act="hresume" data-id="${esc(it.id)}">Resume</button>`:''}
+  ${isPaused(it)?`<button class="ghost" data-act="hrfrom" data-id="${esc(it.id)}">Resume</button>`:''}
   <button class="dots" data-act="menu" data-id="${esc(it.id)}" data-k="${esc(opts.inList?'':k)}" aria-label="More options for ${esc(it.title)}">${DOTS}</button>${tg>1&&!opts.inList&&!sk?`<span class="steps"><button class="mini" data-act="dec" data-id="${esc(it.id)}" data-k="${esc(k)}" aria-label="One less">−</button><button class="mini" data-act="inc" data-id="${esc(it.id)}" data-k="${esc(k)}" aria-label="One more">+</button></span>`:''}</div>`;
   if(!opts.inList&&!opts.over&&sel===todayK()){const sg=suggestion(it);if(sg)h+=`<div class="sug"><span>Steady for 2 weeks. Ready to raise the goal to <b>${sg}${it.unit?' '+esc(it.unit):''}</b>?</span><button class="y" data-act="raise" data-id="${esc(it.id)}" data-v="${sg}">Raise it</button><button data-act="later" data-id="${esc(it.id)}">Not now</button></div>`}
   return h;
@@ -588,7 +590,7 @@ function overdue(noFilter){
   }
   return out;
 }
-const pausedBox=a=>a.length?`<details class="some" id="pH" style="margin-top:4px"${openD.pH?' open':''}><summary>⏸ Paused · ${plural(a.length,'habit')}</summary><div class="rsec">${a.map(x=>`<div class="row skip" style="--c:${esc(listOf(x).color)}"><span class="dot" style="margin:0 6px"></span><button class="body" data-act="hd" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>Paused since ${esc(fmt(x.pauses[x.pauses.length-1][0],{day:'numeric',month:'short'}))}</small></button><button class="ghost" data-act="hresume" data-id="${esc(x.id)}">Resume</button></div>`).join('')}</div></details>`:'';
+const pausedBox=a=>a.length?`<details class="some" id="pH" style="margin-top:4px"${openD.pH?' open':''}><summary>⏸ Paused · ${plural(a.length,'habit')}</summary><div class="rsec">${a.map(x=>`<div class="row skip" style="--c:${esc(listOf(x).color)}"><span class="dot" style="margin:0 6px"></span><button class="body" data-act="hd" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>Paused since ${esc(fmt(openPause(x)[0],{day:'numeric',month:'short'}))}${openPause(x)[1]?' · resumes '+esc(resumeOn(openPause(x))):''}</small></button><button class="ghost" data-act="hrfrom" data-id="${esc(x.id)}">Resume</button></div>`).join('')}</div></details>`:'';
 function vToday(its){
   let h=(sel===todayK()?chSection():'')+chips()+catChips();const isT=sel===todayK(),inF=it=>(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF));
   const hs=its.filter(isH);
@@ -628,7 +630,7 @@ function vList(){
   ${its.some(finished)?`<h2>Finished habits</h2><div class="rsec">${its.filter(finished).map(x=>row(x,{inList:1})).join('')}</div>`:''}
   <h2>Tasks</h2>${its.filter(x=>!isH(x)).length?`<div class="rsec">${its.filter(x=>!isH(x)).map(x=>row(x,{inList:1})).join('')}</div>`:`<div class="empty">No tasks in this list.</div>`}
   <div class="acts"><button class="btn soft" data-act="newIn" data-k="habit">Add habit</button><button class="btn soft" data-act="newIn" data-k="task">Add task</button></div>
-  ${(()=>{const h=its.filter(x=>isH(x)&&!oneOff(x)&&!x.stop),run=h.filter(x=>!openPause(x)&&!finished(x)),pz=h.filter(openPause);return run.length||pz.length?`<h2>Whole list</h2>${run.length?bulkPick('lPD'):''}<div class="acts">${run.length?`<button class="btn soft" data-act="lpause">⏸ Pause all habits (${run.length})</button>`:''}${pz.length?`<button class="btn sun" data-act="lresume">▶ Resume all (${pz.length})</button>`:''}</div>${run.length+pz.length?`<div class="acts"><button class="btn soft" data-act="lend">${endArm===curList?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`:''}`:''})()}
+  ${(()=>{const h=its.filter(x=>isH(x)&&!oneOff(x)&&!x.stop),run=h.filter(x=>!openPause(x)&&!finished(x)),pz=h.filter(openPause);return run.length||pz.length?`<h2>Whole list</h2>${run.length?bulkPick('lPD'):''}${pz.length?resPick('lRD'):''}<div class="acts">${run.length?`<button class="btn soft" data-act="lpause">⏸ Pause all habits (${run.length})</button>`:''}${pz.length?`<button class="btn sun" data-act="lresume">▶ Resume all (${pz.length})</button>`:''}</div>${run.length+pz.length?`<div class="acts"><button class="btn soft" data-act="lend">${endArm===curList?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`:''}`:''})()}
   <div class="acts"><button class="del" data-act="ldel">${listArm?`Tap again to delete the list${n?' and its '+n+' item'+(n>1?'s':''):''}`:'Delete list'}</button></div>`;
 }
 function rangeN(){const t=parse(todayK());if(range==='all'){const st=allItems().filter(x=>isH(x)&&x.start).map(i=>i.start).sort()[0];return st?Math.max(7,Math.min(1095,dd(parse(st),t)+1)):30}return +range}
@@ -934,7 +936,7 @@ function vHabit(){
   ${isFlex(x)?'':`<h2>By weekday, last 90 days</h2><div class="card2">${bars(wdays.map(w=>({...w,c:l.color})))}</div>`}
   <h2>Habit journey</h2><div class="card2" style="--c:${esc(l.color)}"><div class="jr" style="margin-top:0"><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span><span>${nx?`next milestone: ${nx} ${unitW(x,nx)}`:'top of the ladder'}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
   ${badgeRow(x)}</div>
-  ${oneOff(x)?'':`<div class="acts">${x.stop?`<button class="btn sun" data-act="hrestart" data-id="${esc(x.id)}">Restart habit</button>`:`<button class="btn ${openPause(x)?'sun':'soft'}" data-act="${openPause(x)?'hresume':'hpfrom'}" data-id="${esc(x.id)}">${isPaused(x)?'▶ Resume':openPause(x)?'✕ Cancel pause':'⏸ Pause'}</button>${finished(x)?'':`<button class="btn soft" data-act="menu" data-id="${esc(x.id)}" data-k="${tk}">⏹ End…</button>`}`}</div>`}
+  ${oneOff(x)?'':`<div class="acts">${x.stop?`<button class="btn sun" data-act="hrestart" data-id="${esc(x.id)}">Restart habit</button>`:`<button class="btn ${openPause(x)?'sun':'soft'}" data-act="${isPaused(x)?'hrfrom':openPause(x)?'hresume':'hpfrom'}" data-id="${esc(x.id)}">${isPaused(x)?'▶ Resume':openPause(x)?'✕ Cancel pause':'⏸ Pause'}</button>${finished(x)?'':`<button class="btn soft" data-act="menu" data-id="${esc(x.id)}" data-k="${tk}">⏹ End…</button>`}`}</div>`}
   <div class="acts">${endKey(x)&&!x.stop?`<button class="btn ${finished(x)?'sun':'soft'}" data-act="xopen" data-id="${esc(x.id)}">Extend</button>`:''}<button class="btn soft" data-act="edit" data-id="${esc(x.id)}">Edit habit</button><button class="btn soft" data-act="menu" data-id="${esc(x.id)}" data-k="${tk}">More…</button></div>`;
 }
 const CRANGES=[['7','7 days'],['14','14 days'],['30','30 days'],['40','40 days'],['90','90 days'],['180','6 months'],['365','1 year'],['all','All time']];
@@ -1125,7 +1127,7 @@ function drawMenu(){
   items.push(['m-dup','Duplicate']);
   {const r=it.repeat||{};if(!o&&!it.stop&&(r.end==='after'||(r.end==='on'&&r.until)))items.push(['m-ext','Extend',finished(it)?'finished':r.end==='after'?(r.count||1)+' times':'until '+fmt(r.until,{day:'numeric',month:'short'})])}
   if(isH(it)&&!o){if(it.stop)items.push(['m-restart','▶ Restart habit','ended']);
-    else{if(openPause(it))items.push(['m-resume',isPaused(it)?'▶ Resume habit':'✕ Cancel the planned pause',(isPaused(it)?'paused since ':'from ')+fmt(openPause(it)[0],{day:'numeric',month:'short'})]);
+    else{if(openPause(it))items.push([isPaused(it)?'m-rfrom':'m-resume',isPaused(it)?'▶ Resume habit':'✕ Cancel the planned pause',openPause(it)[1]&&isPaused(it)?'resumes '+resumeOn(openPause(it)):(isPaused(it)?'paused since ':'from ')+fmt(openPause(it)[0],{day:'numeric',month:'short'})]);
       else items.push(['m-pfrom','⏸ Pause habit','no misses while paused']);
       if(!finished(it))items.push(['m-end',M.endArm?'Tap again to end it':'⏹ End habit','history is kept'])}}
   items.push(['m-lists','Move to list',listOf(it).name]);
@@ -1134,16 +1136,21 @@ function drawMenu(){
   if(!M.arm)items.push(['m-del','Delete','','red']);
   $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3><p style="margin:0 0 8px;color:var(--mut);font-size:14px">${esc(listOf(it).name)} · ${esc(repeatText(it))}${it.time?' at '+esc(it.time):''}</p>`+
    items.map(([a,tx,sm,c])=>`<button class="mi${c?' '+c:''}" role="menuitem" data-act="${a}">${esc(tx)}${sm?`<small>${esc(sm)}</small>`:''}</button>`+
-     (a==='m-ext'&&M.ext?extPanel(it):'')+(a==='m-pfrom'&&M.pf?pausePanel(it):'')+(a==='m-cats'&&M.cats?[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>{const on=c.id?catIds(it).includes(c.id):!catIds(it).length;return `<button class="mi sub" role="menuitemcheckbox" aria-checked="${on}" data-act="m-cv" data-c="${esc(c.id)}">${c.id?tag(c):'None'}<small>${on?'✓':''}</small></button>`}).join(''):'')+(a==='m-lists'&&M.lists?lists().map(l=>`<button class="mi sub" role="menuitem" data-act="m-mv" data-l="${esc(l.id)}"><span class="dot" style="--c:${esc(l.color)};margin-right:10px"></span>${esc(l.name)}${l.id===it.list?'<small>current</small>':''}</button>`).join(''):'')).join('')+
+     (a==='m-ext'&&M.ext?extPanel(it):'')+(a==='m-pfrom'&&M.pf?pausePanel(it):'')+(a==='m-rfrom'&&M.rf?resumePanel(it):'')+(a==='m-cats'&&M.cats?[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>{const on=c.id?catIds(it).includes(c.id):!catIds(it).length;return `<button class="mi sub" role="menuitemcheckbox" aria-checked="${on}" data-act="m-cv" data-c="${esc(c.id)}">${c.id?tag(c):'None'}<small>${on?'✓':''}</small></button>`}).join(''):'')+(a==='m-lists'&&M.lists?lists().map(l=>`<button class="mi sub" role="menuitem" data-act="m-mv" data-l="${esc(l.id)}"><span class="dot" style="--c:${esc(l.color)};margin-right:10px"></span>${esc(l.name)}${l.id===it.list?'<small>current</small>':''}</button>`).join(''):'')).join('')+
    (M.arm?delChoices('m-d').replace('${KIND}',isH(it)?'habit':'task'):'')+`<button class="btn soft" style="width:100%;margin-top:14px" data-act="m-close">Close</button>`;
 }
 
 /* pause a whole list or category from a chosen date ('' = today) */
-let bulkDate='';
+let bulkDate='',bulkRes='';
+const resPick=id=>`<div style="margin:4px 0 6px"><label class="lb" for="${id}">Resume from</label><input type="date" class="fin2 bulkr" id="${id}" value="${esc(bulkRes||todayK())}"></div>`;
+const resWhen=()=>bulkRes&&bulkRes>todayK()?' from '+fmt(bulkRes,{day:'numeric',month:'short'}):'';
+document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('bulkr'))bulkRes=ev.target.value});
 const bulkPick=id=>`<div style="margin:4px 0 6px"><label class="lb" for="${id}">Pause from</label><input type="date" class="fin2 bulkd" id="${id}" value="${esc(bulkDate||todayK())}"></div>`;
 const bulkFrom=()=>bulkDate&&bulkDate!==todayK()?bulkDate:'';
 const bulkWhen=()=>bulkFrom()?' from '+fmt(bulkFrom(),{day:'numeric',month:'short'}):'';
 document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('bulkd'))bulkDate=ev.target.value});
+function resumePanel(it){const p=openPause(it),v=p[1]?key(addD(parse(p[1]),1)):todayK();return `<div class="ext"><label class="lb" for="mRD">Resume from</label><div class="inl"><input type="date" id="mRD" min="${esc(p[0])}" value="${v}"></div>
+    <p class="hint">A later date keeps it paused until then. An earlier date turns the days since it into normal days.</p><button class="btn sun" data-act="m-rgo" style="width:100%;margin-top:10px">▶ Resume</button></div>`}
 function pausePanel(it){return `<div class="ext"><label class="lb" for="mPD">Pause from</label><div class="inl"><input type="date" id="mPD" min="${esc(it.start)}" value="${it.start>todayK()?esc(it.start):todayK()}"></div>
     <div class="seg">${[['Today',todayK()],['First day',it.start]].filter(([,v])=>v>=it.start).map(([l,v])=>`<button type="button" aria-pressed="${v===(it.start>todayK()?it.start:todayK())}" data-act="m-pq" data-v="${esc(v)}">${l}</button>`).join('')}</div>
     <p class="hint">Past or future date. Days you already ticked stay done.</p><button class="btn sun" data-act="m-pgo" style="width:100%;margin-top:10px">⏸ Pause</button></div>`}
@@ -1155,20 +1162,20 @@ function extPanel(it){const r=it.repeat||{};
     <div class="seg">${[['+7 days',7],['+30 days',30],['+90 days',90]].map(([l,v])=>`<button type="button" data-act="m-extq" data-v="${key(addD(parse(u),v))}">${l}</button>`).join('')}</div><button class="btn sun" data-act="m-exts" style="width:100%;margin-top:10px">Extend</button></div>`}
 
 /* ---------- category editor ---------- */
-function openCat(id){bulkDate='';C={id,arm:false};drawCat();$('#msheet').classList.add('on')}
+function openCat(id){bulkDate='';bulkRes='';C={id,arm:false};drawCat();$('#msheet').classList.add('on')}
 function drawCat(){const c=cats().find(x=>x.id===C.id);if(!c){closeMenu();return}const n=allItems().filter(i=>hasCat(i,c.id)).length;
   $('#menu').innerHTML=`<h3>Edit category</h3><label class="lb" for="cName">Name</label><input type="text" id="cName" value="${esc(c.name)}" maxlength="30" style="width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px">
   <div class="lb">Colour</div><div class="seg">${[...new Set([...COLORS,'#0f9d9a','#d9541e',c.color])].map(x=>`<button type="button" style="width:40px;border-radius:50%;background:${esc(x)};border:3px solid ${x===(C.color||c.color)?'var(--ink)':'transparent'}" aria-label="Colour" data-act="c-col" data-c="${esc(x)}"></button>`).join('')}</div>
   ${(()=>{const h=allItems().filter(i=>isH(i)&&!oneOff(i)&&!i.stop&&hasCat(i,c.id)),run=h.filter(i=>!openPause(i)&&!finished(i)),pz=h.filter(openPause);if(!run.length&&!pz.length)return '';
-    return `<div class="lb">All habits in this category</div>${run.length?bulkPick('cPD'):''}<div class="acts" style="margin-top:4px">${run.length?`<button type="button" class="btn soft" data-act="c-pause">⏸ Pause all (${run.length})</button>`:''}${pz.length?`<button type="button" class="btn sun" data-act="c-resume">▶ Resume all (${pz.length})</button>`:''}</div>
+    return `<div class="lb">All habits in this category</div>${run.length?bulkPick('cPD'):''}${pz.length?resPick('cRD'):''}<div class="acts" style="margin-top:4px">${run.length?`<button type="button" class="btn soft" data-act="c-pause">⏸ Pause all (${run.length})</button>`:''}${pz.length?`<button type="button" class="btn sun" data-act="c-resume">▶ Resume all (${pz.length})</button>`:''}</div>
     <div class="acts" style="margin-top:6px"><button type="button" class="btn soft" data-act="c-end">${C.endArm?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`})()}
   <div class="acts"><button class="del" data-act="c-del">${C.arm?`Tap again to delete${n?' (its '+plural(n,'item')+' keep working)':''}`:'Delete'}</button><button class="btn soft" data-act="c-close">Cancel</button><button class="btn sun" data-act="c-save">Save</button></div>`}
 function catAct(a,b){if(!C)return;const c=cats().find(x=>x.id===C.id);
   if(a==='c-close')closeMenu();
   else if(a==='c-pause'||a==='c-resume'||a==='c-end'){
     if(a==='c-end'&&!C.endArm){C.endArm=true;const nm=$('#cName').value;drawCat();$('#cName').value=nm;return}
-    let n=0;for(const x of allItems())if(isH(x)&&!oneOff(x)&&hasCat(x,c.id)&&(a==='c-resume'||!finished(x))){if((a==='c-pause'?i=>pauseHabit(i,bulkFrom()):a==='c-resume'?resumeHabit:endHabit)(x.id))n++}
-    closeMenu();render();toast(`${a==='c-pause'?'Paused':a==='c-resume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='c-pause'?bulkWhen():''}`)}
+    let n=0;for(const x of allItems())if(isH(x)&&!oneOff(x)&&hasCat(x,c.id)&&(a==='c-resume'||!finished(x))){if((a==='c-pause'?i=>pauseHabit(i,bulkFrom()):a==='c-resume'?i=>resumeHabit(i,bulkRes):endHabit)(x.id))n++}
+    closeMenu();render();toast(`${a==='c-pause'?'Paused':a==='c-resume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='c-pause'?bulkWhen():a==='c-resume'?resWhen():''}`)}
   else if(a==='c-col'){C.name=$('#cName').value;C.color=b.dataset.c;drawCat();$('#cName').value=C.name}
   else if(a==='c-save'){const nm=$('#cName').value.trim();if(!nm){toast('Give it a name');return}write('cats',C.id,{...(S.cats[C.id]||{}),name:nm,color:C.color||c.color,order:c.order});closeMenu();toast('Category saved')}
   else if(a==='c-del'){if(!C.arm){C.arm=true;C.name=$('#cName').value;drawCat();$('#cName').value=C.name}else{if(c.def)write('cats',C.id,{hidden:true});else write('cats',C.id,null);if(catF===C.id)catF='all';closeMenu();toast('Category deleted')}}
@@ -1430,15 +1437,16 @@ document.addEventListener('click',ev=>{
   else if(a==='menu')openMenu(id,b.dataset.k);
   else if(a==='hpause'){pauseHabit(id);render();toast('Paused. Your streak waits until you resume')}
   else if(a==='hpfrom'){openMenu(id,todayK());M.pf=true;drawMenu();const f=$('#mPD');f&&f.scrollIntoView&&f.scrollIntoView({block:'center'})}
+  else if(a==='hrfrom'){openMenu(id,todayK());M.rf=true;drawMenu();const f=$('#mRD');f&&f.scrollIntoView&&f.scrollIntoView({block:'center'})}
   else if(a==='hresume'){resumeHabit(id);render();toast('Resumed')}
   else if(a==='hrestart'){restartHabit(id);render();toast('Habit restarted')}
   else if(a==='lpause'||a==='lresume'||a==='lend'){if(a==='lend'&&endArm!==curList){endArm=curList;render();return}endArm=null;
-    let n=0;for(const x of allItems())if(x.list===curList&&isH(x)&&!oneOff(x)&&(a==='lresume'||!finished(x))){if((a==='lpause'?i=>pauseHabit(i,bulkFrom()):a==='lresume'?resumeHabit:endHabit)(x.id))n++}
-    render();toast(`${a==='lpause'?'Paused':a==='lresume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='lpause'?bulkWhen():''}`)}
+    let n=0;for(const x of allItems())if(x.list===curList&&isH(x)&&!oneOff(x)&&(a==='lresume'||!finished(x))){if((a==='lpause'?i=>pauseHabit(i,bulkFrom()):a==='lresume'?i=>resumeHabit(i,bulkRes):endHabit)(x.id))n++}
+    render();toast(`${a==='lpause'?'Paused':a==='lresume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='lpause'?bulkWhen():a==='lresume'?resWhen():''}`)}
   else if(a==='new')openEditor(null,null,view==='list'?curList:null);
   else if(a==='newIn')openEditor(null,b.dataset.k,curList);
   else if(a==='edit')openEditor(id);
-  else if(a==='open'){curList=id;view='list';bulkDate='';reorder=false;listArm=false;endArm=null;render();scrollTo(0,0)}
+  else if(a==='open'){curList=id;view='list';bulkDate='';bulkRes='';reorder=false;listArm=false;endArm=null;render();scrollTo(0,0)}
   else if(a==='lcol'){write('lists',curList,{...S.lists[curList],color:b.dataset.c})}
   else if(a==='ldel'){if(!listArm){listArm=true;render()}else{for(const it of allItems())if(it.list===curList)write('items',it.id,null,1);write('lists',curList,null,1);if(filter===curList)filter='all';listArm=false;view='lists';render();toast('List deleted')}}
   else if(a==='close')closeEd();
@@ -1469,6 +1477,8 @@ function menuAct(a,b){
   else if(a==='m-pq'){$('#mPD').value=b.dataset.v;document.querySelectorAll('[data-act=m-pq]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
   else if(a==='m-pgo'){const v=$('#mPD').value;if(!v){toast('Pick a date');return}if(v<it.start){toast('This habit starts on '+fmt(it.start,{day:'numeric',month:'short'}));return}
     pauseHabit(id,v);closeMenu();render();toast('Paused from '+fmt(v,{weekday:'short',day:'numeric',month:'short'}))}
+  else if(a==='m-rfrom'){M.rf=!M.rf;drawMenu()}
+  else if(a==='m-rgo'){const v=$('#mRD').value;if(!v){toast('Pick a date');return}resumeHabit(id,v);closeMenu();render();toast(v>todayK()?'Will resume '+fmt(v,{weekday:'short',day:'numeric',month:'short'}):'Resumed')}
   else if(a==='m-resume'){resumeHabit(id);closeMenu();render();toast('Resumed')}
   else if(a==='m-end'){if(!M.endArm){M.endArm=true;drawMenu();return}endHabit(id);closeMenu();render();toast('Habit ended. Its history is kept')}
   else if(a==='m-restart'){restartHabit(id);closeMenu();render();toast('Habit restarted')}
