@@ -1169,7 +1169,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.45.2';
+const APP_VERSION='0.45.3';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1219,7 +1219,7 @@ function baseMatch(it,d){
     case 'year':{if(d.getMonth()!==s.getMonth()||d.getDate()!==Math.min(s.getDate(),dim(d)))return false;return (d.getFullYear()-s.getFullYear())%e===0}
     case 'flex':return true;
     /* days you fasted always show; switched off, the missed and coming ones go */
-    case 'sunnah':return complete(it,key(d))||(!it.autoOff&&fastDay(key(d),r));
+    case 'sunnah':return complete(it,key(d))||(!it.autoOff&&fastDay(key(d),it));
     default:return key(d)===it.start;
   }
 }
@@ -2014,7 +2014,7 @@ function saveItem(){
     start:nd?'':e.start,repeat:rep,due:H?'':(e.due||''),missed:H?'let':e.missed,forgive:H?e.forgive!==false:false,
     target:H?Math.max(1,+e.target||1):1,unit:H?(e.unit||''):'',created:e.created||new Date().toISOString(),order:e.order??Date.now()};
   if(e.sugAt)o.sugAt=e.sugAt;if(!H&&e.done&&nd)o.done=true;if(H&&e.noExtAsk)o.noExtAsk=true;if(H&&e.pauses)o.pauses=e.pauses;if(H&&e.stop)o.stop=e.stop;
-  const was=e.id&&S.items[e.id];if(was&&was.repeat&&was.repeat.unit==='sunnah'){o.kind=was.kind;o.repeat=was.repeat;o.start=was.start;if(was.autoOff)o.autoOff=true}
+  const was=e.id&&S.items[e.id];if(was&&was.repeat&&was.repeat.unit==='sunnah'){o.kind=was.kind;o.repeat=was.repeat;o.start=was.start;for(const f of ['autoOff','mtFrom','bdFrom'])if(was[f])o[f]=was[f]}
   write('items',e.id||uid(),o);closeEd();toast(e.id?'Saved':(H?'Habit added':'Task added'));
 }
 
@@ -2459,7 +2459,7 @@ function migrate(){
 }
 
 /* ---------- Sunnah fasting days: Monday, Thursday and the white days (13-15 of each Hijri month) ---------- */
-const FID='sunnah-fast',FCFG='fasting-cfg',FSTART='2026-12-21';
+const FID='sunnah-fast',FCFG='fasting-cfg';
 const fastCfg=()=>{const c=S.cats[FCFG]||{};return {auto:c.auto!==false,mt:c.mt!==false,bd:c.bd!==false,dots:c.dots!==false}};
 const fastMemo={};
 function fastKinds(k){
@@ -2469,7 +2469,8 @@ function fastKinds(k){
   const no=h&&(h.m===8||(h.m===9&&h.d===1)||(h.m===11&&h.d>=10&&h.d<=13));
   return fastMemo[k]={mt:!no&&(wd===1||wd===4),bd:!no&&!!h&&h.d>=13&&h.d<=15};
 }
-const fastDay=(k,r)=>{const f=fastKinds(k);return !!((r.mt&&f.mt)||(r.bd&&f.bd))};
+/* mtFrom / bdFrom = the day that set was last switched on: nothing before it counts as due */
+const fastDay=(k,it)=>{const f=fastKinds(k),r=it.repeat||{};return !!((r.mt&&f.mt&&k>=(it.mtFrom||''))||(r.bd&&f.bd&&k>=(it.bdFrom||'')))};
 /* first and last day of a Hijri month: markers only */
 function hjEdge(k){const h=hijri(k);if(!h)return {};const n=hijri(key(addD(parse(k),1)));return {first:h.d===1,last:!!n&&n.d===1}}
 function fastDots(k){const c=fastCfg();if(!c.dots)return '';const f=fastKinds(k),e=hjEdge(k),a=c.mt&&f.mt,b=c.bd&&f.bd;
@@ -2481,13 +2482,12 @@ function ensureFast(restart){
   const c=fastCfg(),raw=S.items[FID],want=c.auto&&(c.mt||c.bd);
   if(want){
     if(!raw){const ar=window.HAR;write('items',FID,{kind:'habit',title:ar?'صيام السنة':'Sunnah fasting',details:ar?'الاثنين والخميس وأيام البيض':'Mondays, Thursdays and the white days',anchor:'',list:ensureList(),cats:[],cat:'',time:'',remind:'none',
-      start:todayK()<FSTART?todayK():FSTART,repeat:{unit:'sunnah',mt:c.mt,bd:c.bd,every:1,days:[],per:3,end:'never',until:'',count:13},due:'',missed:'let',forgive:true,target:1,unit:'',created:new Date().toISOString(),order:Date.now()},1);return true}
+      start:todayK(),repeat:{unit:'sunnah',mt:c.mt,bd:c.bd,every:1,days:[],per:3,end:'never',until:'',count:13},due:'',missed:'let',forgive:true,target:1,unit:'',created:new Date().toISOString(),order:Date.now()},1);return true}
     let changed=false;
-    if(raw.autoOff){const n={...raw};delete n.autoOff;delete n.stop;write('items',FID,n,1);changed=true}
+    if(raw.autoOff){const n={...raw,mtFrom:todayK(),bdFrom:todayK()};delete n.autoOff;delete n.stop;write('items',FID,n,1);changed=true}
     else if(raw.stop&&restart){restartHabit(FID);changed=true}
-    if(S.items[FID].start>FSTART){write('items',FID,{...S.items[FID],start:FSTART},1);changed=true}
     const it=S.items[FID],r=it.repeat||{};
-    if(r.unit==='sunnah'&&(r.mt!==c.mt||r.bd!==c.bd)){write('items',FID,{...it,repeat:{...r,mt:c.mt,bd:c.bd}},1);changed=true}
+    if(r.unit==='sunnah'&&(r.mt!==c.mt||r.bd!==c.bd)){const n={...it,repeat:{...r,mt:c.mt,bd:c.bd}};if(c.mt&&!r.mt)n.mtFrom=todayK();if(c.bd&&!r.bd)n.bdFrom=todayK();write('items',FID,n,1);changed=true}
     return changed}
   if(!raw||raw.stop)return false;
   if(!histCount([FID]))write('items',FID,null,1);
