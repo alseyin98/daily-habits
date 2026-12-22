@@ -31,7 +31,7 @@ header{background:var(--sun);color:#fff;padding:12px 0 22px}
 .nav .t{width:auto;padding:0 14px;font-size:14px}
 .calb{display:inline-grid;place-items:center;position:relative;width:44px;height:44px;margin-left:8px;border-radius:12px;background:rgba(255,255,255,.18);vertical-align:middle;cursor:pointer}[dir=rtl] .calb{margin-left:0;margin-right:8px}
 .calb{border:0;color:inherit;padding:0}
-#calsheet{z-index:9}.cpick .cd:disabled{opacity:.3}input[type=date]{cursor:pointer}.cpick .mnav b{text-align:center}.cpick .cal{margin-top:6px}.cpick .cd{aspect-ratio:auto;min-height:48px;background:var(--card);color:var(--ink);padding:4px 0}
+.fdots{display:flex;justify-content:center;gap:3px;height:6px;margin-top:2px}.fdots i,.fleg i{display:inline-block;width:6px;height:6px;border-radius:50%}i.g{background:#19a35b}i.b{background:#2196f3}.cd.y .fdots i,.cd.on .fdots i,.hm.hi .fdots i{box-shadow:0 0 0 1px #fff}.fleg{display:flex;gap:16px;justify-content:center;margin:12px 0 0;font-size:12px}.fleg span{display:flex;align-items:center;gap:5px}.osec{margin:18px 0 0;font-size:17px}#calsheet{z-index:9}.cpick .cd:disabled{opacity:.3}input[type=date]{cursor:pointer}.cpick .mnav b{text-align:center}.cpick .cal{margin-top:6px}.cpick .cd{aspect-ratio:auto;min-height:48px;background:var(--card);color:var(--ink);padding:4px 0}
 .cpick .cd.out{opacity:0}.cpick .cd.on{background:var(--sun);color:#fff}.cpick .cd.td{outline:2px solid var(--ink);outline-offset:1px}.cpick .hj{font-size:11px}
 .cpick .yr{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px;font-weight:800}.cpick .yr button{min-width:44px;min-height:36px;border-radius:10px;background:var(--card);color:var(--ink);font-weight:800}
 .ring{position:relative;width:76px;height:76px;flex:none}
@@ -39,7 +39,7 @@ header{background:var(--sun);color:#fff;padding:12px 0 22px}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:18px}
 </style>
 <header id="hdr"><div class="wrap">
-  <div class="nav"><button data-act="prev" aria-label="Previous day">‹</button><button data-act="next" aria-label="Next day">›</button><button class="t" data-act="today" id="toToday">Back to today</button><button class="t" type="button" id="accBtn" style="margin-left:auto" aria-label="Appearance and language">Appearance</button></div>
+  <div class="nav"><button data-act="prev" aria-label="Previous day">‹</button><button data-act="next" aria-label="Next day">›</button><button class="t" data-act="today" id="toToday">Back to today</button><button class="t" type="button" id="accBtn" style="margin-left:auto" aria-label="Options">⚙ Options</button></div>
   <div class="top"><h1 id="title">Today<button type="button" class="calb" id="calBtn" aria-label="Open calendar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><small id="sub"></small><small id="hsub" data-notr></small></h1>
   <div class="ring"><svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle id="arc" cx="38" cy="38" r="32" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/></svg><b id="pct">0%</b></div></div>
 </div></header>
@@ -320,7 +320,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .swg.pick24{max-width:340px;gap:8px;margin:8px 0 6px}
 </style>
 <div class="sheet cpick" id="calsheet" role="dialog" aria-label="Calendar"><div class="panel" id="calpanel"></div></div>
-<div class="sheet" id="csheet" role="dialog" aria-label="Appearance"><div class="panel"><h3>Appearance</h3><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
+<div class="sheet" id="csheet" role="dialog" aria-label="Options"><div class="panel"><h3>Options</h3><h4 class="osec">Fasting</h4><div class="lb">Create the fasting habit automatically</div><div class="seg"><button type="button" data-fs="auto" data-v="1">Yes</button><button type="button" data-fs="auto" data-v="0">No</button></div><div class="lb">Monday and Thursday</div><div class="seg"><button type="button" data-fs="mt" data-v="1">Yes</button><button type="button" data-fs="mt" data-v="0">No</button></div><div class="lb">White days (13, 14, 15)</div><div class="seg"><button type="button" data-fs="bd" data-v="1">Yes</button><button type="button" data-fs="bd" data-v="0">No</button></div><div class="lb">Dots on calendars</div><div class="seg"><button type="button" data-fs="dots" data-v="1">Show</button><button type="button" data-fs="dots" data-v="0">Hide</button></div><p class="hint">No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.</p><h4 class="osec">Appearance</h4><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
 <script>
 (()=>{const K='habits-accent',P=[['#ff6a3d','Orange'],['#f57c00','Amber'],['#e0a400','Gold'],['#d9541e','Rust'],['#d43c3c','Red'],['#c2185b','Raspberry'],['#e5427a','Pink'],['#ad1457','Berry'],['#9c27b0','Violet'],['#a24bf0','Purple'],['#5e35b1','Grape'],['#6a4cff','Indigo'],['#3d7bff','Blue'],['#1e88e5','Sky'],['#0288d1','Ocean'],['#0f9d9a','Teal'],['#00897b','Sea'],['#19a35b','Green'],['#43a047','Leaf'],['#7cb342','Lime'],['#8d6e63','Mocha'],['#6d4c41','Brown'],['#546e7a','Slate'],['#37474f','Charcoal']];
 window.HPAL=P;
@@ -391,6 +391,21 @@ Previous day|اليوم السابق
 Next day|اليوم التالي
 Appearance|المظهر
 Appearance and language|المظهر واللغة
+Options|الخيارات
+⚙ Options|⚙ الخيارات
+Fasting|الصيام
+Create the fasting habit automatically|إنشاء عادة الصيام تلقائياً
+Monday and Thursday|الاثنين والخميس
+White days (13, 14, 15)|أيام البيض (13، 14، 15)
+Dots on calendars|النقاط على التقويم
+Yes|نعم
+No|لا
+Mon & Thu|الاثنين والخميس
+White days|أيام البيض
+Mon, Thu and white days|الاثنين والخميس وأيام البيض
+Mondays and Thursdays|الاثنين والخميس
+No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.|لا تُحدَّد أيام صيام في رمضان ولا في العيدين ولا أيام التشريق.
+Created automatically for the fasting days. Choose the days in Options.|أُنشئت تلقائياً لأيام الصيام. اختر الأيام من الخيارات.
 Theme|السمة
 Automatic|تلقائي
 Light|فاتح
@@ -1152,7 +1167,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.43.1';
+const APP_VERSION='0.44.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1201,6 +1216,7 @@ function baseMatch(it,d){
     case 'month':{if(d.getDate()!==Math.min(s.getDate(),dim(d)))return false;return ((d.getFullYear()-s.getFullYear())*12+d.getMonth()-s.getMonth())%e===0}
     case 'year':{if(d.getMonth()!==s.getMonth()||d.getDate()!==Math.min(s.getDate(),dim(d)))return false;return (d.getFullYear()-s.getFullYear())%e===0}
     case 'flex':return true;
+    case 'sunnah':return fastDay(key(d),r);
     default:return key(d)===it.start;
   }
 }
@@ -1243,6 +1259,7 @@ function repeatText(it){
     case 'month':t=(e===1?'Monthly':`Every ${e} months`)+' on day '+parse(it.start).getDate();break;
     case 'year':t=(e===1?'Yearly':`Every ${e} years`)+' on '+fmt(it.start,{day:'numeric',month:'long'});break;
     case 'flex':t=(r.per||3)+'× a week';break;
+    case 'sunnah':t=r.mt&&r.bd?'Mon, Thu and white days':r.mt?'Mondays and Thursdays':'White days';break;
     default:return fmt(it.start,{weekday:'short',day:'numeric',month:'short'});
   }
   if(r.end==='on'&&r.until)t+=', until '+fmt(r.until);
@@ -1695,7 +1712,7 @@ function dayHabits(hs,k){const d=parse(k),out={done:[],missed:[],frozen:[],pause
 /* one day as a heat square / calendar cell */
 function dayCell(hs,k,first,cls){const d=parse(k),off=d>parse(todayK())||k<first,g=off?null:dayHabits(hs,k),e=off?{v:-1}:dayExact(k),
     pz=!off&&!g.done.length&&!g.missed.length&&!g.frozen.length&&g.paused.length>0,p=e.v<0?0:Math.round(e.v*100);
-  return `<button type="button" class="${cls}${pz?' pz':''}${p>55?' hi':''}${k===todayK()?' td':''}" style="--p:${p}%" ${off?'disabled':''} aria-pressed="${k===hmDay}" data-act="hmd" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${off?'':pz?', all paused':e.v<0?', nothing scheduled':', '+p+'% done'}">${d.getDate()}${cls==='hm'?hjCell(k):''}${pz&&cls==='hm'?'<small>⏸</small>':''}</button>`}
+  return `<button type="button" class="${cls}${pz?' pz':''}${p>55?' hi':''}${k===todayK()?' td':''}" style="--p:${p}%" ${off?'disabled':''} aria-pressed="${k===hmDay}" data-act="hmd" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${off?'':pz?', all paused':e.v<0?', nothing scheduled':', '+p+'% done'}">${d.getDate()}${cls==='hm'?hjCell(k)+fastDots(k):''}${pz&&cls==='hm'?'<small>⏸</small>':''}</button>`}
 function dayInfo(hs){
   if(!hmDay)return '<p class="hint" style="margin:10px 0 0">Tap a day to see its habits.</p>';
   const g=dayHabits(hs,hmDay),started=hs.filter(x=>(x.pauses||[]).some(p=>p[0]===hmDay)),e=dayExact(hmDay),isT=hmDay===todayK(),line=(label,a,cls)=>a.length?`<p class="hmr ${cls}"><b>${label}</b> ${a.map(x=>esc(x.title)).join('، ')}</p>`:'';
@@ -1804,7 +1821,7 @@ function vHabit(){
   const mo=detMonth||key(new Date(t.getFullYear(),t.getMonth(),1)),m=parse(mo),first=monday(m),last=new Date(m.getFullYear(),m.getMonth()+1,0);
   let cal='';for(let d=first;d<=last||d.getDay()!==1;d=addD(d,1)){const k=key(d),inM=d.getMonth()===m.getMonth(),fut=d>t,oc=occurs(x,d),sp=skipped(x,k),cp=complete(x,k),part=!cp&&count(x.id,k)>0;
     const pz=inM&&pzDay(x,k),cls=!inM?'out':pz?'pz':fut?'fut':cp?'y':sp?'sk':part?'pt':forgivenDay(x,k)?'gv':oc||(isFlex(x)&&!isOff(x,k))?(k<x.start?'':'no'):'';
-    cal+=`<button type="button" class="cd ${cls}${k===tk?' td':''}" ${!inM||fut||pz||k<x.start?'disabled':''} data-act="caltog" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${cp?', done':''}">${d.getDate()}${inM?hjCell(k):''}</button>`}
+    cal+=`<button type="button" class="cd ${cls}${k===tk?' td':''}" ${!inM||fut||pz||k<x.start?'disabled':''} data-act="caltog" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${cp?', done':''}">${d.getDate()}${inM?hjCell(k)+fastDots(k):''}</button>`}
   const wk=[];for(let i=11;i>=0;i--){const ms=addD(monday(t),-7*i);let s=0,cn=0;for(let j=0;j<7;j++){const d=addD(ms,j),k=key(d);if(d>t||k<x.start)continue;if(isFlex(x)){if(complete(x,k))cn++;continue}if(occurs(x,d)&&!skipped(x,k)){s++;if(complete(x,k))cn++}}
     if(isFlex(x))s=key(addD(ms,6))<x.start?0:Math.max(1,+x.repeat.per||1);wk.push({l:fmt(key(ms),{day:'numeric',month:'short'}),v:s?Math.min(1,cn/s):-1})}
   const wdays=[1,2,3,4,5,6,0].map(w=>{let s=0,cn=0;for(let i=0;i<90;i++){const d=addD(t,-i),k=key(d);if(k<x.start)break;if(d.getDay()!==w||(i===0&&!complete(x,k)))continue;if(occurs(x,d)&&!skipped(x,k)){s++;if(complete(x,k))cn++}}return {l:WN[w],v:s?cn/s:-1}});
@@ -1937,7 +1954,7 @@ function drawEditor(){
   ${nd?'':`<label for="eTime">Time</label><div class="inl"><input type="time" id="eTime" value="${esc(e.time)}">${e.time?'<button type="button" class="ghost" data-act="notime">No time</button>':''}</div>
   <label for="eRem">Reminder</label><select id="eRem"${e.time?'':' disabled'}>${Object.entries(REM).map(([v,t])=>`<option value="${v}"${e.remind===v?' selected':''}>${t}</option>`).join('')}</select>
   <p class="hint">${e.time?'Saved, but the app does not send notifications yet.':'Set a time first to add a reminder.'}</p>
-  <div class="box">
+  ${r.unit==='sunnah'?`<div class="box"><p class="hint" style="margin:0">Created automatically for the fasting days. Choose the days in Options.</p></div>`:`<div class="box">
     <label for="eUnit">Repeats</label>
     <div class="inl">${rep&&r.unit!=='flex'?`<span>Every</span><input type="number" id="eEvery" min="1" max="99" value="${esc(r.every)}" aria-label="Repeat interval">`:''}
     <select id="eUnit">${[['none',"Doesn't repeat"],['day',r.every>1?'days':'day'],['week',r.every>1?'weeks':'week'],['month',r.every>1?'months':'month'],['year',r.every>1?'years':'year'],['flex','Times a week (any days)']].map(([v,t])=>`<option value="${v}"${r.unit===v?' selected':''}>${t}</option>`).join('')}</select></div>
@@ -1949,7 +1966,7 @@ function drawEditor(){
       <label class="radio"><input type="radio" name="end" value="on"${r.end==='on'?' checked':''}><span>On</span><input type="date" id="eUntil" value="${esc(untilDef)}" aria-label="End date"></label>
       <label class="radio"><input type="radio" name="end" value="after"${r.end==='after'?' checked':''}><span>After</span><span class="inl" style="width:auto;flex:1"><input type="number" id="eCount" min="1" max="999" value="${esc(r.count)}" aria-label="Number of times"> times</span></label>`:''}
     <div class="sum" id="eSum">${sumText(e)}</div>
-  </div>`}
+  </div>`}`}
   ${!H?`<label for="eDue">Deadline (optional)</label><div class="inl"><input type="date" id="eDue" value="${esc(e.due)}">${e.due?'<button type="button" class="ghost" data-act="nodue">Clear</button>':''}</div><p class="hint">A deadline is when it must be done by. The task shows a warning as the date gets close.</p>`:''}
   ${!H&&!nd?`<div class="lb">If I miss it</div><div class="seg">${[['carry','Carry over until done'],['let','Let it go']].map(([v,t])=>`<button type="button" aria-pressed="${e.missed===v}" data-act="missed" data-v="${v}">${t}</button>`).join('')}</div>`:''}
   ${H?`<label>Daily goal</label><div class="two"><input type="number" id="eTg" min="1" max="999" value="${esc(e.target||1)}" aria-label="Goal amount"><input type="text" id="eGU" value="${esc(e.unit)}" placeholder="unit, e.g. glasses (optional)" aria-label="Goal unit"></div><p class="hint">Start small. After 2 steady weeks the app suggests raising it.</p>
@@ -1994,6 +2011,7 @@ function saveItem(){
     start:nd?'':e.start,repeat:rep,due:H?'':(e.due||''),missed:H?'let':e.missed,forgive:H?e.forgive!==false:false,
     target:H?Math.max(1,+e.target||1):1,unit:H?(e.unit||''):'',created:e.created||new Date().toISOString(),order:e.order??Date.now()};
   if(e.sugAt)o.sugAt=e.sugAt;if(!H&&e.done&&nd)o.done=true;if(H&&e.noExtAsk)o.noExtAsk=true;if(H&&e.pauses)o.pauses=e.pauses;if(H&&e.stop)o.stop=e.stop;
+  const was=e.id&&S.items[e.id];if(was&&was.repeat&&was.repeat.unit==='sunnah'){o.kind=was.kind;o.repeat=was.repeat;o.start=was.start;if(was.autoOff)o.autoOff=true}
   write('items',e.id||uid(),o);closeEd();toast(e.id?'Saved':(H?'Habit added':'Task added'));
 }
 
@@ -2018,7 +2036,7 @@ function drawMenu(){
       if(!finished(it))items.push(['m-end',M.endArm?'Tap again to end it':'⏹ End habit','history is kept'])}}
   items.push(['m-lists','Move to list',listOf(it).name]);
   items.push(['m-cats','Categories',catsOf(it).map(c=>c.name).join(', ')||'None']);
-  items.push(['m-kind',isH(it)?'Change to task':'Change to habit']);
+  if(!(it.repeat&&it.repeat.unit==='sunnah'))items.push(['m-kind',isH(it)?'Change to task':'Change to habit']);
   if(!M.arm)items.push(['m-del','Delete','','red']);
   $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3><p style="margin:0 0 8px;color:var(--mut);font-size:14px">${esc(listOf(it).name)} · ${esc(repeatText(it))}${it.time?' at '+esc(it.time):''}</p>`+
    items.map(([a,tx,sm,c])=>`<button class="mi${c?' '+c:''}" role="menuitem" data-act="${a}">${esc(tx)}${sm?`<small>${esc(sm)}</small>`:''}</button>`+
@@ -2093,14 +2111,14 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 /* ---------- import old data: add only, never delete or overwrite ---------- */
 function impParse(txt){let j;try{j=JSON.parse((txt||'').trim())}catch(err){return "That isn't valid data. Use the full text from Copy my data (JSON), or the saved file."}
   if(!j||typeof j!=='object'||(!j.items&&!j.days))return 'No habits, tasks or history found in this data.';return j}
-function impPlan(j){const ok=k=>/^[\w-]{1,64}$/.test(k),ops=[],cnt={lists:0,cats:0,items:0,days:0,challenges:0,kept:0,pauses:0},fresh0=!Object.keys(S.items).length,set=[];
+function impPlan(j){const ok=k=>/^[\w-]{1,64}$/.test(k),ops=[],cnt={lists:0,cats:0,items:0,days:0,challenges:0,kept:0,pauses:0},fresh0=!Object.keys(S.items).some(x=>x!==FID),set=[];
   const st=j.settings&&typeof j.settings==='object'?j.settings:{},now=settingsNow();
   for(const[n,v]of Object.entries(st)){if(!SETOK[n]||typeof v!=='string'||!SETOK[n](v)||now[n]===v)continue;if(fresh0||(!now[n]&&n!=='ui'&&n!=='view'))set.push([SETKEYS[n],v])}
   for(const col of ['lists','cats','items','challenges']){const o=j[col];if(!o||typeof o!=='object')continue;
     for(const[k,v]of Object.entries(o)){if(!ok(k)||!v||typeof v!=='object')continue;
       const mine=fresh0&&(col==='lists'||col==='cats');/* nothing here yet: take the backup's names, colours, order and removed categories */
       if(v.hidden){if(mine&&!(S[col][k]&&S[col][k].hidden))ops.push({c:col,k,v});continue}
-      if(S[col][k]&&!(mine&&JSON.stringify(S[col][k])!==JSON.stringify(v))){cnt.kept++;
+      if(S[col][k]&&!(fresh0&&col==='items'&&k===FID)&&!(mine&&JSON.stringify(S[col][k])!==JSON.stringify(v))){cnt.kept++;
         /* a habit already here still gets the backup's pauses that don't clash with its own */
         if(col==='items'&&Array.isArray(v.pauses)){const have=[...(S.items[k].pauses||[])],day=/^\d{4}-\d{2}-\d{2}$/;let added=0;
           for(const q0 of v.pauses){if(!Array.isArray(q0)||!day.test(q0[0])||!(q0[1]===''||day.test(q0[1])))continue;
@@ -2128,7 +2146,7 @@ function purgeHistory(ids){const set=new Set(ids);let n=0;
   for(const[k,d]of Object.entries(S.days)){if(!d)continue;const h={...(d.h||{})},sk={...(d.s||{})},nt={...(d.n||{})};let ch=false;
     for(const id of set){if(id in h){delete h[id];ch=true;n++}if(id in sk){delete sk[id];ch=true;n++}if(id in nt){delete nt[id];ch=true}}
     if(ch)write('days',k,Object.keys(h).length||Object.keys(sk).length||Object.keys(nt).length?{...d,h,s:sk,n:nt}:null,1)}return n}
-function deleteItem(id,withHist){const t=(S.items[id]||{}).title||'';write('items',id,null,1);const n=withHist?purgeHistory([id]):0;render();
+function deleteItem(id,withHist){const t=(S.items[id]||{}).title||'';if(id===FID)setFast('auto',false,true);write('items',id,null,1);const n=withHist?purgeHistory([id]):0;render();
   toast(withHist?`Deleted "${t}" and ${plural(n,'day')} of its history`:`Deleted "${t}". Its history is kept`)}
 const orphanIds=()=>{const ids=new Set();for(const d of Object.values(S.days)){for(const id of Object.keys((d&&d.h)||{}))if(!S.items[id])ids.add(id);for(const id of Object.keys((d&&d.s)||{}))if(!S.items[id])ids.add(id);for(const id of Object.keys((d&&d.n)||{}))if(!S.items[id])ids.add(id)}return [...ids]};
 const delChoices=(p)=>`<div class="delc"><p>Delete this ${'${KIND}'}?</p><button type="button" class="btn soft" data-act="${p}-keep">Delete, keep its history</button><button type="button" class="btn red" data-act="${p}-all">Delete it and all its history</button><small>"All its history" also removes its ticks from every chart, the progress table and backups (JSON). This can't be undone.</small><button type="button" class="ghost" data-act="${p}-no">Cancel</button></div>`;
@@ -2437,6 +2455,43 @@ function migrate(){
   render();
 }
 
+/* ---------- Sunnah fasting days: Monday, Thursday and the white days (13-15 of each Hijri month) ---------- */
+const FID='sunnah-fast',FCFG='fasting-cfg';
+const fastCfg=()=>{const c=S.cats[FCFG]||{};return {auto:c.auto!==false,mt:c.mt!==false,bd:c.bd!==false,dots:c.dots!==false}};
+const fastMemo={};
+function fastKinds(k){
+  if(k in fastMemo)return fastMemo[k];
+  const h=hijri(k),wd=parse(k).getDay();
+  /* none in Ramadan (that fast is obligatory), on the two Eids or on the days of Tashriq */
+  const no=h&&(h.m===8||(h.m===9&&h.d===1)||(h.m===11&&h.d>=10&&h.d<=13));
+  return fastMemo[k]={mt:!no&&(wd===1||wd===4),bd:!no&&!!h&&h.d>=13&&h.d<=15};
+}
+const fastDay=(k,r)=>{const f=fastKinds(k);return !!((r.mt&&f.mt)||(r.bd&&f.bd))};
+function fastDots(k){const c=fastCfg();if(!c.dots)return '';const f=fastKinds(k),a=c.mt&&f.mt,b=c.bd&&f.bd;
+  return `<span class="fdots">${a?'<i class="g"></i>':''}${b?'<i class="b"></i>':''}</span>`}
+const fastLeg=()=>{const c=fastCfg();return c.dots&&(c.mt||c.bd)?`<p class="fleg">${c.mt?'<span><i class="g"></i><b>Mon & Thu</b></span>':''}${c.bd?'<span><i class="b"></i><b>White days</b></span>':''}</p>`:''};
+/* keeps the automatic fasting habit in step with the options */
+function ensureFast(restart){
+  if(!ready||(mode==='db'&&!(fresh.has('items')&&fresh.has('cats')&&fresh.has('days'))))return false;
+  const c=fastCfg(),raw=S.items[FID],want=c.auto&&(c.mt||c.bd);
+  if(want){
+    if(!raw){const ar=window.HAR;write('items',FID,{kind:'habit',title:ar?'صيام السنة':'Sunnah fasting',details:ar?'الاثنين والخميس وأيام البيض':'Mondays, Thursdays and the white days',anchor:'',list:ensureList(),cats:[],cat:'',time:'',remind:'none',
+      start:todayK(),repeat:{unit:'sunnah',mt:c.mt,bd:c.bd,every:1,days:[],per:3,end:'never',until:'',count:13},due:'',missed:'let',forgive:true,target:1,unit:'',created:new Date().toISOString(),order:Date.now()},1);return true}
+    let changed=false;
+    if(raw.stop&&(raw.autoOff||restart)){restartHabit(FID);const n={...S.items[FID]};delete n.autoOff;write('items',FID,n,1);changed=true}
+    const it=S.items[FID],r=it.repeat||{};
+    if(r.unit==='sunnah'&&(r.mt!==c.mt||r.bd!==c.bd)){write('items',FID,{...it,repeat:{...r,mt:c.mt,bd:c.bd}},1);changed=true}
+    return changed}
+  if(!raw||raw.stop)return false;
+  if(!histCount([FID]))write('items',FID,null,1);
+  else{endHabit(FID);write('items',FID,{...S.items[FID],autoOff:true},1)}
+  return true;
+}
+function setFast(k,v,quiet){write('cats',FCFG,{...(S.cats[FCFG]||{}),hidden:true,[k]:v},1);if(!quiet){ensureFast(k==='auto'&&v);memo={};render()}}
+const fastPress=()=>{const c=fastCfg();document.querySelectorAll('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===c[b.dataset.fs]))};
+$('#accBtn').addEventListener('click',()=>fastPress());
+$('#csheet').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;e.stopPropagation();setFast(b.dataset.fs,b.dataset.v==='1');fastPress()});
+
 /* ---------- calendar from the header: both dates on each day, tap one to open it ---------- */
 let calMo=null,calCtx=null;
 function calOpen(ctx){calCtx=ctx;calMo=(ctx.val||todayK()).slice(0,8)+'01';calDraw();$('#calsheet').classList.add('on')}
@@ -2444,11 +2499,11 @@ function calDraw(){
   const m=parse(calMo),last=new Date(m.getFullYear(),m.getMonth()+1,0),tk=todayK();let cells='';
   for(let d=monday(m);d<=last||d.getDay()!==1;d=addD(d,1)){const k=key(d),out=d.getMonth()!==m.getMonth();
     const no=(calCtx.min&&k<calCtx.min)||(calCtx.max&&k>calCtx.max);
-    cells+=out?'<span></span>':`<button type="button" class="cd${k===calCtx.val?' on':''}${k===tk?' td':''}${no?' fut':''}" ${no?'disabled':''} data-k="${k}" aria-pressed="${k===calCtx.val}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}">${d.getDate()}${hjCell(k)}</button>`}
+    cells+=out?'<span></span>':`<button type="button" class="cd${k===calCtx.val?' on':''}${k===tk?' td':''}${no?' fut':''}" ${no?'disabled':''} data-k="${k}" aria-pressed="${k===calCtx.val}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}">${d.getDate()}${hjCell(k)}${fastDots(k)}</button>`}
   $('#calpanel').innerHTML=`<div class="mnav"><button type="button" data-cm="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}${hjSpan(m)}</b><button type="button" data-cm="1" aria-label="Next month">›</button></div>
   <div class="yr"><button type="button" data-cm="-12" aria-label="Previous year">«</button><span data-notr>${m.getFullYear()}</span><button type="button" data-cm="12" aria-label="Next year">»</button></div>
   <div class="cal">${[1,2,3,4,5,6,0].map(i=>`<span>${WL[i]}</span>`).join('')}${cells}</div>
-  <div class="acts"><button class="btn soft" type="button" data-cx>Close</button>${calCtx.clear?'<button class="btn soft" type="button" data-k="">Clear</button>':''}<button class="btn sun" type="button" data-k="${tk}"${(calCtx.min&&tk<calCtx.min)||(calCtx.max&&tk>calCtx.max)?' disabled':''}>Today</button></div>`;
+  ${fastLeg()}<div class="acts"><button class="btn soft" type="button" data-cx>Close</button>${calCtx.clear?'<button class="btn soft" type="button" data-k="">Clear</button>':''}<button class="btn sun" type="button" data-k="${tk}"${(calCtx.min&&tk<calCtx.min)||(calCtx.max&&tk>calCtx.max)?' disabled':''}>Today</button></div>`;
 }
 const calShut=()=>$('#calsheet').classList.remove('on');
 $('#calBtn').addEventListener('click',e=>{e.stopPropagation();calOpen({val:sel,pick:k=>{sel=k;render()}})});
@@ -2508,7 +2563,7 @@ async function syncWidget(){const n=native();if(!n||!ready||wBusy)return;wBusy=t
   catch(e){wLast='';wBusy=false}}
 try{localStorage.removeItem('habits-sync')}catch(e){}/* left over from the removed Google Sheet sync */
 document.addEventListener('visibilitychange',()=>{saveView();if(ready&&!editing&&!drag)render()});
-function goLocal(){if(mode!=='loading')return;mode='local';loadLocal();ready=true;clearTimeout(timer);migrate();restoreView();render()}
+function goLocal(){if(mode!=='loading')return;mode='local';loadLocal();ready=true;clearTimeout(timer);migrate();ensureFast();restoreView();render()}
 /* remember the screen, filters and choices for next time */
 const VK='habits-view';let restored=false;
 function saveView(){if(!restored)return;try{localStorage.setItem(VK,JSON.stringify({view,filter,catF,curList,curCat,detail,hGroup,hcSel,tblN,cRange,cGroup,cHabit,range,wkMode,srMode,openD,someOpen}))}catch(e){}}
@@ -2527,7 +2582,7 @@ render();
       const m={};snap.docs.forEach(x=>{m[x.id]=x.data()});S[col]=m;seen.add(col);
       if(!(snap.metadata&&snap.metadata.fromCache))fresh.add(col);
       if(seen.size===COLS.length&&!ready){ready=true;clearTimeout(timer)}
-      if(ready){migrate();restoreView()}
+      if(ready){migrate();restoreView();ensureFast()}
       if(M)drawMenu();
       if(!drag)render();
     },()=>toast('Could not load '+col));
