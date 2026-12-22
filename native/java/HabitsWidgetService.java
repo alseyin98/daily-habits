@@ -3,6 +3,7 @@ package com.ali.dailyhabits;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 
@@ -80,8 +81,13 @@ public class HabitsWidgetService extends RemoteViewsService {
             }
             RemoteViews row = new RemoteViews(context.getPackageName(), done ? R.layout.widget_row_done : R.layout.widget_row);
             boolean habit = item.optBoolean("h", true);
-            row.setImageViewResource(R.id.row_mark, done ? R.drawable.widget_check : habit ? R.drawable.widget_ring : R.drawable.widget_box);
-            row.setInt(R.id.row_mark, "setColorFilter", color);
+            // Show one of three fixed pictures. Swapping the picture at run time fails on home screens
+            // that build widgets with AppCompat views ("Can't load widget").
+            int mark = done ? R.id.mark_check : habit ? R.id.mark_ring : R.id.mark_box;
+            for (int id : new int[] {R.id.mark_ring, R.id.mark_box, R.id.mark_check}) {
+                row.setViewVisibility(id, id == mark ? View.VISIBLE : View.GONE);
+            }
+            row.setInt(mark, "setColorFilter", color);
             row.setContentDescription(R.id.row_mark, (done ? "Undo " : "Mark done ") + item.optString("t"));
             row.setTextViewText(R.id.row_title, item.optString("t"));
             int streak = item.optInt("s");
