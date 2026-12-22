@@ -1,0 +1,27 @@
+// Adds our native code (backup file + home screen widget) to the Android project made by `npx cap add android`.
+const fs = require('fs');
+const path = require('path');
+
+const main = 'android/app/src/main';
+const pkg = path.join(main, 'java/com/ali/dailyhabits');
+
+fs.cpSync('native/res', path.join(main, 'res'), { recursive: true });
+for (const file of fs.readdirSync('native/java')) fs.copyFileSync(path.join('native/java', file), path.join(pkg, file));
+
+function patch(file, find, replace) {
+  const text = fs.readFileSync(file, 'utf8');
+  if (!text.includes(find)) throw new Error(`setup.js: "${find}" not found in ${file}`);
+  fs.writeFileSync(file, text.replace(find, () => replace));
+}
+
+patch(path.join(pkg, 'MainActivity.java'), 'super.onCreate(savedInstanceState);',
+  'registerPlugin(DailyNativePlugin.class);\n        super.onCreate(savedInstanceState);');
+
+patch(path.join(main, 'AndroidManifest.xml'), '</application>', `    <receiver android:name=".HabitsWidget" android:exported="false" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/habits_widget_info" />
+        </receiver>
+    </application>`);
+console.log('Native code added');

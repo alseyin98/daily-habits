@@ -8,13 +8,13 @@ Personal habits and tasks tracker, packaged as an Android app with Capacitor.
 ## Install on the phone
 1. Open this repo's **Releases** page on the phone and download `daily-habits-vX.Y.Z.apk`.
 2. Open the file. If Android asks, allow installing apps from this source.
-3. To update, install the newer APK over the old one; your data stays.
+3. These are test builds, each signed with a new key: **download your data file first**, uninstall the old app, install the new one, then import the file.
 
-## Moving data from the web app
-The phone app saves on the phone. In the web app: **Stats → Copy my data (JSON)**. In the phone app: **Stats → Import data**, paste, **Import**.
+## Backup and moving data
+**Stats → Download data file (.json)** saves a uniquely named backup (on the phone: in Downloads). To bring it back, or to move data from the web app: **Stats → Import old data → Choose a file**.
 
-## Google Sheet sync
-In the phone app: **Stats → Google Sheet sync → Set up**. It walks you through pasting `google-sheet/Code.gs` (the app copies it with your private token already inside) into your sheet's **Extensions → Apps Script** and deploying it as a **Web app** (Execute as: Me, Who has access: Anyone). Every change is then sent to your sheet, and the app loads from it when it opens. Readable tabs: **Habits & tasks** and **Progress**.
+## Home screen widget
+Shows today's habits and streaks; tap it to open the app. Add it from **Stats → Add widget to home screen**, or long-press the home screen → Widgets → Daily habits. The native code is in `native/` and is added at build time by `native/setup.js`.
 
 ## New version
 1. Replace `www/index.html` with the new app file.

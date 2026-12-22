@@ -37,6 +37,9 @@ jobs:
       - name: Create the Android project
         run: npx cap add android
 
+      - name: Add the widget and backup-file code
+        run: node native/setup.js
+
       - name: Set app version from package.json
         run: |
           VERSION=$(node -p "require('./package.json').version")

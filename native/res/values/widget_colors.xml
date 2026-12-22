@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_background">#FFFFFF</color>
+    <color name="widget_text">#1F1C2C</color>
+    <string name="widget_description">Today\'s habits and streaks</string>
+</resources>
