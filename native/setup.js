@@ -25,4 +25,8 @@ patch(path.join(main, 'AndroidManifest.xml'), '</application>', `    <receiver a
         </receiver>
         <service android:name=".HabitsWidgetService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
     </application>`);
+/* prayer times follow the phone's location */
+patch(path.join(main, 'AndroidManifest.xml'), '<application', `<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <application`);
 console.log('Native code added');
