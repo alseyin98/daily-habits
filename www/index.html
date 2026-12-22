@@ -1169,7 +1169,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.45.1';
+const APP_VERSION='0.45.2';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1218,7 +1218,8 @@ function baseMatch(it,d){
     case 'month':{if(d.getDate()!==Math.min(s.getDate(),dim(d)))return false;return ((d.getFullYear()-s.getFullYear())*12+d.getMonth()-s.getMonth())%e===0}
     case 'year':{if(d.getMonth()!==s.getMonth()||d.getDate()!==Math.min(s.getDate(),dim(d)))return false;return (d.getFullYear()-s.getFullYear())%e===0}
     case 'flex':return true;
-    case 'sunnah':return fastDay(key(d),r);
+    /* days you fasted always show; switched off, the missed and coming ones go */
+    case 'sunnah':return complete(it,key(d))||(!it.autoOff&&fastDay(key(d),r));
     default:return key(d)===it.start;
   }
 }
@@ -2482,7 +2483,8 @@ function ensureFast(restart){
     if(!raw){const ar=window.HAR;write('items',FID,{kind:'habit',title:ar?'صيام السنة':'Sunnah fasting',details:ar?'الاثنين والخميس وأيام البيض':'Mondays, Thursdays and the white days',anchor:'',list:ensureList(),cats:[],cat:'',time:'',remind:'none',
       start:todayK()<FSTART?todayK():FSTART,repeat:{unit:'sunnah',mt:c.mt,bd:c.bd,every:1,days:[],per:3,end:'never',until:'',count:13},due:'',missed:'let',forgive:true,target:1,unit:'',created:new Date().toISOString(),order:Date.now()},1);return true}
     let changed=false;
-    if(raw.stop&&(raw.autoOff||restart)){restartHabit(FID);const n={...S.items[FID]};delete n.autoOff;write('items',FID,n,1);changed=true}
+    if(raw.autoOff){const n={...raw};delete n.autoOff;delete n.stop;write('items',FID,n,1);changed=true}
+    else if(raw.stop&&restart){restartHabit(FID);changed=true}
     if(S.items[FID].start>FSTART){write('items',FID,{...S.items[FID],start:FSTART},1);changed=true}
     const it=S.items[FID],r=it.repeat||{};
     if(r.unit==='sunnah'&&(r.mt!==c.mt||r.bd!==c.bd)){write('items',FID,{...it,repeat:{...r,mt:c.mt,bd:c.bd}},1);changed=true}
