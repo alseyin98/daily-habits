@@ -343,7 +343,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.32.0';
+const APP_VERSION='0.33.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -628,7 +628,7 @@ function vList(){
   ${its.some(finished)?`<h2>Finished habits</h2><div class="rsec">${its.filter(finished).map(x=>row(x,{inList:1})).join('')}</div>`:''}
   <h2>Tasks</h2>${its.filter(x=>!isH(x)).length?`<div class="rsec">${its.filter(x=>!isH(x)).map(x=>row(x,{inList:1})).join('')}</div>`:`<div class="empty">No tasks in this list.</div>`}
   <div class="acts"><button class="btn soft" data-act="newIn" data-k="habit">Add habit</button><button class="btn soft" data-act="newIn" data-k="task">Add task</button></div>
-  ${(()=>{const h=its.filter(x=>isH(x)&&!oneOff(x)&&!x.stop),run=h.filter(x=>!openPause(x)&&!finished(x)),pz=h.filter(openPause);return run.length||pz.length?`<h2>Whole list</h2><div class="acts">${run.length?`<button class="btn soft" data-act="lpause">⏸ Pause all habits (${run.length})</button>`:''}${pz.length?`<button class="btn sun" data-act="lresume">▶ Resume all (${pz.length})</button>`:''}</div>${run.length+pz.length?`<div class="acts"><button class="btn soft" data-act="lend">${endArm===curList?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`:''}`:''})()}
+  ${(()=>{const h=its.filter(x=>isH(x)&&!oneOff(x)&&!x.stop),run=h.filter(x=>!openPause(x)&&!finished(x)),pz=h.filter(openPause);return run.length||pz.length?`<h2>Whole list</h2>${run.length?bulkPick('lPD'):''}<div class="acts">${run.length?`<button class="btn soft" data-act="lpause">⏸ Pause all habits (${run.length})</button>`:''}${pz.length?`<button class="btn sun" data-act="lresume">▶ Resume all (${pz.length})</button>`:''}</div>${run.length+pz.length?`<div class="acts"><button class="btn soft" data-act="lend">${endArm===curList?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`:''}`:''})()}
   <div class="acts"><button class="del" data-act="ldel">${listArm?`Tap again to delete the list${n?' and its '+n+' item'+(n>1?'s':''):''}`:'Delete list'}</button></div>`;
 }
 function rangeN(){const t=parse(todayK());if(range==='all'){const st=allItems().filter(x=>isH(x)&&x.start).map(i=>i.start).sort()[0];return st?Math.max(7,Math.min(1095,dd(parse(st),t)+1)):30}return +range}
@@ -812,9 +812,9 @@ function dayCell(hs,k,first,cls){const d=parse(k),off=d>parse(todayK())||k<first
   return `<button type="button" class="${cls}${pz?' pz':''}${p>55?' hi':''}${k===todayK()?' td':''}" style="--p:${p}%" ${off?'disabled':''} aria-pressed="${k===hmDay}" data-act="hmd" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${off?'':pz?', all paused':e.v<0?', nothing scheduled':', '+p+'% done'}">${d.getDate()}${pz&&cls==='hm'?'<small>⏸</small>':''}</button>`}
 function dayInfo(hs){
   if(!hmDay)return '<p class="hint" style="margin:10px 0 0">Tap a day to see its habits.</p>';
-  const g=dayHabits(hs,hmDay),e=dayExact(hmDay),isT=hmDay===todayK(),line=(label,a,cls)=>a.length?`<p class="hmr ${cls}"><b>${label}</b> ${a.map(x=>esc(x.title)).join('، ')}</p>`:'';
-  const body=line('✓ Done',g.done,'ok')+line(isT?'○ To do':'✕ Missed',g.missed,isT?'':'msd')+line('❄ Frozen',g.frozen,'')+line('⏸ Paused',g.paused,'');
-  return `<div class="hmi"><b>${esc(fmt(hmDay,{weekday:'long',day:'numeric',month:'long'}))}${e.v<0?'':' · '+pc2(e.v)}</b>${body||'<p class="hmr">No habits on this day.</p>'}</div>`}
+  const g=dayHabits(hs,hmDay),started=hs.filter(x=>(x.pauses||[]).some(p=>p[0]===hmDay)),e=dayExact(hmDay),isT=hmDay===todayK(),line=(label,a,cls)=>a.length?`<p class="hmr ${cls}"><b>${label}</b> ${a.map(x=>esc(x.title)).join('، ')}</p>`:'';
+  const body=line('✓ Done',g.done,'ok')+line(isT?'○ To do':'✕ Missed',g.missed,isT?'':'msd')+line('❄ Frozen',g.frozen,'')+line('⏸ Paused',started,'');
+  return `<div class="hmi"><b>${esc(fmt(hmDay,{weekday:'long',day:'numeric',month:'long'}))}${e.v<0?'':' · '+pc2(e.v)}</b>${body||(g.paused.length?'':'<p class="hmr">No habits on this day.</p>')}</div>`}
 function monthCal(hs){
   const first=hs.map(x=>x.start).filter(Boolean).sort()[0];if(!first)return '';
   const t=parse(todayK()),tk=todayK(),view2=UI.hm==='month'?'month':'heat';
@@ -1138,6 +1138,12 @@ function drawMenu(){
    (M.arm?delChoices('m-d').replace('${KIND}',isH(it)?'habit':'task'):'')+`<button class="btn soft" style="width:100%;margin-top:14px" data-act="m-close">Close</button>`;
 }
 
+/* pause a whole list or category from a chosen date ('' = today) */
+let bulkDate='';
+const bulkPick=id=>`<div style="margin:4px 0 6px"><label class="lb" for="${id}">Pause from</label><input type="date" class="fin2 bulkd" id="${id}" value="${esc(bulkDate||todayK())}"></div>`;
+const bulkFrom=()=>bulkDate&&bulkDate!==todayK()?bulkDate:'';
+const bulkWhen=()=>bulkFrom()?' from '+fmt(bulkFrom(),{day:'numeric',month:'short'}):'';
+document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('bulkd'))bulkDate=ev.target.value});
 function pausePanel(it){return `<div class="ext"><label class="lb" for="mPD">Pause from</label><div class="inl"><input type="date" id="mPD" min="${esc(it.start)}" value="${it.start>todayK()?esc(it.start):todayK()}"></div>
     <div class="seg">${[['Today',todayK()],['First day',it.start]].filter(([,v])=>v>=it.start).map(([l,v])=>`<button type="button" aria-pressed="${v===(it.start>todayK()?it.start:todayK())}" data-act="m-pq" data-v="${esc(v)}">${l}</button>`).join('')}</div>
     <p class="hint">Past or future date. Days you already ticked stay done.</p><button class="btn sun" data-act="m-pgo" style="width:100%;margin-top:10px">⏸ Pause</button></div>`}
@@ -1149,20 +1155,20 @@ function extPanel(it){const r=it.repeat||{};
     <div class="seg">${[['+7 days',7],['+30 days',30],['+90 days',90]].map(([l,v])=>`<button type="button" data-act="m-extq" data-v="${key(addD(parse(u),v))}">${l}</button>`).join('')}</div><button class="btn sun" data-act="m-exts" style="width:100%;margin-top:10px">Extend</button></div>`}
 
 /* ---------- category editor ---------- */
-function openCat(id){C={id,arm:false};drawCat();$('#msheet').classList.add('on')}
+function openCat(id){bulkDate='';C={id,arm:false};drawCat();$('#msheet').classList.add('on')}
 function drawCat(){const c=cats().find(x=>x.id===C.id);if(!c){closeMenu();return}const n=allItems().filter(i=>hasCat(i,c.id)).length;
   $('#menu').innerHTML=`<h3>Edit category</h3><label class="lb" for="cName">Name</label><input type="text" id="cName" value="${esc(c.name)}" maxlength="30" style="width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px">
   <div class="lb">Colour</div><div class="seg">${[...new Set([...COLORS,'#0f9d9a','#d9541e',c.color])].map(x=>`<button type="button" style="width:40px;border-radius:50%;background:${esc(x)};border:3px solid ${x===(C.color||c.color)?'var(--ink)':'transparent'}" aria-label="Colour" data-act="c-col" data-c="${esc(x)}"></button>`).join('')}</div>
   ${(()=>{const h=allItems().filter(i=>isH(i)&&!oneOff(i)&&!i.stop&&hasCat(i,c.id)),run=h.filter(i=>!openPause(i)&&!finished(i)),pz=h.filter(openPause);if(!run.length&&!pz.length)return '';
-    return `<div class="lb">All habits in this category</div><div class="acts" style="margin-top:4px">${run.length?`<button type="button" class="btn soft" data-act="c-pause">⏸ Pause all (${run.length})</button>`:''}${pz.length?`<button type="button" class="btn sun" data-act="c-resume">▶ Resume all (${pz.length})</button>`:''}</div>
+    return `<div class="lb">All habits in this category</div>${run.length?bulkPick('cPD'):''}<div class="acts" style="margin-top:4px">${run.length?`<button type="button" class="btn soft" data-act="c-pause">⏸ Pause all (${run.length})</button>`:''}${pz.length?`<button type="button" class="btn sun" data-act="c-resume">▶ Resume all (${pz.length})</button>`:''}</div>
     <div class="acts" style="margin-top:6px"><button type="button" class="btn soft" data-act="c-end">${C.endArm?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`})()}
   <div class="acts"><button class="del" data-act="c-del">${C.arm?`Tap again to delete${n?' (its '+plural(n,'item')+' keep working)':''}`:'Delete'}</button><button class="btn soft" data-act="c-close">Cancel</button><button class="btn sun" data-act="c-save">Save</button></div>`}
 function catAct(a,b){if(!C)return;const c=cats().find(x=>x.id===C.id);
   if(a==='c-close')closeMenu();
   else if(a==='c-pause'||a==='c-resume'||a==='c-end'){
     if(a==='c-end'&&!C.endArm){C.endArm=true;const nm=$('#cName').value;drawCat();$('#cName').value=nm;return}
-    let n=0;for(const x of allItems())if(isH(x)&&!oneOff(x)&&hasCat(x,c.id)&&(a==='c-resume'||!finished(x))){if((a==='c-pause'?pauseHabit:a==='c-resume'?resumeHabit:endHabit)(x.id))n++}
-    closeMenu();render();toast(`${a==='c-pause'?'Paused':a==='c-resume'?'Resumed':'Ended'} ${plural(n,'habit')}`)}
+    let n=0;for(const x of allItems())if(isH(x)&&!oneOff(x)&&hasCat(x,c.id)&&(a==='c-resume'||!finished(x))){if((a==='c-pause'?i=>pauseHabit(i,bulkFrom()):a==='c-resume'?resumeHabit:endHabit)(x.id))n++}
+    closeMenu();render();toast(`${a==='c-pause'?'Paused':a==='c-resume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='c-pause'?bulkWhen():''}`)}
   else if(a==='c-col'){C.name=$('#cName').value;C.color=b.dataset.c;drawCat();$('#cName').value=C.name}
   else if(a==='c-save'){const nm=$('#cName').value.trim();if(!nm){toast('Give it a name');return}write('cats',C.id,{...(S.cats[C.id]||{}),name:nm,color:C.color||c.color,order:c.order});closeMenu();toast('Category saved')}
   else if(a==='c-del'){if(!C.arm){C.arm=true;C.name=$('#cName').value;drawCat();$('#cName').value=C.name}else{if(c.def)write('cats',C.id,{hidden:true});else write('cats',C.id,null);if(catF===C.id)catF='all';closeMenu();toast('Category deleted')}}
@@ -1427,12 +1433,12 @@ document.addEventListener('click',ev=>{
   else if(a==='hresume'){resumeHabit(id);render();toast('Resumed')}
   else if(a==='hrestart'){restartHabit(id);render();toast('Habit restarted')}
   else if(a==='lpause'||a==='lresume'||a==='lend'){if(a==='lend'&&endArm!==curList){endArm=curList;render();return}endArm=null;
-    let n=0;for(const x of allItems())if(x.list===curList&&isH(x)&&!oneOff(x)&&(a==='lresume'||!finished(x))){if((a==='lpause'?pauseHabit:a==='lresume'?resumeHabit:endHabit)(x.id))n++}
-    render();toast(`${a==='lpause'?'Paused':a==='lresume'?'Resumed':'Ended'} ${plural(n,'habit')}`)}
+    let n=0;for(const x of allItems())if(x.list===curList&&isH(x)&&!oneOff(x)&&(a==='lresume'||!finished(x))){if((a==='lpause'?i=>pauseHabit(i,bulkFrom()):a==='lresume'?resumeHabit:endHabit)(x.id))n++}
+    render();toast(`${a==='lpause'?'Paused':a==='lresume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='lpause'?bulkWhen():''}`)}
   else if(a==='new')openEditor(null,null,view==='list'?curList:null);
   else if(a==='newIn')openEditor(null,b.dataset.k,curList);
   else if(a==='edit')openEditor(id);
-  else if(a==='open'){curList=id;view='list';reorder=false;listArm=false;endArm=null;render();scrollTo(0,0)}
+  else if(a==='open'){curList=id;view='list';bulkDate='';reorder=false;listArm=false;endArm=null;render();scrollTo(0,0)}
   else if(a==='lcol'){write('lists',curList,{...S.lists[curList],color:b.dataset.c})}
   else if(a==='ldel'){if(!listArm){listArm=true;render()}else{for(const it of allItems())if(it.list===curList)write('items',it.id,null,1);write('lists',curList,null,1);if(filter===curList)filter='all';listArm=false;view='lists';render();toast('List deleted')}}
   else if(a==='close')closeEd();

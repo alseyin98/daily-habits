@@ -1,6 +1,6 @@
 {
   "name": "daily-habits",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "private": true,
   "description": "Daily habits & tasks tracker, packaged for Android with Capacitor",
   "scripts": {
