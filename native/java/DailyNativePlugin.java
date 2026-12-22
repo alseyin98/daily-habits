@@ -148,6 +148,29 @@ public class DailyNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void updatePrayer(PluginCall call) {
+        String data = call.getString("data");
+        if (data == null) {
+            call.reject("No data");
+            return;
+        }
+        HabitsWidget.prefs(getContext()).edit().putString("prayer", data).apply();
+        PrayerWidget.refresh(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void pinPrayerWidget(PluginCall call) {
+        Context context = getContext();
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        boolean ok = manager.isRequestPinAppWidgetSupported()
+                && manager.requestPinAppWidget(new ComponentName(context, PrayerWidget.class), null, (PendingIntent) null);
+        JSObject result = new JSObject();
+        result.put("ok", ok);
+        call.resolve(result);
+    }
+
+    @PluginMethod
     public void pinWidget(PluginCall call) {
         Context context = getContext();
         AppWidgetManager manager = AppWidgetManager.getInstance(context);

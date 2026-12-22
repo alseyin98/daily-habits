@@ -23,6 +23,12 @@ patch(path.join(main, 'AndroidManifest.xml'), '</application>', `    <receiver a
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/habits_widget_info" />
         </receiver>
+        <receiver android:name=".PrayerWidget" android:exported="false" android:label="@string/prayer_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info" />
+        </receiver>
         <service android:name=".HabitsWidgetService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
     </application>`);
 /* prayer times follow the phone's location */
