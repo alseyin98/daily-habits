@@ -31,7 +31,7 @@ header{background:var(--sun);color:#fff;padding:12px 0 22px}
 .nav .t{width:auto;padding:0 14px;font-size:14px}
 .calb{display:inline-grid;place-items:center;position:relative;width:44px;height:44px;margin-left:8px;border-radius:12px;background:rgba(255,255,255,.18);vertical-align:middle;cursor:pointer}[dir=rtl] .calb{margin-left:0;margin-right:8px}
 .calb{border:0;color:inherit;padding:0}
-.fdots{display:flex;justify-content:center;gap:3px;height:6px;margin-top:2px}.fdots i,.fleg i{display:inline-block;width:6px;height:6px;border-radius:50%}i.g{background:#19a35b}i.b{background:#2196f3}.cd.y .fdots i,.cd.on .fdots i,.hm.hi .fdots i{box-shadow:0 0 0 1px #fff}.fleg{display:flex;gap:16px;justify-content:center;margin:12px 0 0;font-size:12px}.fleg span{display:flex;align-items:center;gap:5px}.osec{margin:18px 0 0;font-size:17px}#calsheet{z-index:9}.cpick .cd:disabled{opacity:.3}input[type=date]{cursor:pointer}.cpick .mnav b{text-align:center}.cpick .cal{margin-top:6px}.cpick .cd{aspect-ratio:auto;min-height:48px;background:var(--card);color:var(--ink);padding:4px 0}
+.fdots{display:flex;justify-content:center;gap:3px;height:6px;margin-top:2px}.fdots i,.fleg i{display:inline-block;width:6px;height:6px;border-radius:50%}i.o{background:#f59e0b}i.p{background:#9b51e0}i.g{background:#19a35b}i.b{background:#2196f3}.cd.y .fdots i,.cd.on .fdots i,.hm.hi .fdots i{box-shadow:0 0 0 1px #fff}.fleg{display:flex;flex-wrap:wrap;row-gap:4px;gap:16px;justify-content:center;margin:12px 0 0;font-size:12px}.fleg span{display:flex;align-items:center;gap:5px}.osec{margin:18px 0 0;font-size:17px}#calsheet{z-index:9}.cpick .cd:disabled{opacity:.3}input[type=date]{cursor:pointer}.cpick .mnav b{text-align:center}.cpick .cal{margin-top:6px}.cpick .cd{aspect-ratio:auto;min-height:48px;background:var(--card);color:var(--ink);padding:4px 0}
 .cpick .cd.out{opacity:0}.cpick .cd.on{background:var(--sun);color:#fff}.cpick .cd.td{outline:2px solid var(--ink);outline-offset:1px}.cpick .hj{font-size:11px}
 .cpick .yr{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px;font-weight:800}.cpick .yr button{min-width:44px;min-height:36px;border-radius:10px;background:var(--card);color:var(--ink);font-weight:800}
 .ring{position:relative;width:76px;height:76px;flex:none}
@@ -402,6 +402,8 @@ Yes|نعم
 No|لا
 Mon & Thu|الاثنين والخميس
 White days|أيام البيض
+Month start|أول الشهر
+Month end|آخر الشهر
 Mon, Thu and white days|الاثنين والخميس وأيام البيض
 Mondays and Thursdays|الاثنين والخميس
 No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.|لا تُحدَّد أيام صيام في رمضان ولا في العيدين ولا أيام التشريق.
@@ -1167,7 +1169,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.44.0';
+const APP_VERSION='0.45.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2467,9 +2469,11 @@ function fastKinds(k){
   return fastMemo[k]={mt:!no&&(wd===1||wd===4),bd:!no&&!!h&&h.d>=13&&h.d<=15};
 }
 const fastDay=(k,r)=>{const f=fastKinds(k);return !!((r.mt&&f.mt)||(r.bd&&f.bd))};
-function fastDots(k){const c=fastCfg();if(!c.dots)return '';const f=fastKinds(k),a=c.mt&&f.mt,b=c.bd&&f.bd;
-  return `<span class="fdots">${a?'<i class="g"></i>':''}${b?'<i class="b"></i>':''}</span>`}
-const fastLeg=()=>{const c=fastCfg();return c.dots&&(c.mt||c.bd)?`<p class="fleg">${c.mt?'<span><i class="g"></i><b>Mon & Thu</b></span>':''}${c.bd?'<span><i class="b"></i><b>White days</b></span>':''}</p>`:''};
+/* first and last day of a Hijri month: markers only */
+function hjEdge(k){const h=hijri(k);if(!h)return {};const n=hijri(key(addD(parse(k),1)));return {first:h.d===1,last:!!n&&n.d===1}}
+function fastDots(k){const c=fastCfg();if(!c.dots)return '';const f=fastKinds(k),e=hjEdge(k),a=c.mt&&f.mt,b=c.bd&&f.bd;
+  return `<span class="fdots">${e.first?'<i class="o"></i>':''}${e.last?'<i class="p"></i>':''}${a?'<i class="g"></i>':''}${b?'<i class="b"></i>':''}</span>`}
+const fastLeg=()=>{const c=fastCfg();return c.dots?`<p class="fleg">${c.mt?'<span><i class="g"></i><b>Mon & Thu</b></span>':''}${c.bd?'<span><i class="b"></i><b>White days</b></span>':''}<span><i class="o"></i><b>Month start</b></span><span><i class="p"></i><b>Month end</b></span></p>`:''};
 /* keeps the automatic fasting habit in step with the options */
 function ensureFast(restart){
   if(!ready||(mode==='db'&&!(fresh.has('items')&&fresh.has('cats')&&fresh.has('days'))))return false;
