@@ -1140,7 +1140,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.40.3';
+const APP_VERSION='0.41.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1434,7 +1434,7 @@ function vToday(its){
   const tk0=x=>complete(x,x.start?sel:''),td=reorder?[]:ts.filter(tk0),ta=reorder?ts:ts.filter(x=>!tk0(x)),trow=x=>row(x,x.start?{}:{k:''});
   h+=ts.length?(ta.length?`<div class="rsec">${ta.map(trow).join('')}</div>`:`<div class="empty">All tasks done for this day.</div>`):`<div class="empty">No tasks on this day.</div>`;
   h+=`</details>`+doneBox('dT',td,'task',trow);
-  if(isT){const ov=overdue();if(ov.length)h+=`<h2 id="over">Unfinished from earlier</h2>`+ov.map(([x,k])=>row(x,{over:1,k})).join('')}
+  if(isT){const ov=overdue();if(ov.length)h+=`<h2 id="over"><span>Unfinished from earlier</span> · <span>${ov.length} missed</span></h2>`+ov.map(([x,k])=>row(x,{over:1,k})).join('')}
   const rest=some.filter(it=>!it.done&&!soon.includes(it));
   if(rest.length)h+=`<details class="some" id="some"${someOpen?' open':''}><summary>Someday · ${plural(rest.length,'task')} with no date</summary><div class="rsec">${rest.map(x=>row(x,{k:''})).join('')}</div></details>`;
   return h;
