@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/pw_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_prayer_bg" android:orientation="vertical" android:gravity="center_vertical" android:padding="8dp">
-    <include layout="@layout/widget_prayer_content" />
-</LinearLayout>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/pw_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- the card is only as tall as its rows, even when the home screen gives more room -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/widget_prayer_bg" android:padding="7dp">
+        <include layout="@layout/widget_prayer_content" />
+    </FrameLayout>
+</FrameLayout>

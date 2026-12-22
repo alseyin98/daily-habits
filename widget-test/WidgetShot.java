@@ -60,14 +60,13 @@ public class WidgetShot {
                 AppWidgetManager manager = AppWidgetManager.getInstance(activity);
                 AppWidgetHost host = new AppWidgetHost(activity, 7);
                 host.startListening();
-                int id = host.allocateAppWidgetId();
                 float dp = activity.getResources().getDisplayMetrics().density;
                 FrameLayout root = new FrameLayout(activity);
                 root.setBackgroundColor(0xff6b7a90);
                 Class<?>[] kinds = {PrayerWidget.class, CombinedWidget.class};
-                int[] tops = {40, 190}, heights = {135, 520};
+                int[] tops = {40, 200}, heights = {135, 520};
                 for (int w = 0; w < 2; w++) {
-                    int id = w == 0 ? host.allocateAppWidgetId() : host.allocateAppWidgetId();
+                    int id = host.allocateAppWidgetId();
                     boolean bound = manager.bindAppWidgetIdIfAllowed(id, new ComponentName(activity, kinds[w]));
                     Log.i("WidgetShot", "bound: " + bound);
                     view[w] = host.createView(activity, id, manager.getAppWidgetInfo(id));
