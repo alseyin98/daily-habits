@@ -37,7 +37,7 @@ header{background:var(--sun);color:#fff;padding:12px 0 22px}
 </style>
 <header id="hdr"><div class="wrap">
   <div class="nav"><button data-act="prev" aria-label="Previous day">‹</button><button data-act="next" aria-label="Next day">›</button><button class="t" data-act="today" id="toToday">Back to today</button><button class="t" type="button" id="accBtn" style="margin-left:auto" aria-label="Appearance and language">Appearance</button></div>
-  <div class="top"><h1 id="title">Today<label class="calb"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="jump" aria-label="Jump to a date"></label><small id="sub"></small></h1>
+  <div class="top"><h1 id="title">Today<label class="calb"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="jump" aria-label="Jump to a date"></label><small id="sub"></small><small id="hsub" data-notr></small></h1>
   <div class="ring"><svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle id="arc" cx="38" cy="38" r="32" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/></svg><b id="pct">0%</b></div></div>
 </div></header>
 
@@ -84,6 +84,7 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.mnav button{width:44px;font-size:22px;font-weight:800;border-radius:12px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .cal span{font-size:12px;font-weight:800;color:var(--mut)}
+.hj{display:block;font-style:normal;font-size:10px;font-weight:600;line-height:1.1;opacity:.75}.hj.h1{opacity:1;font-weight:800;text-decoration:underline}.hjm{display:block;font-size:12px;font-weight:600;color:var(--mut)}
 .cd{aspect-ratio:1;min-height:0;border-radius:10px;font-size:14px;font-weight:700;background:var(--bg)}
 .cd.y{background:var(--c);color:#fff}.cd.pt{background:color-mix(in srgb,var(--c) 30%,var(--bg))}
 .cd.no{box-shadow:inset 0 0 0 2px var(--red)}.cd.sk{background:var(--line);color:var(--mut)}
@@ -315,7 +316,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .swg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
 .swg.pick24{max-width:340px;gap:8px;margin:8px 0 6px}
 </style>
-<div class="sheet" id="csheet" role="dialog" aria-label="Appearance"><div class="panel"><h3>Appearance</h3><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
+<div class="sheet" id="csheet" role="dialog" aria-label="Appearance"><div class="panel"><h3>Appearance</h3><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
 <script>
 (()=>{const K='habits-accent',P=[['#ff6a3d','Orange'],['#f57c00','Amber'],['#e0a400','Gold'],['#d9541e','Rust'],['#d43c3c','Red'],['#c2185b','Raspberry'],['#e5427a','Pink'],['#ad1457','Berry'],['#9c27b0','Violet'],['#a24bf0','Purple'],['#5e35b1','Grape'],['#6a4cff','Indigo'],['#3d7bff','Blue'],['#1e88e5','Sky'],['#0288d1','Ocean'],['#0f9d9a','Teal'],['#00897b','Sea'],['#19a35b','Green'],['#43a047','Leaf'],['#7cb342','Lime'],['#8d6e63','Mocha'],['#6d4c41','Brown'],['#546e7a','Slate'],['#37474f','Charcoal']];
 window.HPAL=P;
@@ -340,9 +341,10 @@ const root=document.documentElement,hostTheme=root.getAttribute('data-theme');
 const theme=v=>{const t=v||hostTheme;t?root.setAttribute('data-theme',t):root.removeAttribute('data-theme')};
 theme(get('habits-theme'));
 const AR=get('habits-lang')==='ar';window.HAR=AR;window.HLOC=AR?'ar-u-nu-latn':undefined;
-const press=()=>{document.querySelectorAll('#thm [data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===get('habits-theme')));document.querySelectorAll('#lng [data-lg]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.lg==='ar')===AR))};
+const press=()=>{document.querySelectorAll('#thm [data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===get('habits-theme')));document.querySelectorAll('#lng [data-lg]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.lg==='ar')===AR));document.querySelectorAll('#hjs [data-hj]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hj===get('habits-hijri')))};
 press();
-document.getElementById('csheet').addEventListener('click',e=>{const t=e.target.closest('[data-th]'),l=e.target.closest('[data-lg]');
+document.getElementById('csheet').addEventListener('click',e=>{const t=e.target.closest('[data-th]'),l=e.target.closest('[data-lg]'),h=e.target.closest('[data-hj]');
+  if(h){e.stopPropagation();put('habits-hijri',h.dataset.hj);press();window.hRender&&window.hRender();return}
   if(t){e.stopPropagation();put('habits-theme',t.dataset.th);theme(t.dataset.th);press()}
   else if(l){e.stopPropagation();if((l.dataset.lg==='ar')===AR)return;put('habits-lang',l.dataset.lg==='ar'?'ar':'');location.reload()}});
 if(!AR)return;
@@ -378,6 +380,9 @@ Today|اليوم
 Yesterday|أمس
 Tomorrow|غداً
 Back to today|العودة لليوم
+Hijri date (Turkish calendar)|التاريخ الهجري (التقويم التركي)
+Show|إظهار
+Hide|إخفاء
 Previous day|اليوم السابق
 Next day|اليوم التالي
 Appearance|المظهر
@@ -1140,7 +1145,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.41.1';
+const APP_VERSION='0.42.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1315,6 +1320,27 @@ function dueText(it){if(!it.due||complete(it,it.start||''))return '';const n=dd(
   if(n===0)return '<b class="due late">Due today</b>';if(n===1)return '<b class="due">Due tomorrow</b>';
   return `<b class="due">Due ${n<7?'in '+n+' days':esc(fmt(it.due,{day:'numeric',month:'short'}))}</b>`}
 
+/* ---------- Hijri calendar, Turkish (Diyanet) month starts ---------- */
+/* month lengths from 1 Rajab 1447 = 21 Dec 2025; the last known start is 1 Shaban 1449 = 29 Dec 2027.
+   Outside that range the phone's Umm al-Qura calendar is used and the date is marked with ≈ */
+const HJ_T0=Date.UTC(2025,11,21),HJ_L=[30,30,29,29,30,29,29,30,29,30,29,30,30,30,29,30,29,30,29,29,30,29,30,29,30],HJ_END='2027-12-31';
+const HJ_EN=['Muharram','Safar','Rabi al-Awwal','Rabi al-Akhir','Jumada al-Ula','Jumada al-Akhirah','Rajab','Shaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah'];
+const HJ_AR=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const hjOn=()=>{try{return localStorage.getItem('habits-hijri')!=='off'}catch(e){return true}};
+function hijri(k){
+  const a=k.split('-').map(Number);let n=Math.round((Date.UTC(a[0],a[1]-1,a[2])-HJ_T0)/864e5);
+  if(n>=0&&k<=HJ_END){let i=0;while(i<HJ_L.length&&n>=HJ_L[i])n-=HJ_L[i++];const m=6+i;return {d:n+1,m:m%12,y:1447+Math.floor(m/12),est:false}}
+  try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'}).formatToParts(new Date(Date.UTC(a[0],a[1]-1,a[2],12))),g=t=>parseInt(p.find(x=>x.type===t||(t==='year'&&x.type==='relatedYear')).value,10);
+    return {d:g('day'),m:g('month')-1,y:g('year'),est:true}}catch(e){return null}
+}
+const hjName=h=>(window.HAR?HJ_AR:HJ_EN)[h.m];
+const hjText=k=>{const h=hjOn()&&hijri(k);return h?`${h.est?'≈ ':''}${h.d} ${hjName(h)} ${h.y}`:''};
+const hjCell=k=>{const h=hjOn()&&hijri(k);return h?`<em class="hj${h.d===1?' h1':''}" data-notr>${h.d}</em>`:''};
+/* the Hijri month or months that a Gregorian month covers */
+function hjSpan(m){const a=hjOn()&&hijri(key(m)),b=a&&hijri(key(new Date(m.getFullYear(),m.getMonth()+1,0)));if(!a||!b)return '';
+  const t=a.m===b.m?`${hjName(a)} ${a.y}`:a.y===b.y?`${hjName(a)} – ${hjName(b)} ${b.y}`:`${hjName(a)} ${a.y} – ${hjName(b)} ${b.y}`;
+  return `<small class="hjm" data-notr>${a.est||b.est?'≈ ':''}${t}</small>`}
+window.hRender=()=>render();
 /* ---------- render ---------- */
 /* keep sideways-scrolled rows (table, chips) where they were when the screen is redrawn */
 function keepScroll(){const sel='#main .ptw, #main .chips, #main .scroll',keyOf=(e,i)=>e.className+'|'+(e.getAttribute('aria-label')||'')+'|'+i;
@@ -1328,6 +1354,7 @@ function render(){
   $('#title').firstChild.nodeValue=name;
   $('#sub').textContent=d.toLocaleDateString(window.HLOC,{weekday:Math.abs(diff)<=1?'long':undefined,day:'numeric',month:'long',year:'numeric'});
   $('#jump').value=sel;
+  $('#hsub').textContent=hjText(sel);
   $('#toToday').style.visibility=diff===0?'hidden':'visible';
   const its=allItems().filter(it=>occurs(it,d)&&(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF)));
   const act=its.filter(it=>!skipped(it,sel)),dn=act.filter(it=>complete(it,sel)).length,p=act.length?Math.round(dn/act.length*100):0;
@@ -1662,12 +1689,12 @@ function dayHabits(hs,k){const d=parse(k),out={done:[],missed:[],frozen:[],pause
 /* one day as a heat square / calendar cell */
 function dayCell(hs,k,first,cls){const d=parse(k),off=d>parse(todayK())||k<first,g=off?null:dayHabits(hs,k),e=off?{v:-1}:dayExact(k),
     pz=!off&&!g.done.length&&!g.missed.length&&!g.frozen.length&&g.paused.length>0,p=e.v<0?0:Math.round(e.v*100);
-  return `<button type="button" class="${cls}${pz?' pz':''}${p>55?' hi':''}${k===todayK()?' td':''}" style="--p:${p}%" ${off?'disabled':''} aria-pressed="${k===hmDay}" data-act="hmd" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${off?'':pz?', all paused':e.v<0?', nothing scheduled':', '+p+'% done'}">${d.getDate()}${pz&&cls==='hm'?'<small>⏸</small>':''}</button>`}
+  return `<button type="button" class="${cls}${pz?' pz':''}${p>55?' hi':''}${k===todayK()?' td':''}" style="--p:${p}%" ${off?'disabled':''} aria-pressed="${k===hmDay}" data-act="hmd" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${off?'':pz?', all paused':e.v<0?', nothing scheduled':', '+p+'% done'}">${d.getDate()}${cls==='hm'?hjCell(k):''}${pz&&cls==='hm'?'<small>⏸</small>':''}</button>`}
 function dayInfo(hs){
   if(!hmDay)return '<p class="hint" style="margin:10px 0 0">Tap a day to see its habits.</p>';
   const g=dayHabits(hs,hmDay),started=hs.filter(x=>(x.pauses||[]).some(p=>p[0]===hmDay)),e=dayExact(hmDay),isT=hmDay===todayK(),line=(label,a,cls)=>a.length?`<p class="hmr ${cls}"><b>${label}</b> ${a.map(x=>esc(x.title)).join('، ')}</p>`:'';
   const body=line('✓ Done',g.done,'ok')+line(isT?'○ To do':'✕ Missed',g.missed,isT?'':'msd')+line('❄ Frozen',g.frozen,'')+line('⏸ Paused',started,'');
-  return `<div class="hmi"><b>${esc(fmt(hmDay,{weekday:'long',day:'numeric',month:'long'}))}${e.v<0?'':' · '+pc2(e.v)}</b>${body||(g.paused.length?'':'<p class="hmr">No habits on this day.</p>')}</div>`}
+  return `<div class="hmi"><b>${esc(fmt(hmDay,{weekday:'long',day:'numeric',month:'long'}))}${e.v<0?'':' · '+pc2(e.v)}</b>${hjOn()?`<small class="hjm" data-notr>${hjText(hmDay)}</small>`:''}${body||(g.paused.length?'':'<p class="hmr">No habits on this day.</p>')}</div>`}
 function monthCal(hs){
   const first=hs.map(x=>x.start).filter(Boolean).sort()[0];if(!first)return '';
   const t=parse(todayK()),tk=todayK(),view2=UI.hm==='month'?'month':'heat';
@@ -1689,7 +1716,7 @@ function monthCal(hs){
     let mo=hmMonth||cur;if(mo<min&&min<=cur)mo=min;const m=parse(mo),last=new Date(m.getFullYear(),m.getMonth()+1,0);
     if(!hmDay||hmDay.slice(0,7)!==mo.slice(0,7))hmDay=mo===cur?tk:null;
     let cells='';for(let d=monday(m);d<=last||d.getDay()!==1;d=addD(d,1))cells+=d.getMonth()!==m.getMonth()?'<span></span>':dayCell(hs,key(d),first,'hm');
-    body=`<div class="mnav"><button type="button" data-act="hm" data-v="-1" aria-label="Previous month"${mo<=min?' disabled':''}>‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}</b><button type="button" data-act="hm" data-v="1" aria-label="Next month"${mo>=cur?' disabled':''}>›</button></div>
+    body=`<div class="mnav"><button type="button" data-act="hm" data-v="-1" aria-label="Previous month"${mo<=min?' disabled':''}>‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}${hjSpan(m)}</b><button type="button" data-act="hm" data-v="1" aria-label="Next month"${mo>=cur?' disabled':''}>›</button></div>
       <div class="cal">${[1,2,3,4,5,6,0].map(i=>WL[i]).map(d=>`<span>${d}</span>`).join('')}${cells}</div>`}
   return `<h2>Heat table</h2>${sw}<div class="card2" style="margin-top:10px">${body}${legend}${dayInfo(hs)}</div>`}
 
@@ -1771,7 +1798,7 @@ function vHabit(){
   const mo=detMonth||key(new Date(t.getFullYear(),t.getMonth(),1)),m=parse(mo),first=monday(m),last=new Date(m.getFullYear(),m.getMonth()+1,0);
   let cal='';for(let d=first;d<=last||d.getDay()!==1;d=addD(d,1)){const k=key(d),inM=d.getMonth()===m.getMonth(),fut=d>t,oc=occurs(x,d),sp=skipped(x,k),cp=complete(x,k),part=!cp&&count(x.id,k)>0;
     const pz=inM&&pzDay(x,k),cls=!inM?'out':pz?'pz':fut?'fut':cp?'y':sp?'sk':part?'pt':forgivenDay(x,k)?'gv':oc||(isFlex(x)&&!isOff(x,k))?(k<x.start?'':'no'):'';
-    cal+=`<button type="button" class="cd ${cls}${k===tk?' td':''}" ${!inM||fut||pz||k<x.start?'disabled':''} data-act="caltog" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${cp?', done':''}">${d.getDate()}</button>`}
+    cal+=`<button type="button" class="cd ${cls}${k===tk?' td':''}" ${!inM||fut||pz||k<x.start?'disabled':''} data-act="caltog" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${cp?', done':''}">${d.getDate()}${inM?hjCell(k):''}</button>`}
   const wk=[];for(let i=11;i>=0;i--){const ms=addD(monday(t),-7*i);let s=0,cn=0;for(let j=0;j<7;j++){const d=addD(ms,j),k=key(d);if(d>t||k<x.start)continue;if(isFlex(x)){if(complete(x,k))cn++;continue}if(occurs(x,d)&&!skipped(x,k)){s++;if(complete(x,k))cn++}}
     if(isFlex(x))s=key(addD(ms,6))<x.start?0:Math.max(1,+x.repeat.per||1);wk.push({l:fmt(key(ms),{day:'numeric',month:'short'}),v:s?Math.min(1,cn/s):-1})}
   const wdays=[1,2,3,4,5,6,0].map(w=>{let s=0,cn=0;for(let i=0;i<90;i++){const d=addD(t,-i),k=key(d);if(k<x.start)break;if(d.getDay()!==w||(i===0&&!complete(x,k)))continue;if(occurs(x,d)&&!skipped(x,k)){s++;if(complete(x,k))cn++}}return {l:WN[w],v:s?cn/s:-1}});
@@ -1780,7 +1807,7 @@ function vHabit(){
   <div class="lh" style="--c:${esc(l.color)}"><span class="dot" style="width:20px;height:20px"></span><h3>${esc(x.title)}</h3></div>
   <p class="lede">${catsOf(x).map(tag).join(' ')}${catsOf(x).length?' ':''}${esc(l.name)} · ${esc(repeatText(x))}${finished(x)?' · '+finLabel(x):(dp=>dp?` · <b>day ${dp.idx} of ${dp.total}</b>`:'')(dayProg(x,tk))}${x.time?' at '+esc(x.time):''}${x.anchor?' · after '+esc(x.anchor.replace(/^after\s+/i,'')):''}</p>
   <div class="big four"><div><b>${sk}</b><span>${u} streak</span></div><div><b>${bs}</b><span>best streak</span></div><div><b>${pc(habitRate(x,30))}</b><span>last 30 days</span></div><div><b>${tot}</b><span>days done</span></div></div>
-  <h2>Calendar</h2><div class="card2" style="--c:${esc(l.color)}"><div class="mnav"><button data-act="mon" data-v="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}</b><button data-act="mon" data-v="1" aria-label="Next month">›</button></div>
+  <h2>Calendar</h2><div class="card2" style="--c:${esc(l.color)}"><div class="mnav"><button data-act="mon" data-v="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}${hjSpan(m)}</b><button data-act="mon" data-v="1" aria-label="Next month">›</button></div>
   <div class="cal">${[1,2,3,4,5,6,0].map(i=>WL[i]).map(d=>`<span>${d}</span>`).join('')}${cal}</div>
   <p class="leg"><span><i class="ly"></i>done</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span><span><i class="lz"></i>⏸ paused</span><span style="margin-left:auto">Tap a day to fix or freeze it</span></p></div>
   ${(()=>{const ns=Object.keys(S.days).filter(k=>noteOf(x.id,k)).sort().reverse().slice(0,30);return ns.length?`<h2>Notes</h2><div class="card2">${ns.map(k=>`<div class="upr"><span><b>${esc(fmt(k,{weekday:'short',day:'numeric',month:'short'}))}</b> · <span data-notr style="overflow-wrap:anywhere">${esc(noteOf(x.id,k))}</span></span></div>`).join('')}</div>`:''})()}
@@ -2411,9 +2438,9 @@ document.addEventListener('click',ev=>{if(ev.target.id!=='jump')return;try{ev.ta
 /* ---------- data file ---------- */
 const native=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.DailyNative||null;
 /* appearance and saved choices travel with the backup too */
-const SETKEYS={accent:'habits-accent',theme:'habits-theme',lang:'habits-lang',ui:'habits-ui',view:'habits-view'};
+const SETKEYS={accent:'habits-accent',theme:'habits-theme',lang:'habits-lang',ui:'habits-ui',view:'habits-view',hijri:'habits-hijri'};
 function settingsNow(){const o={};for(const[n,k]of Object.entries(SETKEYS)){try{const v=localStorage.getItem(k);if(v)o[n]=v}catch(e){}}return o}
-const SETOK={accent:v=>/^#[0-9a-f]{6}$/i.test(v),theme:v=>v==='light'||v==='dark',lang:v=>v==='ar',ui:v=>isObjText(v),view:v=>isObjText(v)};
+const SETOK={accent:v=>/^#[0-9a-f]{6}$/i.test(v),theme:v=>v==='light'||v==='dark',lang:v=>v==='ar',hijri:v=>v==='off',ui:v=>isObjText(v),view:v=>isObjText(v)};
 function isObjText(v){if(v.length>20000)return false;try{const o=JSON.parse(v);return !!o&&typeof o==='object'}catch(e){return false}}
 const dataText=()=>{saveView();return JSON.stringify({app:'daily-habits',version:APP_VERSION,lists:S.lists,items:S.items,days:S.days,cats:S.cats,challenges:S.challenges,settings:settingsNow()},null,2)};
 function dataName(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `daily-habits_${key(d)}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}_${Math.random().toString(36).slice(2,6)}.json`}
