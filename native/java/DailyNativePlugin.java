@@ -3,8 +3,10 @@ package com.ali.dailyhabits;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -20,6 +22,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 /** Saves the backup file and feeds the home screen widget. No extra permissions. */
 @CapacitorPlugin(name = "DailyNative")
@@ -55,11 +58,41 @@ public class DailyNativePlugin extends Plugin {
                 }
                 path = file.getAbsolutePath();
             }
+            int keep = call.getInt("keep", 0);
+            if (keep > 0) prune(context, keep);
             JSObject result = new JSObject();
             result.put("path", path);
             call.resolve(result);
         } catch (Exception e) {
             call.reject("Could not save the file", e);
+        }
+    }
+
+    private static final String AUTO = "daily-habits-auto_";
+
+    /** Keeps the newest automatic backups and removes older ones (the date is in the name). */
+    private void prune(Context context, int keep) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                Uri downloads = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                try (Cursor c = context.getContentResolver().query(downloads,
+                        new String[] { MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME },
+                        MediaStore.Downloads.DISPLAY_NAME + " LIKE ?", new String[] { AUTO + "%" },
+                        MediaStore.Downloads.DISPLAY_NAME + " DESC")) {
+                    for (int i = 0; c != null && c.moveToNext(); i++) {
+                        if (i >= keep && c.getString(1).startsWith(AUTO)) {
+                            context.getContentResolver().delete(ContentUris.withAppendedId(downloads, c.getLong(0)), null, null);
+                        }
+                    }
+                }
+            } else {
+                File[] files = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS).listFiles((dir, n) -> n.startsWith(AUTO));
+                if (files == null) return;
+                Arrays.sort(files, (a, b) -> b.getName().compareTo(a.getName()));
+                for (int i = keep; i < files.length; i++) files[i].delete();
+            }
+        } catch (Exception ignored) {
+            // the backup itself is saved; old files can wait
         }
     }
 

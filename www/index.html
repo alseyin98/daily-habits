@@ -34,7 +34,7 @@ header{background:var(--sun);color:#fff;padding:12px 0 22px}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:18px}
 </style>
 <header id="hdr"><div class="wrap">
-  <div class="nav"><button data-act="prev" aria-label="Previous day">‹</button><button data-act="next" aria-label="Next day">›</button><button class="t" data-act="today" id="toToday">Back to today</button><button class="t" type="button" id="accBtn" style="margin-left:auto" aria-label="Customize app colour">Colour</button></div>
+  <div class="nav"><button data-act="prev" aria-label="Previous day">‹</button><button data-act="next" aria-label="Next day">›</button><button class="t" data-act="today" id="toToday">Back to today</button><button class="t" type="button" id="accBtn" style="margin-left:auto" aria-label="Appearance and language">Appearance</button></div>
   <div class="top"><h1 id="title">Today<small id="sub"></small></h1>
   <div class="ring"><svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle id="arc" cx="38" cy="38" r="32" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/></svg><b id="pct">0%</b></div></div>
 </div></header>
@@ -140,6 +140,8 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .ach{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.ach:last-of-type{border-bottom:0}
 .abd{min-width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:13px;font-weight:800;flex:none}.abd.star{border-radius:12px}
 .ach .at{display:block;font-weight:800}.ach small{color:var(--mut);font-weight:600;font-size:13px}
+.msr{width:100%;text-align:left;border-bottom:1px solid var(--line)!important}.msr>span{flex:1}.msr small{display:block}.nte{overflow-wrap:anywhere}
+[dir=rtl] .msr{text-align:right}
 .todo .trow{display:flex;align-items:center;gap:10px;padding:4px 0}.todo .trow+.trow{border-top:1px solid var(--line)}
 .week7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end}
 .week7 .wd{display:flex;flex-direction:column;align-items:center;gap:4px}.week7 .wv{font-size:11px;font-weight:800;color:var(--mut);min-height:15px}
@@ -308,7 +310,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .swg button{aspect-ratio:1;min-height:0;border-radius:50%;background:var(--s);border:3px solid transparent}
 .swg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
 </style>
-<div class="sheet" id="csheet" role="dialog" aria-label="App colour"><div class="panel"><h3>App colour</h3><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default orange</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
+<div class="sheet" id="csheet" role="dialog" aria-label="Appearance"><div class="panel"><h3>Appearance</h3><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default orange</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
 <script>
 (()=>{const K='habits-accent',P=[['#ff6a3d','Orange'],['#f57c00','Amber'],['#e0a400','Gold'],['#d9541e','Rust'],['#d43c3c','Red'],['#c2185b','Raspberry'],['#e5427a','Pink'],['#ad1457','Berry'],['#9c27b0','Violet'],['#a24bf0','Purple'],['#5e35b1','Grape'],['#6a4cff','Indigo'],['#3d7bff','Blue'],['#1e88e5','Sky'],['#0288d1','Ocean'],['#0f9d9a','Teal'],['#00897b','Sea'],['#19a35b','Green'],['#43a047','Leaf'],['#7cb342','Lime'],['#8d6e63','Mocha'],['#6d4c41','Brown'],['#546e7a','Slate'],['#37474f','Charcoal']];
 const st=document.createElement('style');document.head.appendChild(st);
@@ -325,6 +327,778 @@ sh.addEventListener('click',e=>{if(e.target===sh){e.stopPropagation();sh.classLi
 </script>
 
 <script>
+/* ---------- appearance: theme and language ---------- */
+(()=>{
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const root=document.documentElement,hostTheme=root.getAttribute('data-theme');
+const theme=v=>{const t=v||hostTheme;t?root.setAttribute('data-theme',t):root.removeAttribute('data-theme')};
+theme(get('habits-theme'));
+const AR=get('habits-lang')==='ar';window.HAR=AR;window.HLOC=AR?'ar-u-nu-latn':undefined;
+const press=()=>{document.querySelectorAll('#thm [data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===get('habits-theme')));document.querySelectorAll('#lng [data-lg]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.lg==='ar')===AR))};
+press();
+document.getElementById('csheet').addEventListener('click',e=>{const t=e.target.closest('[data-th]'),l=e.target.closest('[data-lg]');
+  if(t){e.stopPropagation();put('habits-theme',t.dataset.th);theme(t.dataset.th);press()}
+  else if(l){e.stopPropagation();if((l.dataset.lg==='ar')===AR)return;put('habits-lang',l.dataset.lg==='ar'?'ar':'');location.reload()}});
+if(!AR)return;
+root.lang='ar';root.dir='rtl';
+const st=document.createElement('style');st.textContent=`
+[dir=rtl] .row,[dir=rtl] .body,[dir=rtl] .hcard,[dir=rtl] .menu button.mi,[dir=rtl] .ccmp,[dir=rtl] .srow,[dir=rtl] .big .tile,[dir=rtl] .sec .sh button,[dir=rtl] .ptab tbody th,[dir=rtl] .ptab thead th:first-child,[dir=rtl] .ptab tfoot th,[dir=rtl] .seg button{text-align:right}
+[dir=rtl] .menu button.mi small{margin-left:0;margin-right:auto;padding-left:0;padding-right:8px}
+[dir=rtl] .menu .sub{padding-left:6px;padding-right:18px}
+[dir=rtl] .br b,[dir=rtl] .ccmp>b,[dir=rtl] .sv,[dir=rtl] .hcard .hd small,[dir=rtl] .hcard .open,[dir=rtl] .pp{text-align:left}
+[dir=rtl] .fab{right:auto;left:max(16px,calc(50% - 264px))}
+[dir=rtl] #accBtn{margin-left:0!important;margin-right:auto}
+[dir=rtl] .leg span[style*="margin-left:auto"],[dir=rtl] .jr span[style*="margin-left:auto"]{margin-left:0!important;margin-right:auto!important}
+[dir=rtl] .sec .sh .chev{margin-left:0;margin-right:auto;transform:rotate(90deg)}[dir=rtl] .sec.fold .sh .chev{transform:scaleX(-1)}
+[dir=rtl] .chhead .ghost{margin-left:0;margin-right:auto}
+[dir=rtl] .row.missed{box-shadow:inset -4px 0 0 var(--red)}
+[dir=rtl] .att{border-left:0;border-right:5px solid var(--red)}
+[dir=rtl] .chc{border-left:0;border-right:5px solid var(--sun);border-radius:16px 0 0 16px}[dir=rtl] .chc.won{border-right-color:var(--go)}[dir=rtl] .chc.lost{border-right-color:var(--red)}
+[dir=rtl] details.some details.some{margin:8px 12px 0 0;padding:0 10px 0 0;border-left:0;border-right:3px solid var(--line)}
+[dir=rtl] .ptab tbody th,[dir=rtl] .ptab thead th:first-child,[dir=rtl] .ptab tfoot th{left:auto;right:0;padding-right:0;padding-left:8px}
+[dir=rtl] .steps{padding-right:0;padding-left:46px}
+[dir=rtl] .chbd small,[dir=rtl] .sth small{margin-left:0;margin-right:6px}
+[dir=rtl] .extb{margin-right:0;margin-left:14px}
+[dir=rtl] .sbar i{left:auto;right:0}
+[dir=rtl] .heatw,[dir=rtl] .hcols,[dir=rtl] svg{direction:ltr}[dir=rtl] .hcols{margin-right:0}
+[dir=rtl] .hwd span{justify-content:flex-start}
+[dir=rtl] .pd{direction:ltr;unicode-bidi:isolate}`;
+document.head.appendChild(st);
+
+/* exact English text → Arabic */
+const D={};
+`
+Today|اليوم
+Yesterday|أمس
+Tomorrow|غداً
+Back to today|العودة لليوم
+Previous day|اليوم السابق
+Next day|اليوم التالي
+Appearance|المظهر
+Appearance and language|المظهر واللغة
+Theme|السمة
+Automatic|تلقائي
+Light|فاتح
+Dark|داكن
+Language|اللغة
+App colour|لون التطبيق
+Changes the header, buttons and highlights across the app.|يغيّر لون الرأس والأزرار والتمييز في كل التطبيق.
+Default orange|البرتقالي الافتراضي
+Orange|برتقالي
+Amber|كهرماني
+Gold|ذهبي
+Rust|صدئي
+Red|أحمر
+Raspberry|توتي
+Pink|وردي
+Berry|عنابي
+Purple|بنفسجي
+Violet|أرجواني
+Indigo|نيلي
+Blue|أزرق
+Sky|سماوي
+Teal|تركواز
+Green|أخضر
+Forest|أخضر غامق
+Olive|زيتي
+Brown|بني
+Slate|رمادي مزرق
+Gray|رمادي
+Grey|رمادي
+Black|أسود
+Lime|ليموني
+Cyan|سماوي فاتح
+Navy|كحلي
+Crimson|قرمزي
+Coral|مرجاني
+Magenta|أرجواني فاقع
+Lists|القوائم
+Stats|الإحصاءات
+New habit or task|عادة أو مهمة جديدة
+Milestone reached|إنجاز جديد
+Keep going|استمر
+Done|تم
+Cancel|إلغاء
+Save|حفظ
+Close|إغلاق
+Delete|حذف
+Edit|تعديل
+Duplicate|نسخ
+Open|فتح
+Add|إضافة
+Create|إنشاء
+Rename|إعادة تسمية
+Dismiss|إخفاء
+Restart|إعادة البدء
+Resume|استئناف
+Extend|تمديد
+Reorder|إعادة الترتيب
+Sort by time|ترتيب حسب الوقت
+More…|المزيد…
+⏹ End…|⏹ إنهاء…
+Edit habit|تعديل العادة
+Add habit|إضافة عادة
+Add task|إضافة مهمة
+Restart habit|إعادة بدء العادة
+Habit|عادة
+Task|مهمة
+Habits|العادات
+Tasks|المهام
+All lists|كل القوائم
+All categories|كل التصنيفات
+No category|بلا تصنيف
+Categories|التصنيفات
+Personal|شخصي
+Health|الصحة
+Sport|الرياضة
+Education|التعليم
+Work|العمل
+Home|المنزل
+Finance|المال
+Family|العائلة
+Social|اجتماعي
+Religion|الدين
+Spiritual|روحاني
+Travel|السفر
+Shopping|التسوق
+Move to today|انقلها لليوم
+Move to tomorrow|انقلها للغد
+Move to someday|انقلها إلى «يوماً ما»
+Move to list|نقل إلى قائمة
+Change to task|تحويل إلى مهمة
+Change to habit|تحويل إلى عادة
+no date|بلا تاريخ
+today|اليوم
+None|بلا
+No date|بلا تاريخ
+No list|بلا قائمة
+No time|بلا وقت
+Last day|اليوم الأخير
+Skipped|متخطاة
+❄ Frozen|❄ مجمّدة
+⏸ Paused|⏸ معلّقة
+Missed · tap ✓ to mark done|فائتة · اضغط ✓ لتسجيلها منجزة
+Overdue · was due|متأخرة
+Due today|موعدها اليوم
+Due tomorrow|موعدها غداً
+Completed|المنجزة
+Someday|يوماً ما
+Unfinished from earlier|غير منجزة من قبل
+Quick add (tap + for date, time, repeat)|إضافة سريعة (اضغط + للتاريخ والوقت والتكرار)
+All tasks done for this day.|كل مهام هذا اليوم منجزة.
+No tasks on this day.|لا مهام في هذا اليوم.
+All habits done for this day.|كل عادات هذا اليوم منجزة.
+No habits on this day.|لا عادات في هذا اليوم.
+All habits done. Great work!|أنجزت كل العادات. عمل رائع!
+Drag|اسحب
+to move. The order is saved everywhere.|للتحريك. يُحفظ الترتيب في كل مكان.
+Your lists|قوائمك
+New list|قائمة جديدة
+List name|اسم القائمة
+List colour|لون القائمة
+‹ Lists|‹ القوائم
+‹ Stats|‹ الإحصاءات
+Back to lists|العودة إلى القوائم
+No active habits in this list.|لا عادات نشطة في هذه القائمة.
+Finished habits|العادات المنتهية
+No tasks in this list.|لا مهام في هذه القائمة.
+Whole list|القائمة كاملة
+Delete list|حذف القائمة
+⏸ Pause all|⏸ تعليق الكل
+▶ Resume all|▶ استئناف الكل
+⏹ End all|⏹ إنهاء الكل
+⏹ End all habits|⏹ إنهاء كل العادات
+Pause from|التعليق من تاريخ
+Resume from|الاستئناف من تاريخ
+All habits in this category|كل عادات هذا التصنيف
+Edit category|تعديل التصنيف
+Name|الاسم
+Colour|اللون
+New category|تصنيف جديد
+e.g. Spiritual, Creative|مثلاً: روحاني، إبداعي
+Category name|اسم التصنيف
+New category name|اسم التصنيف الجديد
+What kind of thing each habit or task is (an item can have several). Items with none are grouped under No category.|نوع كل عادة أو مهمة (يمكن اختيار أكثر من تصنيف). ما لا تصنيف له يظهر تحت «بلا تصنيف».
+📝 Daily note|📝 ملاحظة اليوم
+Daily note|ملاحظة اليوم
+written|مكتوبة
+Note for|ملاحظة ليوم
+Save note|حفظ الملاحظة
+Save note only|حفظ الملاحظة فقط
+Why you missed it, or how it went|لماذا فاتتك، أو كيف كانت
+Note saved|حُفظت الملاحظة
+Note removed|حُذفت الملاحظة
+Notes|الملاحظات
+❄ Freeze this day|❄ تجميد هذا اليوم
+Unfreeze this day|إلغاء تجميد هذا اليوم
+Skip this day|تخطي هذا اليوم
+Undo skip|إلغاء التخطي
+▶ Restart habit|▶ إعادة بدء العادة
+ended|منتهية
+▶ Resume habit|▶ استئناف العادة
+✕ Cancel the planned pause|✕ إلغاء التعليق المخطط
+⏸ Pause habit|⏸ تعليق العادة
+no misses while paused|لا يُحسب فوات أثناء التعليق
+⏹ End habit|⏹ إنهاء العادة
+Tap again to end it|اضغط مرة أخرى للإنهاء
+history is kept|يبقى السجل
+finished|منتهية
+Pause|تعليق
+⏸ Pause|⏸ تعليق
+▶ Resume|▶ استئناف
+✕ Cancel pause|✕ إلغاء التعليق
+First day|أول يوم
+Past or future date. Days you already ticked stay done.|تاريخ سابق أو لاحق. الأيام التي سجلتها تبقى منجزة.
+A later date keeps it paused until then. An earlier date turns the days since it into normal days.|تاريخ لاحق يبقيها معلّقة حتى ذلك اليوم. وتاريخ سابق يجعل الأيام منذه أياماً عادية.
+Total number of times|العدد الكلي للمرات
+New end date|تاريخ الانتهاء الجديد
++7 days|+7 أيام
++30 days|+30 يوماً
++90 days|+90 يوماً
+Custom…|مخصص…
+Let it finish|دعها تنتهي
+New habit|عادة جديدة
+Edit habit|تعديل العادة
+New task|مهمة جديدة
+Edit task|تعديل المهمة
+Title|العنوان
+e.g. Read 10 pages|مثلاً: قراءة 10 صفحات
+e.g. Pay the electricity bill|مثلاً: دفع فاتورة الكهرباء
+Details|التفاصيل
+Notes, steps, links… (optional)|ملاحظات، خطوات، روابط… (اختياري)
+Cue: after I…|الإشارة: بعد أن…
+e.g. have my morning coffee|مثلاً: أشرب قهوة الصباح
+Linking a new habit to something you already do every day makes it easier to remember.|ربط العادة الجديدة بشيء تفعله يومياً يسهّل تذكّرها.
+List|القائمة
+Personal (new)|شخصي (جديدة)
+(pick one or more)|(اختر واحداً أو أكثر)
++ New|+ جديد
+When|متى
+On a date|في تاريخ
+No date (someday)|بلا تاريخ (يوماً ما)
+Time|الوقت
+Reminder|التذكير
+No reminder|بلا تذكير
+At the time|في الوقت نفسه
+5 min before|قبل 5 دقائق
+10 min before|قبل 10 دقائق
+30 min before|قبل 30 دقيقة
+1 hour before|قبل ساعة
+Saved, but the app does not send notifications yet.|يُحفظ الوقت، لكن التطبيق لا يرسل إشعارات بعد.
+Set a time first to add a reminder.|حدّد وقتاً أولاً لإضافة تذكير.
+Repeats|التكرار
+Repeat interval|فترة التكرار
+Every|كل
+Doesn't repeat|لا تتكرر
+day|يوم
+days|أيام
+week|أسبوع
+weeks|أسابيع
+month|شهر
+months|أشهر
+year|سنة
+years|سنوات
+Times a week (any days)|مرات في الأسبوع (أي أيام)
+On|في
+How many times a week|كم مرة في الأسبوع
+Starts|تبدأ
+Date|التاريخ
+Ends|تنتهي
+Never|أبداً
+End date|تاريخ الانتهاء
+After|بعد
+times|مرة
+Deadline (optional)|الموعد النهائي (اختياري)
+Clear|مسح
+A deadline is when it must be finished by.|الموعد النهائي هو آخر وقت لإنجازها.
+If I miss it|إذا فاتتني
+Carry over until done|تُرحّل حتى تُنجز
+Let it go|تجاوزها
+Daily goal|الهدف اليومي
+Goal amount|مقدار الهدف
+unit, e.g. glasses (optional)|الوحدة، مثلاً: أكواب (اختياري)
+Ask me to extend when it ends|اسألني عن التمديد عند الانتهاء
+Forgiving streak|سلسلة متسامحة
+One missed day won't break it. Two in a row will.|فوات يوم واحد لا يقطعها، أما يومان متتاليان فيقطعانها.
+One missed week won't break it. Two in a row will.|فوات أسبوع واحد لا يقطعها، أما أسبوعان متتاليان فيقطعانها.
+Delete this habit?|حذف هذه العادة؟
+Delete this task?|حذف هذه المهمة؟
+Delete, keep its history|حذف مع إبقاء السجل
+Delete it and all its history|حذف مع كل سجلها
+"All its history" also removes its ticks from every chart, the progress table and backups (JSON). This can't be undone.|«كل سجلها» يزيل تسجيلاتها أيضاً من كل الرسوم وجدول التقدم والنسخ الاحتياطية. لا يمكن التراجع.
+Give it a title|اكتب عنواناً
+Pick a date|اختر تاريخاً
+Pick at least one day|اختر يوماً على الأقل
+End date must be after the start|يجب أن يكون الانتهاء بعد البدء
+Saved|حُفظ
+Habit added|أضيفت العادة
+Task added|أضيفت المهمة
+Still loading, try again in a second|ما زال التحميل جارياً، حاول بعد لحظة
+Could not save, check your connection|تعذر الحفظ، تحقق من الاتصال
+Done!|تم!
+That day hasn't come yet, so it can't be ticked off|لم يأتِ ذلك اليوم بعد
+Paused. Your streak waits until you resume|عُلّقت. سلسلتك تنتظر حتى تستأنف
+Resumed|استؤنفت
+Habit restarted|أعيد بدء العادة
+Habit ended. Its history is kept|انتهت العادة. سجلها محفوظ
+Unfrozen|أُلغي التجميد
+Skip undone|أُلغي التخطي
+Day frozen: your streak is safe and doesn't grow|جُمّد اليوم: سلسلتك محفوظة ولا تزيد
+Moved to today|نُقلت لليوم
+Moved to tomorrow|نُقلت للغد
+Moved to someday|نُقلت إلى «يوماً ما»
+Now a habit|صارت عادة
+Now a task|صارت مهمة
+Yesterday frozen: your streak is safe|جُمّد أمس: سلسلتك محفوظة
+Marked as done|سُجّلت منجزة
+Dismissed|أُخفيت
+Goal raised. Nice progress!|رُفع الهدف. تقدم جميل!
+Finished. You can still extend it any time from ⋯|انتهت. يمكنك تمديدها متى شئت من ⋯
+Sorted by time|رُتبت حسب الوقت
+List deleted|حُذفت القائمة
+Created|أُنشئت
+Category created|أُنشئ التصنيف
+List created|أُنشئت القائمة
+Renamed|أُعيدت التسمية
+Category saved|حُفظ التصنيف
+Category deleted|حُذف التصنيف
+Give it a name|اكتب اسماً
+Type a name first|اكتب اسماً أولاً
+Mark as done|تسجيل كمنجزة
+Unfreeze (count it as missed)|إلغاء التجميد (تُحسب فائتة)
+missed|فائتة
+frozen|مجمّدة
+done|منجزة
+paused|معلّقة
+rest|راحة
+future|قادم
+A frozen day keeps your streak alive but doesn't add to it. Up to 3 per week (Mon–Sun); more breaks the streak.|اليوم المجمّد يحفظ سلسلتك ولا يزيدها. حتى 3 في الأسبوع (الاثنين–الأحد)، وما زاد يقطع السلسلة.
+Challenges|التحديات
++ Start a challenge|+ ابدأ تحدياً
+Challenge|تحدٍّ
+Edit challenge|تعديل التحدي
+New challenge|تحدٍّ جديد
+e.g. Healthy month, Night prayers 40 days|مثلاً: شهر صحي، قيام الليل 40 يوماً
+Habits in this challenge|عادات هذا التحدي
+(a day counts when all are done)|(يُحسب اليوم عند إنجازها كلها)
+Create a repeating habit first.|أنشئ عادة متكررة أولاً.
+Length (days)|المدة (أيام)
+Missed days rule|قاعدة الأيام الفائتة
+Same as streak rules|مثل قواعد السلسلة
+Allowed missed days in total|عدد أيام فوات مسموح إجمالاً
+Allowed missed days per week|أيام فوات مسموحة أسبوعياً
+Missed days allowed for the whole challenge|أيام الفوات المسموحة للتحدي كله
+Missed days allowed per week (Mon–Sun)|أيام الفوات المسموحة أسبوعياً (الاثنين–الأحد)
+Frozen days don't count as missed (max 3 per week; more count as missed).|الأيام المجمّدة لا تُحسب فائتة (3 أسبوعياً كحد أقصى، وما زاد يُحسب فائتاً).
+Frozen days keep it going (max 3 per week), 1 plain miss is forgiven, and more than 3 not-done days in a row ends it.|الأيام المجمّدة تبقيه مستمراً (3 أسبوعياً)، ويُغتفر يوم فائت واحد، وأكثر من 3 أيام متتالية دون إنجاز تنهيه.
+Delete this challenge?|حذف هذا التحدي؟
+Only the challenge is removed. Its habits and their history stay.|يُحذف التحدي فقط. العادات وسجلها تبقى.
+Delete challenge|حذف التحدي
+Start challenge|بدء التحدي
+Give the challenge a name|اكتب اسم التحدي
+Pick at least one habit|اختر عادة واحدة على الأقل
+Challenge deleted|حُذف التحدي
+Challenge saved|حُفظ التحدي
+Challenge started. Good luck!|بدأ التحدي. بالتوفيق!
+Moved out of Today. It stays in your history|أُزيل من صفحة اليوم ويبقى في سجلك
+New attempt started today|بدأت محاولة جديدة اليوم
+Try again|حاول مجدداً
+No habits left in this challenge|لم تبقَ عادات في هذا التحدي
+challenge completed|اكتمل التحدي
+challenge days done|أيام منجزة من التحدي
+🏆 Completed!|🏆 اكتمل!
+1 more miss in a row ends it|فوات آخر متتالٍ ينهيه
+days done|أيام منجزة
+in a row|متتالية
+Habit formed!|تكوّنت العادة!
+You reached the top of the ladder|وصلت إلى قمة السلم
+You reached the top of the ladder.|وصلت إلى قمة السلم.
+top of the ladder|قمة السلم
+Next:|التالي:
+Milestones|الإنجازات
+Challenge milestones|إنجازات التحدي
+Overview|نظرة عامة
+Charts|الرسوم
+Table|الجدول
+Streaks|السلاسل
+Stats sections|أقسام الإحصاءات
+Nothing here yet. Add repeating habits to see this.|لا شيء بعد. أضف عادات متكررة لتظهر هنا.
+Still to do today|المتبقي اليوم
+All done for today. Great work!|أنجزت كل شيء اليوم. عمل رائع!
+Last 7 days|آخر 7 أيام
+Last week|الأسبوع الماضي
+Last week (Mon–Sun)|الأسبوع الماضي (الاثنين–الأحد)
+Days shown|الأيام المعروضة
+Coming up|قريباً
+if you do it|إن أنجزتها
+last day|اليوم الأخير
+last day tomorrow|اليوم الأخير غداً
+due|موعدها
+due tomorrow|موعدها غداً
+was missed yesterday. Do it today to keep your|فاتتك أمس. أنجزها اليوم لتحافظ على سلسلتك
+❄ freeze yesterday|❄ جمّد أمس
+Needs attention|تحتاج اهتماماً
+needs attention|تحتاج اهتماماً
+done in range|منجزة في الفترة
+overdue now ›|متأخرة الآن ›
+in Someday ›|في «يوماً ما» ›
+No overdue tasks right now|لا مهام متأخرة الآن
+No tasks in Someday|لا مهام في «يوماً ما»
+By category|حسب التصنيف
+Categories over time|التصنيفات عبر الزمن
+Least done:|الأقل إنجازاً:
+Best:|الأفضل:
+done. Add categories to more habits to compare them.|منجزة. أضف تصنيفات لعادات أكثر لمقارنتها.
+nothing due yet|لا شيء مستحق بعد
+Line chart comparing categories over time|رسم خطي يقارن التصنيفات
+Tap the chart to compare the categories on one day|اضغط على الرسم لمقارنة التصنيفات في يوم
+No data in this range yet|لا بيانات في هذه الفترة بعد
+no data|لا بيانات
+Patterns|الأنماط
+By weekday|حسب أيام الأسبوع
+By time of day|حسب وقت اليوم
+Morning|الصباح
+Afternoon|الظهر
+Evening|المساء
+No time set|بلا وقت
+morning|الصباح
+afternoon|الظهر
+evening|المساء
+You do best on|أفضل أيامك
+and miss the most on|وأكثر ما يفوتك يوم
+Your|عاداتك في
+habits stick best.|هي الأكثر ثباتاً.
+add a cue ("after I…")|أضف إشارة («بعد أن…»)
+try a morning time|جرّب وقتاً صباحياً
+turn on forgiving streak|فعّل السلسلة المتسامحة
+make it smaller, or skip planned rest days|صغّرها، أو تخطَّ أيام الراحة
+Your habits|عاداتك
+Habit group|مجموعة العادات
+Choose a habit|اختر عادة
+All active|كل النشطة
+All finished|كل المنتهية
+All habits|كل العادات
+Habit journey|رحلة العادة
+streak|سلسلة
+day streak|يوم متتالٍ
+week streak|أسبوع متتالٍ
+Best|الأفضل
+best streak|أفضل سلسلة
+last 30 days|آخر 30 يوماً
+Open habit page ›|صفحة العادة ›
+Add repeating habits to see stats.|أضف عادات متكررة لترى الإحصاءات.
+Achievements|الأوسمة
+Your first badge comes with your first day done.|أول وسام يأتي مع أول يوم تنجزه.
+Show fewer|عرض أقل
+Home screen widget|ودجت الشاشة الرئيسية
+Add widget to home screen|إضافة الودجت للشاشة
+Long-press the home screen, choose Widgets, then Daily habits|اضغط مطولاً على الشاشة واختر الأدوات ثم Daily habits
+Backup|النسخ الاحتياطي
+Saved automatically once a day to Downloads. The last 7 are kept.|تُحفظ نسخة تلقائياً مرة يومياً في التنزيلات، وتبقى آخر 7 نسخ.
+Last one:|آخرها:
+Download data file (.json)|تنزيل ملف البيانات (.json)
+Copy my data (JSON)|نسخ بياناتي (JSON)
+Import old data|استيراد بيانات قديمة
+Tap again to remove it for good|اضغط مرة أخرى للحذف نهائياً
+Copied to clipboard|نُسخت
+Copy was blocked|تعذر النسخ
+The file was not saved|لم يُحفظ الملف
+Downloads aren't available here. Use Copy my data|التنزيل غير متاح هنا. استخدم «نسخ بياناتي»
+Adds data from a backup made with|يضيف بيانات من نسخة أُخذت بزر
+, for example an old phone or the web app.|، مثلاً من هاتف قديم أو نسخة الويب.
+Nothing you have now is deleted or changed:|لا يُحذف أو يتغير شيء مما لديك:
+missing lists, categories, habits and tasks are added, and the history of each day is combined.|تُضاف القوائم والتصنيفات والعادات والمهام الناقصة، ويُدمج سجل كل يوم.
+Choose a file…|اختر ملفاً…
+or paste the text|أو الصق النص
+Data to import|البيانات المراد استيرادها
+Add to my data|أضف إلى بياناتي
+Nothing new to add: everything in this backup is already in the app.|لا جديد: كل ما في هذه النسخة موجود.
+That isn't valid data. Use the full text from Copy my data (JSON), or the saved file.|بيانات غير صالحة. استخدم النص الكامل أو الملف المحفوظ.
+No habits, tasks or history found in this data.|لا عادات أو مهام أو سجل في هذه البيانات.
+That file is too big to be a backup of this app.|الملف أكبر من أن يكون نسخة لهذا التطبيق.
+Couldn't read that file.|تعذرت قراءة الملف.
+Progress|التقدم
+Progress chart|رسم التقدم
+Progress table|جدول التقدم
+Calendar|التقويم
+Previous month|الشهر السابق
+Next month|الشهر التالي
+Tap a day to fix or freeze it|اضغط يوماً لتعديله أو تجميده
+❄ frozen|❄ مجمّد
+⏸ paused|⏸ معلّق
+Last 12 weeks|آخر 12 أسبوعاً
+this week|هذا الأسبوع
+By weekday, last 90 days|حسب أيام الأسبوع، آخر 90 يوماً
+days done|أيام منجزة
+Chart range|فترة الرسم
+One point per|نقطة لكل
+Habit shown|العادة المعروضة
+7 days|7 أيام
+14 days|14 يوماً
+30 days|30 يوماً
+40 days|40 يوماً
+90 days|90 يوماً
+6 months|6 أشهر
+1 year|سنة
+All time|كل الوقت
+Daily|يومي
+Weekly|أسبوعي
+Monthly|شهري
+Range|الفترة
+All|الكل
+Tap the chart to see the exact value of a day|اضغط على الرسم لترى قيمة اليوم بدقة
+each day|كل يوم
+Average|المتوسط
+7-day average|متوسط 7 أيام
+weekly|أسبوعي
+monthly|شهري
+not done|غير منجزة
+Streak ranking|ترتيب السلاسل
+Copy table for Google Sheets|نسخ الجدول لجداول Google
+Copied. In Google Sheets, tap cell A1 and paste|نُسخ. في جداول Google اضغط الخلية A1 والصق
+Day|اليوم
+Heat table|جدول الحرارة
+Month|الشهر
+Heat map|خريطة الحرارة
+Less|أقل
+More|أكثر
+Loading your data…|جارٍ تحميل بياناتك…
+Synced to your Claude account|متزامن مع حساب Claude
+Saved in this browser only|محفوظ في هذا المتصفح فقط
+Saved on this device|محفوظ على هذا الجهاز
+Milestones earned|الإنجازات المحققة
+milestones earned ›|الإنجازات المحققة ›
+milestones earned|الإنجازات المحققة
+Newest first. Tap one to open its habit.|الأحدث أولاً. اضغط إنجازاً لفتح عادته.
+One less|أنقص واحداً
+One more|زد واحداً
+Quick add (tap + for date, time and more)|إضافة سريعة (اضغط + للتاريخ والوقت وغيرها)
+Linking a new habit to something you already do every day makes it stick faster.|ربط العادة الجديدة بشيء تفعله يومياً يثبّتها أسرع.
+Start small. After 2 steady weeks the app suggests raising it.|ابدأ صغيراً. بعد أسبوعين من الثبات يقترح التطبيق رفع الهدف.
+Number of times|عدد المرات
+Goal unit|وحدة الهدف
+current|الحالي
+What kind of thing each habit or task is (an item can have several). Items with none are grouped under No category. Tap one to rename, recolour or delete it. Press and hold to drag it into a new order.|نوع كل عادة أو مهمة (يمكن اختيار أكثر من تصنيف). ما لا تصنيف له يظهر تحت «بلا تصنيف». اضغط تصنيفاً لتغيير اسمه أو لونه أو حذفه، واضغط مطولاً لسحبه وترتيبه.
+Your categories|تصنيفاتك
+last 7 days|آخر 7 أيام
+vs the 7 before|عن السبعة السابقة
+perfect days in range|أيام كاملة في الفترة
+perfect days|أيام كاملة
+Week|أسبوع
+Year|سنة
+Today counts once it's done|يُحسب اليوم بعد اكتماله
+No finished days last week|لا أيام منتهية الأسبوع الماضي
+No finished days in the last 7 days|لا أيام منتهية في آخر 7 أيام
+No habits due today.|لا عادات مستحقة اليوم.
+Line chart of habit completion|رسم خطي لإنجاز العادات
+Day %|نسبة اليوم
+Total|المجموع
+partly|جزئياً
+Tap a cell to tick, untick or freeze|اضغط خانة للتسجيل أو الإلغاء أو التجميد
+Days in table|أيام الجدول
+Current streak|السلسلة الحالية
+Best streak|أفضل سلسلة
+current streak|السلسلة الحالية
+🔥 Strong|🔥 قوية
+30 days or more|30 يوماً فأكثر
+💪 Building|💪 قيد البناء
+7 to 29 days|من 7 إلى 29 يوماً
+🌱 Starting|🌱 في البداية
+1 to 6 days|من يوم إلى 6 أيام
+↺ Restart|↺ ابدأ من جديد
+no current streak|لا سلسلة حالياً
+🔥 record|🔥 رقم قياسي
+⚠ at risk|⚠ في خطر
+tap a habit to open it|اضغط عادة لفتحها
+Sort by|ترتيب حسب
+Mon|اثن
+Tue|ثلا
+Wed|أرب
+Thu|خمي
+Fri|جمع
+Sat|سبت
+Sun|أحد
+less|أقل
+more|أكثر
+⏸ all paused|⏸ الكل معلّق
+○ To do|○ للإنجاز
+View|العرض
+weakest first|الأضعف أولاً
+tap a category to see its habits|اضغط تصنيفاً لرؤية عاداته
+Same range and Daily / Weekly / Monthly as the Progress chart (7-day average)|نفس فترة رسم التقدم وتقسيمه (متوسط 7 أيام)
+Same range and Daily / Weekly / Monthly as the Progress chart|نفس فترة رسم التقدم وتقسيمه
+tap a name to highlight it|اضغط اسماً لإبرازه
+Saved automatically once a day to Downloads. The last 7 are kept. Last one:|تُحفظ نسخة تلقائياً مرة يومياً في التنزيلات، وتبقى آخر 7. آخرها:
+Earned|حُقق
+reminder at the time|تذكير في الوقت نفسه
+Only 3 freezes per week (Mon–Sun). A 4th missed day this week breaks the streak.|3 تجميدات فقط في الأسبوع (الاثنين–الأحد). اليوم الفائت الرابع يقطع السلسلة.
+Pick a date after the current end|اختر تاريخاً بعد الانتهاء الحالي
+Unfreeze|إلغاء التجميد
+Total habit-days|مجموع أيام العادات
+Tap again to remove it for good|اضغط مرة أخرى للحذف نهائياً
+Delete category|حذف التصنيف
+`.trim().split('\n').forEach(l=>{const i=l.indexOf('|');D[l.slice(0,i)]=l.slice(i+1)});
+
+/* texts with numbers, names or dates inside */
+const U={day:'يوم',days:'أيام',week:'أسبوع',weeks:'أسابيع',habit:'عادة',habits:'عادات',task:'مهمة',tasks:'مهام',list:'قائمة',lists:'قوائم',category:'تصنيف',categories:'تصنيفات',time:'مرة',times:'مرات'};
+const t=s=>one(s)??s;
+const X=[
+[/^(\d+) in a row now$/,(m,n)=>`${n} متتالية الآن`],
+[/^(\d+) (day|week) streak$/,(m,n,w)=>`سلسلة ${n} ${U[w]}`],
+[/^(\d+)-(day|week) streak$/,(m,n,w)=>`سلسلة ${n} ${U[w]}`],
+[/^(\d+) tasks? with no date$/,(m,n)=>`${n} مهمة بلا تاريخ`],
+[/^(\d+) items?$/,(m,n)=>`${n} عنصر`],
+[/^(\d+) (days?|weeks?) done$/,(m,n,w)=>`${n} ${U[w]} منجزة`],
+[/^(\d+)% done: (\d+) done, (\d+) frozen, (\d+) missed of (\d+) days$/,(m,p,a,b,c,d)=>`${p}%: ${a} منجزة، ${b} مجمّدة، ${c} فائتة من ${d}`],
+[/^(\d+) (days?|weeks?) badge(, earned)?$/,(m,n,w,e)=>`وسام ${n} ${U[w]}${e?'، محقق':''}`],
+[/^(.+): (done|missed|today|future|frozen|rest)$/,(m,d,v)=>`${d}: ${{done:'منجز',missed:'فائت',today:'اليوم',future:'قادم',frozen:'مجمّد',rest:'راحة'}[v]}`],
+[/^(.+), (\d+)% done$/,(m,d,p)=>`${d}، ${p}%`],
+[/^(.+), (done|paused)$/,(m,d,v)=>`${d}، ${v==='done'?'منجز':'معلّق'}`],
+[/^(.+) at (\d\d:\d\d)$/,(m,a,h)=>`${one(a)??a} الساعة ${h}`],
+[/^⏸ Pause all habits \((\d+)\)$/,(m,n)=>`⏸ تعليق كل العادات (${n})`],
+[/^▶ Resume all \((\d+)\)$/,(m,n)=>`▶ استئناف الكل (${n})`],
+[/^Today: (\d+) of (\d+) habits done, (\d+) to go\.$/,(m,a,b,c)=>`اليوم: أنجزت ${a} من ${b}، بقي ${c}.`],
+[/^Today: all (\d+) habits done\. Great day!$/,(m,n)=>`اليوم: أنجزت كل العادات (${n}). يوم رائع!`],
+[/^was missed yesterday\. Do it today to keep your (\d+)-day streak, or$/,(m,n)=>`فاتتك أمس. أنجزها اليوم لتحافظ على سلسلة ${n} يوماً، أو`],
+[/^([\d.]+%|–) \((\d+) missed\)\. Best:$/,(m,p,n)=>`${p} (${n} فائتة). الأفضل:`],
+[/^Earned (.*)$/,(m,d)=>`حُقق ${d}`],
+[/^not earned yet$/,()=>'لم يُحقق بعد'],
+[/^Deleted "(.+)" and (\d+) days? of its history$/,(m,a,n)=>`حُذفت «${a}» وسجلها (${n} يوماً)`],
+[/^Deleted "(.+)"\. Its history is kept$/,(m,a)=>`حُذفت «${a}» وبقي سجلها`],
+[/^Removed (\d+) leftover ticks.*$/,(m,n)=>`أُزيل ${n} تسجيلاً متبقياً`],
+[/^Pick a number bigger than (\d+)$/,(m,n)=>`اختر رقماً أكبر من ${n}`],
+[/^Added .*Nothing deleted\.$/,()=>'أُضيفت البيانات القديمة. لم يُحذف شيء.'],
+[/^Will add$/,()=>'سيُضاف'],
+[/^habits\/tasks,$/,()=>'عادة/مهمة،'],
+[/^(\d+) (days?|weeks?|habits?|tasks?|lists?|times?)$/,(m,n,w)=>`${n} ${U[w]}`],
+[/^(.+?) · (.+)$/,null],
+[/^Habits$/,()=>'العادات'],
+[/^(Habits|Tasks)$/,(m,a)=>t(a)],
+[/^(\d+) (to do|missed)$/,(m,n,w)=>`${n} ${w==='missed'?'فائتة':'متبقية'}`],
+[/^(\d+) done$/,(m,n)=>`${n} منجزة`],
+[/^(\d+) frozen$/,(m,n)=>`${n} مجمّدة`],
+[/^(\d+) missed\)?$/,(m,n)=>`${n} فائتة`],
+[/^best (\d+)$/i,(m,n)=>`الأفضل ${n}`],
+[/^next: (\d+) days done, (\d+) to go$/,(m,a,b)=>`التالي: ${a} يوماً منجزاً، بقي ${b}`],
+[/^next: (\d+) (days?|weeks?)$/,(m,n,w)=>`التالي: ${n} ${U[w]}`],
+[/^next milestone: (\d+) (days?|weeks?)$/,(m,n,w)=>`الإنجاز التالي: ${n} ${U[w]}`],
+[/^(\d+\/\d+) this week$/,(m,a)=>`${a} هذا الأسبوع`],
+[/^(\d+) in a row$/,(m,n)=>`${n} متتالية`],
+[/^(days?|weeks?) in a row$/,(m,w)=>`${U[w]} متتالية`],
+[/^(days?|weeks?) streak$/,(m,w)=>`سلسلة (${U[w]})`],
+[/^(\d+) (days?|weeks?) in a row$/,(m,n,w)=>`${n} ${U[w]} متتالية`],
+[/^(\d+) of (\d+) (days?|weeks?)$/,(m,a,b,w)=>`${a} من ${b} ${U[w]}`],
+[/^(\d+) of (\d+)$/,(m,a,b)=>`${a} من ${b}`],
+[/^day (\d+) of (.+)$/i,(m,a,b)=>`اليوم ${a} من ${b}`],
+[/^(\d+)× a week$/,(m,n)=>`${n} مرات أسبوعياً`],
+[/^Every day(, .+)?$/,(m,r)=>'كل يوم'+tail(r)],
+[/^Every (\d+) (days|weeks|months|years)(?: on (.+?))?(, .+)?$/,(m,n,w,on,r)=>`كل ${n} ${t(w)}${on?' في '+t(on):''}${tail(r)}`],
+[/^(Weekly|Monthly|Yearly) on (.+?)(, .+)?$/,(m,a,on,r)=>`${t(a)}: ${t(on.replace(/^day (\d+)$/,'اليوم $1'))}${tail(r)}`],
+[/^every day$/,()=>'كل يوم'],
+[/^Ended · (\d+) days done$/,(m,n)=>`منتهية · ${n} يوماً منجزاً`],
+[/^Finished · (.+) done$/,(m,a)=>`منتهية · ${a} منجزة`],
+[/^⏸ Pauses from (.+)$/,(m,d)=>`⏸ تُعلّق من ${d}`],
+[/^▶ Resumes (.+)$/,(m,d)=>`▶ تُستأنف ${d}`],
+[/^resumes (.+)$/,(m,d)=>`تُستأنف ${d}`],
+[/^paused since (.+)$/i,(m,d)=>`معلّقة منذ ${d}`],
+[/^from (.+)$/i,(m,d)=>`من ${d}`],
+[/^until (.+)$/,(m,d)=>`حتى ${d}`],
+[/^at (\d\d:\d\d)$/,(m,d)=>`الساعة ${d}`],
+[/^after (.+)$/i,(m,d)=>`بعد ${d}`],
+[/^Overdue · was due (.+)$/,(m,d)=>`متأخرة · كان موعدها ${d}`],
+[/^Due in (\d+) days$/,(m,n)=>`موعدها بعد ${n} أيام`],
+[/^Due (.+)$/,(m,d)=>`موعدها ${d}`],
+[/^due (.+)$/,(m,d)=>`موعدها ${d}`],
+[/^in (\d+) days?$/,(m,n)=>`بعد ${n} أيام`],
+[/^last day in (\d+) days?$/,(m,n)=>`اليوم الأخير بعد ${n} أيام`],
+[/^(\d+)-(day|week) badge(?: if you do it)?$/,(m,n,w)=>`وسام ${n} ${U[w]}`],
+[/^(\d+)-(day|week) badge in (\d+) days$/,(m,n,w,d)=>`وسام ${n} ${U[w]} بعد ${d} أيام`],
+[/^(\d+)-(day|week) badge tomorrow$/,(m,n,w)=>`وسام ${n} ${U[w]} غداً`],
+[/^(\d+)-(day|week) streak\?$/,(m,n,w)=>`(${n} ${U[w]})`],
+[/^(Unfinished|From|Missed) (.+)$/,(m,a,d)=>`${a==='Missed'?'فاتت':'من'} ${d}`],
+[/^(.+) to go$/,(m,a)=>`بقي ${a}`],
+[/^, (\d+) to go$/,(m,n)=>`، بقي ${n}`],
+[/^(Completed|⏸ Paused)$/,(m,a)=>t(a)],
+[/^Day (\d+) of (\d+)$/,(m,a,b)=>`اليوم ${a} من ${b}`],
+[/^Starts (.+)$/,(m,d)=>`يبدأ ${d}`],
+[/^Challenge failed on (.+)$/,(m,d)=>`فشل التحدي يوم ${d}`],
+[/^(\d+) of (\d+) missed days left$/,(m,a,b)=>`بقي ${a} من ${b} أيام فوات`],
+[/^this week: (\d+) of (\d+) missed days used$/,(m,a,b)=>`هذا الأسبوع: استُخدم ${a} من ${b} أيام فوات`],
+[/^streak rules$/,()=>'قواعد السلسلة'],
+[/^(\d+) freezes left this week$/,(m,n)=>`بقي ${n} تجميد هذا الأسبوع`],
+[/^(\d+) of (\d+) left this week\.$/,(m,a,b)=>`بقي ${a} من ${b} هذا الأسبوع.`],
+[/^Challenge completed$/,()=>'اكتمل التحدي'],
+[/^of (\d+) days done$/,(m,n)=>`من ${n} يوماً منجزة`],
+[/^of (\d+) days$/,(m,n)=>`من ${n} يوماً`],
+[/^Week of (.+)$/,(m,d)=>`أسبوع ${d}`],
+[/^Last (\d+) days?$/,(m,n)=>`آخر ${n} يوماً`],
+[/^(Active|Finished|All) \((\d+)\)$/,(m,a,n)=>`${a==='Active'?'النشطة':a==='Finished'?'المنتهية':'الكل'} (${n})`],
+[/^(\d+)% \(30 d\)$|^– \(30 d\)$/,(m,n)=>`${n===undefined?'–':n+'%'} (30 يوماً)`],
+[/^Best (\d+)$/,(m,n)=>`الأفضل ${n}`],
+[/^Show all (\d+)$/,(m,n)=>`عرض الكل (${n})`],
+[/^Remove history of deleted items \((\d+) ticks\)$/,(m,n)=>`حذف سجل العناصر المحذوفة (${n})`],
+[/^Tap again to delete the list(.*)$/,()=>'اضغط مرة أخرى لحذف القائمة وما فيها'],
+[/^Tap again to delete.*$/,()=>'اضغط مرة أخرى للحذف'],
+[/^Tap again to end (\d+) habits?$/,(m,n)=>`اضغط مرة أخرى لإنهاء ${n} عادة`],
+[/^(Paused|Resumed|Ended) (\d+) habits?(?: from (.+))?$/,(m,a,n,d)=>`${a==='Paused'?'عُلّقت':a==='Resumed'?'استؤنفت':'أُنهيت'} ${n} عادة${d?' من '+d:''}`],
+[/^⏸ Paused · (\d+) habits?$/,(m,n)=>`⏸ المعلّقة · ${n}`],
+[/^Paused from (.+)$/,(m,d)=>`عُلّقت من ${d}`],
+[/^Will resume (.+)$/,(m,d)=>`ستُستأنف ${d}`],
+[/^This habit starts on (.+)$/,(m,d)=>`هذه العادة تبدأ ${d}`],
+[/^Extended to (\d+) times$/,(m,n)=>`مُددت إلى ${n} مرة`],
+[/^Extended until (.+)$/,(m,d)=>`مُددت حتى ${d}`],
+[/^Moved to (.+)$/,(m,l)=>`نُقلت إلى ${l}`],
+[/^was (\d+)$/,(m,n)=>`كان ${n}`],
+[/^was (\d.*)$/,(m,d)=>`كان ${d}`],
+[/^Mark (.+) done$/,(m,a)=>`تسجيل «${a}» منجزة`],
+[/^More options for (.+)$/,(m,a)=>`خيارات «${a}»`],
+[/^Drag to move (.+)$/,(m,a)=>`اسحب لتحريك «${a}»`],
+[/^Saved: (.+)$/,(m,a)=>`حُفظ: ${a}`],
+[/^File saved: (.+)$/,(m,a)=>`حُفظ الملف: ${a}`],
+[/^\(copy\)$/,()=>'(نسخة)'],
+[/^(\d+) done, (\d+) frozen$/,(m,a,b)=>`${a} منجزة، ${b} مجمّدة`],
+[/^Steady for 2 weeks\. Ready to raise the goal to$/,()=>'أسبوعان من الثبات. هل ترفع الهدف إلى'],
+[/^Yes$/,()=>'نعم'],
+[/^Not now$/,()=>'ليس الآن'],
+[/^(\d+)% in the last 2 weeks\. Try: (.+)\.$/,(m,p,a)=>`${p}% في آخر أسبوعين. جرّب: ${a.split(', or ').map(t).join('، أو ')}.`],
+[/^lower the goal to (.+) for now$/,(m,a)=>`خفّض الهدف إلى ${a} مؤقتاً`],
+[/^You finished all (\d+) days of "(.+)"! (.+) done\. Keep going\?$/,(m,n,a,b)=>`أنهيت ${n} يوماً من «${a}»! أنجزت ${b}. تستمر؟`],
+[/^You completed "(.+)": (\d+) of (\d+) days done!$/,(m,a,b,c)=>`أكملت «${a}»: ${b} من ${c} يوماً!`],
+[/^Habit formed! "(.+)" is part of who you are now\.$/,(m,a)=>`تكوّنت العادة! «${a}» صارت جزءاً منك.`],
+[/^(\d+)-(day|week) milestone for "(.+)"!(.*)$/,(m,n,w,a)=>`إنجاز ${n} ${U[w]} في «${a}»!`],
+];
+const tail=r=>r?'، '+r.replace(/^, /,'').split(', ').map(x=>x.replace(/^until (.+)$/,'حتى $1').replace(/^(\d+) times$/,'$1 مرة')).join('، '):'';
+function one(s){
+  if(Object.prototype.hasOwnProperty.call(D,s))return D[s];
+  for(const[re,f]of X){if(!f||(s.includes('·')&&!re.source.includes('·')))continue;/* joined texts are translated part by part */const m=s.match(re);if(m)return f(...m)}
+  return null;
+}
+function tr(raw,user){
+  const lead=raw.match(/^\s*/)[0],end=raw.match(/\s*$/)[0],s=raw.trim();
+  if(!s||!/[A-Za-z]/.test(s)||user.has(s))return raw;
+  let out=one(s);
+  if(out===null&&s.includes('·'))out=s.split('·').map(p=>{const q=p.trim();if(!q||user.has(q))return p;const r=one(q);return r===null?p:p.replace(q,()=>r)}).join('·');
+  return out===null||out===s?raw:lead+out+end;
+}
+const ATTR=['placeholder','aria-label','title'];
+const skip=el=>!el||el.closest('[data-notr],script,style,textarea');
+function walk(n,user){
+  if(n.nodeType===3){if(!skip(n.parentElement)){const v=tr(n.nodeValue,user);if(v!==n.nodeValue)n.nodeValue=v}return}
+  if(n.nodeType!==1||n.matches('[data-notr],script,style'))return;
+  for(const a of ATTR){const x=n.getAttribute(a);if(x){const v=tr(x,user);if(v!==x)n.setAttribute(a,v)}}
+  if(n.tagName!=='TEXTAREA')for(const c of n.childNodes)walk(c,user);
+}
+const userSet=()=>window.hUser?window.hUser():new Set();
+walk(document.body,userSet());
+new MutationObserver(ms=>{const user=userSet();for(const m of ms){
+  if(m.type==='childList')m.addedNodes.forEach(n=>walk(n,user));
+  else if(m.type==='characterData')walk(m.target,user);
+  else{const x=m.target.getAttribute(m.attributeName);if(x&&!m.target.closest('[data-notr]')){const v=tr(x,user);if(v!==x)m.target.setAttribute(m.attributeName,v)}}
+}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});
+})();
+</script>
+
+<script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -335,15 +1109,15 @@ const dd=(a,b)=>Math.round((b-a)/864e5);
 const dim=d=>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
 const monday=d=>addD(d,-((d.getDay()+6)%7));
 const todayK=()=>key(new Date());
-const fmt=(k,o)=>parse(k).toLocaleDateString(undefined,o||{day:'numeric',month:'short',year:'numeric'});
+const fmt=(k,o)=>parse(k).toLocaleDateString(window.HLOC,o||{day:'numeric',month:'short',year:'numeric'});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const COLORS=['#ff6a3d','#19a35b','#3d7bff','#a24bf0','#e0a400','#e5427a'];
-const WD=[1,2,3,4,5,6,0],WN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WL=['S','M','T','W','T','F','S'];
+const WD=[1,2,3,4,5,6,0],WN=window.HAR?['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WL=window.HAR?['ح','ن','ث','ر','خ','ج','س']:['S','M','T','W','T','F','S'];
 const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FORMED=60;
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.34.0';
+const APP_VERSION='0.35.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -439,6 +1213,7 @@ function repeatText(it){
 }
 
 /* ---------- progress, streaks, milestones ---------- */
+window.hUser=()=>{const u=new Set();for(const x of Object.values(S.items))for(const v of [x.title,x.details,x.unit])if(v)u.add(String(v).trim());for(const c of ['lists','cats','challenges'])for(const x of Object.values(S[c])){if(x.name)u.add(String(x.name).trim());if(x.title)u.add(String(x.title).trim())}return u};
 const allItems=()=>Object.entries(S.items).map(([id,x])=>({...x,id})).sort((a,b)=>(a.order||0)-(b.order||0)||String(a.created||'').localeCompare(String(b.created||'')));
 let reorder=false,endArm=null;const openD={};
 const doneBox=(id,arr,w,f)=>arr.length?`<details class="some" id="${id}" style="margin-top:4px"${openD[id]?' open':''}><summary>Completed · ${plural(arr.length,w)}</summary><div class="rsec">${arr.map(f).join('')}</div></details>`:'';
@@ -450,6 +1225,8 @@ const count=(id,k)=>(S.days[k]&&S.days[k].h&&S.days[k].h[id])||0;
 const target=it=>isH(it)?Math.max(1,+it.target||1):1;
 const complete=(it,k)=>it.start?count(it.id,k)>=target(it):!!it.done;
 const skipped=(it,k)=>!!(S.days[k]&&S.days[k].s&&S.days[k].s[it.id]);
+const noteOf=(id,k)=>(S.days[k]&&S.days[k].n&&S.days[k].n[id])||'';
+function setNote(id,k,text){const day={...(S.days[k]||{}),n:{...((S.days[k]||{}).n||{})}};const v=String(text||'').trim().slice(0,300);if(v)day.n[id]=v;else delete day.n[id];write('days',k,day)}
 const MAXGAP=3;/* more than 3 not-done days in a row (missed or frozen) breaks a streak */
 const MAXFZ=3;/* freezes allowed per calendar week (Mon–Sun) */
 function frozenRank(it,k){const m=monday(parse(k));let n=0;for(let i=0;i<7;i++){const kk=key(addD(m,i));if(kk>k)break;if(skipped(it,kk))n++}return n}
@@ -505,9 +1282,9 @@ function render(){
   memo={};
   const t=todayK(),d=parse(sel),diff=dd(parse(t),d);
   $('#hdr').style.display=view==='today'?'':'none';
-  const name=diff===0?'Today':diff===-1?'Yesterday':diff===1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long'});
+  const name=diff===0?'Today':diff===-1?'Yesterday':diff===1?'Tomorrow':d.toLocaleDateString(window.HLOC,{weekday:'long'});
   $('#title').firstChild.nodeValue=name;
-  $('#sub').textContent=d.toLocaleDateString(undefined,{weekday:Math.abs(diff)<=1?'long':undefined,day:'numeric',month:'long',year:'numeric'});
+  $('#sub').textContent=d.toLocaleDateString(window.HLOC,{weekday:Math.abs(diff)<=1?'long':undefined,day:'numeric',month:'long',year:'numeric'});
   $('#toToday').style.visibility=diff===0?'hidden':'visible';
   const its=allItems().filter(it=>occurs(it,d)&&(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF)));
   const act=its.filter(it=>!skipped(it,sel)),dn=act.filter(it=>complete(it,sel)).length,p=act.length?Math.round(dn/act.length*100):0;
@@ -521,6 +1298,7 @@ function render(){
   const n2=$('#qIn');if(n2&&tv)n2.value=tv;if(n2&&tf)n2.focus();
   hsc();
   syncWidget();
+  autoBackup();
   ro.disconnect();const cv=$('#chart');if(cv){drawChart();ro.observe(cv)}const cc=$('#cchart');if(cc){drawCatChart();ro.observe(cc)}
 }
 /* day N of total, for repeats that end on a date or after N times */
@@ -554,6 +1332,7 @@ function row(it,opts={}){
   if(sk)meta.push(isH(it)?'<b class="frz">❄ Frozen</b>':'Skipped');
   const missedRow=!opts.inList&&!ok&&!sk&&k&&it.start&&(opts.over||k<todayK());if(missedRow)meta.unshift('<b class="msd">Missed · tap ✓ to mark done</b>');
   {const cs=catsOf(it);if(cs.length)meta.push(cs.map(tag).join(' '))}
+  if(!opts.inList){const nt=noteOf(it.id,k||todayK());if(nt)meta.push(`<span class="nte" data-notr>📝 ${esc(nt)}</span>`)}
   if(opts.over)meta.push((oneOff(it)?'From ':'Missed ')+esc(fmt(k,{weekday:'short',day:'numeric',month:'short'})));
   if(filter==='all'&&!opts.inList)meta.push(esc(l.name));
   if(tg>1)meta.push(`${n}/${tg}${it.unit?' '+esc(it.unit):''}`);
@@ -684,6 +1463,14 @@ function achievements(hs){
   return `<h2>Achievements</h2><div class="card2 achl">${shown.map(a=>a.ch?`<div class="ach" style="--c:var(--sun)"><b class="abd star">🏆</b><span><span class="at">${esc(a.ch.title)}</span><small>Challenge completed · ${a.ch.len} days · ${esc(fmt(a.k,{day:'numeric',month:'short',year:'numeric'}))}</small></span></div>`:`<div class="ach" style="--c:${esc(listOf(a.x).color)}"><b class="abd${a.m===FORMED&&!isFlex(a.x)?' star':''}">${a.m}</b><span><span class="at">${esc(a.x.title)}</span><small>${a.m} ${unitW(a.x,a.m)} in a row · ${esc(fmt(a.k,{day:'numeric',month:'short',year:'numeric'}))}</small></span></div>`).join('')}
     ${list.length>8?`<button class="btn soft" style="width:100%;margin-top:8px" data-act="achall">${achAll?'Show fewer':`Show all ${list.length}`}</button>`:''}</div>`}
 
+/* every milestone earned, newest first: habit, streak, categories, list, date */
+function msOpen(){
+  const all=allItems().filter(x=>isH(x)&&x.start&&!oneOff(x)).flatMap(x=>{const log=badgeLog(x),bs=bestStreak(x);return ladder(x).filter(m=>m<=bs).map(m=>({x,m,k:log[m]||''}))}).sort((a,b)=>b.k.localeCompare(a.k)||b.m-a.m);
+  $('#menu').innerHTML=`<h3>Milestones earned</h3><p style="margin:0 0 8px;color:var(--mut);font-size:14px">${all.length?'Newest first. Tap one to open its habit.':'Your first badge comes with your first day done.'}</p>`+
+    all.map(({x,m,k})=>`<button type="button" class="ach msr" data-act="mshd" data-id="${esc(x.id)}" style="--c:${esc(listOf(x).color)}"><b class="abd${m===FORMED&&!isFlex(x)?' star':''}">${m}</b><span><span class="at" data-notr>${esc(x.title)}</span><small>${m}-${isFlex(x)?'week':'day'} streak · ${k?esc(fmt(k,{day:'numeric',month:'short',year:'numeric'})):'–'}</small><small>${catsOf(x).map(tag).join(' ')||'No category'} · ${esc(listOf(x).name)}</small></span></button>`).join('')+
+    `<button class="btn soft" style="width:100%;margin-top:14px" data-act="m-close">Close</button>`;
+  $('#msheet').classList.add('on');M={id:null,imp:1}}
+
 /* ---------- Overview extras ---------- */
 function overviewExtras(hs,all){
   const t=parse(todayK()),tk=todayK();let h='';
@@ -701,10 +1488,10 @@ function overviewExtras(hs,all){
   /* 3. coming up (next few days) */
   const up=[];
   for(const x of hs){if(finished(x))continue;const st=streak(x),{nx}=nextMs(x,st),u=isFlex(x)?'week':'day';
-    if(nx>1&&!isFlex(x)){const need=nx-st,away=complete(x,tk)?need:need-1;if(need>0&&away<=3)up.push({n:away,txt:`<b>${esc(x.title)}</b> · ${nx}-${u} badge ${away===0?'if you do it <b>today</b>':away===1?'tomorrow':`in ${away} days`}`,c:listOf(x).color})}
+    if(nx>1&&!isFlex(x)){const need=nx-st,away=complete(x,tk)?need:need-1;if(need>0&&away<=3)up.push({n:away,m:nx,txt:`<b>${esc(x.title)}</b> · ${nx}-${u} badge ${away===0?'if you do it <b>today</b>':away===1?'tomorrow':`in ${away} days`}`,c:listOf(x).color})}
     const e=endKey(x);if(e&&e>=tk){const dl=dd(t,parse(e));if(dl<=3)up.push({n:dl,txt:`<b>${esc(x.title)}</b> · ${dl===0?'last day <b>today</b>':dl===1?'last day tomorrow':`last day in ${dl} days`}`,c:listOf(x).color})}}
   for(const x of all){if(isH(x)||!x.due||complete(x,x.start||''))continue;const dl=dd(t,parse(x.due));if(dl>=0&&dl<=7)up.push({n:dl,txt:`<b>${esc(x.title)}</b> · ${dl===0?'due <b>today</b>':dl===1?'due tomorrow':'due '+esc(fmt(x.due,{weekday:'short',day:'numeric',month:'short'}))}`,c:listOf(x).color})}
-  if(up.length)h+=`<h2>Coming up</h2><div class="card2">${up.sort((a,b)=>a.n-b.n).map(u=>`<div class="upr" style="--c:${esc(u.c)}"><span class="dot"></span><span>${u.txt}</span></div>`).join('')}</div>`;
+  if(up.length)h+=`<h2>Coming up</h2><div class="card2">${up.sort((a,b)=>(b.m||0)-(a.m||0)||a.n-b.n).map(/* biggest milestone first, then deadlines by date */u=>`<div class="upr" style="--c:${esc(u.c)}"><span class="dot"></span><span>${u.txt}</span></div>`).join('')}</div>`;
   /* 4. top streaks + streaks at risk */
   const yk=key(addD(t,-1)),y=addD(t,-1);
   const top=hs.map(x=>({x,st:streak(x)})).filter(o=>o.st>0).sort((a,b)=>b.st-a.st).slice(0,3);
@@ -828,7 +1615,7 @@ function monthCal(hs){
     /* columns are weeks (at most a year), rows are Monday to Sunday; at least 15 columns so it always looks like a table */
     const now=monday(t),f=monday(parse(first)),min=addD(now,-7*14),max=addD(now,-7*52);let st=f<min?(f<max?max:f):min;
     let cols='',prev=-1,sum=0,n=0,full=0;
-    for(let w=st;w<=now;w=addD(w,7)){const mid=addD(w,6)>t?t:addD(w,6),mn=mid.getMonth();let c=`<span class="hmon">${mn!==prev?esc(mid.toLocaleDateString(undefined,{month:'short'})):''}</span>`;prev=mn;
+    for(let w=st;w<=now;w=addD(w,7)){const mid=addD(w,6)>t?t:addD(w,6),mn=mid.getMonth();let c=`<span class="hmon">${mn!==prev?esc(mid.toLocaleDateString(window.HLOC,{month:'short'})):''}</span>`;prev=mn;
       for(let i=0;i<7;i++){const d=addD(w,i),k=key(d);c+=dayCell(hs,k,first,'hc');if(d<=t&&k>=first){const e=dayExact(k);if(e.v>=0&&!(k===tk&&e.v<1)){sum+=e.v;n++;if(e.v===1)full++}}}
       cols+=`<div class="hcol">${c}</div>`}
     body=`<div class="hwrap"><div class="hwd">${['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="scroll heatw" aria-label="Heat table"><div class="hcols">${cols}</div></div></div>
@@ -838,8 +1625,8 @@ function monthCal(hs){
     let mo=hmMonth||cur;if(mo<min&&min<=cur)mo=min;const m=parse(mo),last=new Date(m.getFullYear(),m.getMonth()+1,0);
     if(!hmDay||hmDay.slice(0,7)!==mo.slice(0,7))hmDay=mo===cur?tk:null;
     let cells='';for(let d=monday(m);d<=last||d.getDay()!==1;d=addD(d,1))cells+=d.getMonth()!==m.getMonth()?'<span></span>':dayCell(hs,key(d),first,'hm');
-    body=`<div class="mnav"><button type="button" data-act="hm" data-v="-1" aria-label="Previous month"${mo<=min?' disabled':''}>‹</button><b>${esc(m.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</b><button type="button" data-act="hm" data-v="1" aria-label="Next month"${mo>=cur?' disabled':''}>›</button></div>
-      <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}${cells}</div>`}
+    body=`<div class="mnav"><button type="button" data-act="hm" data-v="-1" aria-label="Previous month"${mo<=min?' disabled':''}>‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}</b><button type="button" data-act="hm" data-v="1" aria-label="Next month"${mo>=cur?' disabled':''}>›</button></div>
+      <div class="cal">${[1,2,3,4,5,6,0].map(i=>WL[i]).map(d=>`<span>${d}</span>`).join('')}${cells}</div>`}
   return `<h2>Heat table</h2>${sw}<div class="card2" style="margin-top:10px">${body}${legend}${dayInfo(hs)}</div>`}
 
 function vStats(){
@@ -852,7 +1639,7 @@ function vStats(){
   const RL=[['7','Week'],['30','Month'],['365','Year'],['all','All']];
   let h=`§T§<p class="lede">${due.length?(left?`Today: ${due.length-left} of ${due.length} habits done, ${left} to go.`:`Today: all ${due.length} habits done. Great day!`):'No habits due today.'}</p>
   <div class="big"><div><b>${pc(w1)}</b><span>last 7 days${delta===null?'':` <em class="${delta>=0?'up':'dn'}">${delta>=0?'▲':'▼'} ${Math.abs(delta)}%</em> vs the 7 before`}</span></div>
-  <div><b>${perfect}</b><span>perfect days in range${run?` · ${run} in a row now`:''}</span></div><div><b>${badges}</b><span>milestones earned</span></div></div>
+  <div><b>${perfect}</b><span>perfect days in range${run?` · ${run} in a row now`:''}</span></div><button type="button" class="tile" data-act="mslist"><b>${badges}</b><span>milestones earned ›</span></button></div>
   §R§<div class="seg rng" role="group" aria-label="Range">${RL.map(([v,l])=>`<button type="button" aria-pressed="${range===v}" data-act="range" data-v="${v}">${l}</button>`).join('')}</div>
   <h2>Progress chart</h2>${chartControls(hs)}<div class="chartbox"><p class="ctip" id="cTip" aria-live="polite"></p><svg id="chart" width="100%" height="200" role="img" aria-label="Line chart of habit completion"></svg>
   <p class="leg" id="cLeg"></p></div>`;
@@ -867,7 +1654,7 @@ function vStats(){
         if(pzDay(x,k)){cls='pz';txt='⏸'}else if(!oc)cls='na';else if(sp){cls='sk';txt='❄'}else if(ok){cls='y';txt=tg>1?String(c):'✓'}else if(c>0){cls='pa';txt=c+'/'+tg}else cls=fx?'fx':i===0?'td':'no';
         if(oc&&!sp&&(!fx||ok)&&!(i===0&&!ok)){du++;tot[j][1]++;if(ok){dn++;tot[j][0]++}}
         cells+=`<td><button class="pc ${cls}" style="--c:${col}" data-act="ptog" data-id="${esc(x.id)}" data-k="${k}"${oc?'':' disabled'} aria-label="${esc(x.title)}, ${esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}))}${ok?', done':cls==='pz'?', paused':''}">${txt}</button></td>`});
-      rows+=`<tr${i===0?' class="tdr"':''}><th scope="row"><b>${i===0?'Today':i===1?'Yesterday':esc(d.toLocaleDateString(undefined,{weekday:'short'}))}</b><small>${esc(fmt(k,{day:'numeric',month:'short'}))}</small></th>${cells}<td class="pp">${du?Math.round(dn/du*100)+'%':'–'}</td></tr>`}
+      rows+=`<tr${i===0?' class="tdr"':''}><th scope="row"><b>${i===0?'Today':i===1?'Yesterday':esc(d.toLocaleDateString(window.HLOC,{weekday:'short'}))}</b><small>${esc(fmt(k,{day:'numeric',month:'short'}))}</small></th>${cells}<td class="pp">${du?Math.round(dn/du*100)+'%':'–'}</td></tr>`}
     h+=`<h2>Progress table</h2><div class="seg rng" role="group" aria-label="Days in table">${[7,14,30].map(v=>`<button type="button" aria-pressed="${tblN===v}" data-act="tbln" data-v="${v}">${v} days</button>`).join('')}</div>
     <div class="ptw"><table class="ptab"><thead><tr><th scope="col">Day</th>${hs.map(x=>`<th scope="col" title="${esc(x.title)}"><span class="dot" style="--c:${esc(listOf(x).color)}"></span>${esc(x.title)}</th>`).join('')}<th scope="col">Day %</th></tr></thead>
     <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${tot.map(([a,b])=>`<td>${b?Math.round(a/b*100)+'%':'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>
@@ -911,7 +1698,7 @@ function vStats(){
   h+=streakRanking(hs);
   h+=achievements(hs);
   if(native())h+=`<h2>Home screen widget</h2><button class="btn soft" style="width:100%;margin-top:6px" data-act="pinw">Add widget to home screen</button>`;
-  h+=`<h2>Backup</h2><button class="btn" style="width:100%;margin-top:6px" data-act="exportf">Download data file (.json)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import old data</button>${(()=>{const o=orphanIds();return o.length?`<button class="btn soft" style="width:100%;margin-top:8px" data-act="orph">Remove history of deleted items (${histCount(o)} ticks)</button>`:''})()}`;
+  h+=`<h2>Backup</h2>${native()?`<p class="ins">Saved automatically once a day to Downloads. The last 7 are kept.${lastBackup()?` Last one: <b>${esc(fmt(lastBackup()))}</b>.`:''}</p>`:''}<button class="btn" style="width:100%;margin-top:6px" data-act="exportf">Download data file (.json)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="export">Copy my data (JSON)</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="imp-open">Import old data</button>${(()=>{const o=orphanIds();return o.length?`<button class="btn soft" style="width:100%;margin-top:8px" data-act="orph">Remove history of deleted items (${histCount(o)} ticks)</button>`:''})()}`;
   chartData=chartSeries();return statsLayout(h);
 }
 function vHabit(){
@@ -929,9 +1716,10 @@ function vHabit(){
   <div class="lh" style="--c:${esc(l.color)}"><span class="dot" style="width:20px;height:20px"></span><h3>${esc(x.title)}</h3></div>
   <p class="lede">${catsOf(x).map(tag).join(' ')}${catsOf(x).length?' ':''}${esc(l.name)} · ${esc(repeatText(x))}${finished(x)?' · '+finLabel(x):(dp=>dp?` · <b>day ${dp.idx} of ${dp.total}</b>`:'')(dayProg(x,tk))}${x.time?' at '+esc(x.time):''}${x.anchor?' · after '+esc(x.anchor.replace(/^after\s+/i,'')):''}</p>
   <div class="big four"><div><b>${sk}</b><span>${u} streak</span></div><div><b>${bs}</b><span>best streak</span></div><div><b>${pc(habitRate(x,30))}</b><span>last 30 days</span></div><div><b>${tot}</b><span>days done</span></div></div>
-  <h2>Calendar</h2><div class="card2" style="--c:${esc(l.color)}"><div class="mnav"><button data-act="mon" data-v="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</b><button data-act="mon" data-v="1" aria-label="Next month">›</button></div>
-  <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}${cal}</div>
+  <h2>Calendar</h2><div class="card2" style="--c:${esc(l.color)}"><div class="mnav"><button data-act="mon" data-v="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}</b><button data-act="mon" data-v="1" aria-label="Next month">›</button></div>
+  <div class="cal">${[1,2,3,4,5,6,0].map(i=>WL[i]).map(d=>`<span>${d}</span>`).join('')}${cal}</div>
   <p class="leg"><span><i class="ly"></i>done</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>❄ frozen</span><span><i class="lz"></i>⏸ paused</span><span style="margin-left:auto">Tap a day to fix or freeze it</span></p></div>
+  ${(()=>{const ns=Object.keys(S.days).filter(k=>noteOf(x.id,k)).sort().reverse().slice(0,30);return ns.length?`<h2>Notes</h2><div class="card2">${ns.map(k=>`<div class="upr"><span><b>${esc(fmt(k,{weekday:'short',day:'numeric',month:'short'}))}</b> · <span data-notr style="overflow-wrap:anywhere">${esc(noteOf(x.id,k))}</span></span></div>`).join('')}</div>`:''})()}
   <h2>Last 12 weeks</h2><div class="card2"><div class="wkb" style="--c:${esc(l.color)}">${wk.map(w=>`<div title="${esc(w.l)}: ${pc(w.v)}"><i style="height:${w.v<0?0:Math.max(3,Math.round(w.v*100))}%"></i></div>`).join('')}</div><p class="leg"><span>${esc(wk[0].l)}</span><span style="margin-left:auto">this week</span></p></div>
   ${isFlex(x)?'':`<h2>By weekday, last 90 days</h2><div class="card2">${bars(wdays.map(w=>({...w,c:l.color})))}</div>`}
   <h2>Habit journey</h2><div class="card2" style="--c:${esc(l.color)}"><div class="jr" style="margin-top:0"><span>${tot>=FORMED?'Habit formed!':`${tot} of ${FORMED} days`}</span><span>${nx?`next milestone: ${nx} ${unitW(x,nx)}`:'top of the ladder'}</span></div><span class="pb"><i style="width:${Math.min(100,Math.round(tot/FORMED*100))}%"></i></span>
@@ -1051,7 +1839,7 @@ function drawEditor(){
   ${!H?`<div class="lb">When</div><div class="seg">${[['0','On a date'],['1','No date (someday)']].map(([v,t])=>`<button type="button" aria-pressed="${String(+e.nodate)===v}" data-act="nodate" data-v="${v}">${t}</button>`).join('')}</div>`:''}
   ${nd?'':`<label for="eTime">Time</label><div class="inl"><input type="time" id="eTime" value="${esc(e.time)}">${e.time?'<button type="button" class="ghost" data-act="notime">No time</button>':''}</div>
   <label for="eRem">Reminder</label><select id="eRem"${e.time?'':' disabled'}>${Object.entries(REM).map(([v,t])=>`<option value="${v}"${e.remind===v?' selected':''}>${t}</option>`).join('')}</select>
-  <p class="hint">${e.time?'Saved now; notifications will work once this becomes a real app.':'Set a time first to add a reminder.'}</p>
+  <p class="hint">${e.time?'Saved, but the app does not send notifications yet.':'Set a time first to add a reminder.'}</p>
   <div class="box">
     <label for="eUnit">Repeats</label>
     <div class="inl">${rep&&r.unit!=='flex'?`<span>Every</span><input type="number" id="eEvery" min="1" max="99" value="${esc(r.every)}" aria-label="Repeat interval">`:''}
@@ -1124,6 +1912,7 @@ function drawMenu(){
   items.push(['m-edit','Edit']);
   if(k&&!o)items.push(['m-skip',isH(it)?(skipped(it,k)?'Unfreeze this day':'❄ Freeze this day'):(skipped(it,k)?'Undo skip':'Skip this day'),k===t?'today':fmt(k,{day:'numeric',month:'short'})]);
   if(o&&!isH(it)){if(it.start!==t)items.push(['m-today','Move to today']);items.push(['m-tom','Move to tomorrow']);if(it.start)items.push(['m-some','Move to someday','no date'])}
+  items.push(['m-note','📝 Daily note',noteOf(it.id,k||t)?'written':'']);
   items.push(['m-dup','Duplicate']);
   {const r=it.repeat||{};if(!o&&!it.stop&&(r.end==='after'||(r.end==='on'&&r.until)))items.push(['m-ext','Extend',finished(it)?'finished':r.end==='after'?(r.count||1)+' times':'until '+fmt(r.until,{day:'numeric',month:'short'})])}
   if(isH(it)&&!o){if(it.stop)items.push(['m-restart','▶ Restart habit','ended']);
@@ -1136,7 +1925,7 @@ function drawMenu(){
   if(!M.arm)items.push(['m-del','Delete','','red']);
   $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3><p style="margin:0 0 8px;color:var(--mut);font-size:14px">${esc(listOf(it).name)} · ${esc(repeatText(it))}${it.time?' at '+esc(it.time):''}</p>`+
    items.map(([a,tx,sm,c])=>`<button class="mi${c?' '+c:''}" role="menuitem" data-act="${a}">${esc(tx)}${sm?`<small>${esc(sm)}</small>`:''}</button>`+
-     (a==='m-ext'&&M.ext?extPanel(it):'')+(a==='m-pfrom'&&M.pf?pausePanel(it):'')+(a==='m-rfrom'&&M.rf?resumePanel(it):'')+(a==='m-cats'&&M.cats?[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>{const on=c.id?catIds(it).includes(c.id):!catIds(it).length;return `<button class="mi sub" role="menuitemcheckbox" aria-checked="${on}" data-act="m-cv" data-c="${esc(c.id)}">${c.id?tag(c):'None'}<small>${on?'✓':''}</small></button>`}).join(''):'')+(a==='m-lists'&&M.lists?lists().map(l=>`<button class="mi sub" role="menuitem" data-act="m-mv" data-l="${esc(l.id)}"><span class="dot" style="--c:${esc(l.color)};margin-right:10px"></span>${esc(l.name)}${l.id===it.list?'<small>current</small>':''}</button>`).join(''):'')).join('')+
+     (a==='m-ext'&&M.ext?extPanel(it):'')+(a==='m-note'&&M.note?notePanel(it,k||t):'')+(a==='m-pfrom'&&M.pf?pausePanel(it):'')+(a==='m-rfrom'&&M.rf?resumePanel(it):'')+(a==='m-cats'&&M.cats?[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>{const on=c.id?catIds(it).includes(c.id):!catIds(it).length;return `<button class="mi sub" role="menuitemcheckbox" aria-checked="${on}" data-act="m-cv" data-c="${esc(c.id)}">${c.id?tag(c):'None'}<small>${on?'✓':''}</small></button>`}).join(''):'')+(a==='m-lists'&&M.lists?lists().map(l=>`<button class="mi sub" role="menuitem" data-act="m-mv" data-l="${esc(l.id)}"><span class="dot" style="--c:${esc(l.color)};margin-right:10px"></span>${esc(l.name)}${l.id===it.list?'<small>current</small>':''}</button>`).join(''):'')).join('')+
    (M.arm?delChoices('m-d').replace('${KIND}',isH(it)?'habit':'task'):'')+`<button class="btn soft" style="width:100%;margin-top:14px" data-act="m-close">Close</button>`;
 }
 
@@ -1149,6 +1938,9 @@ const bulkPick=id=>`<div style="margin:4px 0 6px"><label class="lb" for="${id}">
 const bulkFrom=()=>bulkDate&&bulkDate!==todayK()?bulkDate:'';
 const bulkWhen=()=>bulkFrom()?' from '+fmt(bulkFrom(),{day:'numeric',month:'short'}):'';
 document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('bulkd'))bulkDate=ev.target.value});
+const noteBox=v=>`<textarea id="mNote" maxlength="300" placeholder="Why you missed it, or how it went" aria-label="Daily note" class="fin2" style="min-height:70px">${esc(v)}</textarea>`;
+function notePanel(it,k){const d=M.nd||k;return `<div class="ext"><label class="lb" for="mND">Note for</label><input type="date" id="mND" class="fin2" max="${todayK()}" value="${esc(d)}"><div style="margin-top:8px">${noteBox(noteOf(it.id,d))}</div><button class="btn sun" data-act="m-nsave" style="width:100%;margin-top:10px">Save note</button></div>`}
+document.addEventListener('change',ev=>{if(ev.target.id==='mND'&&M){M.nd=ev.target.value||todayK();const x=$('#mNote');if(x)x.value=noteOf(M.id,M.nd)}});
 function resumePanel(it){const p=openPause(it),v=p[1]?key(addD(parse(p[1]),1)):todayK();return `<div class="ext"><label class="lb" for="mRD">Resume from</label><div class="inl"><input type="date" id="mRD" min="${esc(p[0])}" value="${v}"></div>
     <p class="hint">A later date keeps it paused until then. An earlier date turns the days since it into normal days.</p><button class="btn sun" data-act="m-rgo" style="width:100%;margin-top:10px">▶ Resume</button></div>`}
 function pausePanel(it){return `<div class="ext"><label class="lb" for="mPD">Pause from</label><div class="inl"><input type="date" id="mPD" min="${esc(it.start)}" value="${it.start>todayK()?esc(it.start):todayK()}"></div>
@@ -1223,7 +2015,8 @@ function impPlan(j){const ok=k=>/^[\w-]{1,64}$/.test(k),ops=[],cnt={lists:0,cats
   for(const[k,v]of Object.entries(od)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!v||typeof v!=='object')continue;const cur=S.days[k]||{},h={...(cur.h||{})},sk={...(cur.s||{})};let ch=false;
     for(const[id,n]of Object.entries(v.h||{}))if(ok(id)&&+n>(+h[id]||0)){h[id]=+n;ch=true}
     for(const id of Object.keys(v.s||{}))if(ok(id)&&!sk[id]&&!h[id]){sk[id]=1;ch=true}
-    if(ch){ops.push({c:'days',k,v:{...cur,h,s:sk}});cnt.days++}}
+    const nt={...(cur.n||{})};for(const[id,x]of Object.entries(v.n||{}))if(ok(id)&&typeof x==='string'&&!nt[id]){nt[id]=x.slice(0,300);ch=true}
+    if(ch){ops.push({c:'days',k,v:{...cur,h,s:sk,n:nt}});cnt.days++}}
   return {ops,...cnt}}
 function impPreview(){const pEl=$('#impP'),e=$('#impE');if(!pEl)return;e.textContent='';const v=$('#impT').value.trim();if(!v){pEl.textContent='';return}
   const j=impParse(v);if(typeof j==='string'){pEl.textContent='';e.textContent=j;return}const p=impPlan(j);
@@ -1236,13 +2029,13 @@ document.addEventListener('change',ev=>{if(ev.target.id!=='impF')return;const f=
 /* ---------- delete with or without history ---------- */
 function histCount(ids){const set=new Set(ids);let n=0;for(const d of Object.values(S.days)){for(const id of Object.keys((d&&d.h)||{}))if(set.has(id))n++;for(const id of Object.keys((d&&d.s)||{}))if(set.has(id))n++}return n}
 function purgeHistory(ids){const set=new Set(ids);let n=0;
-  for(const[k,d]of Object.entries(S.days)){if(!d)continue;const h={...(d.h||{})},sk={...(d.s||{})};let ch=false;
-    for(const id of set){if(id in h){delete h[id];ch=true;n++}if(id in sk){delete sk[id];ch=true;n++}}
-    if(ch)write('days',k,Object.keys(h).length||Object.keys(sk).length?{...d,h,s:sk}:null,1)}return n}
+  for(const[k,d]of Object.entries(S.days)){if(!d)continue;const h={...(d.h||{})},sk={...(d.s||{})},nt={...(d.n||{})};let ch=false;
+    for(const id of set){if(id in h){delete h[id];ch=true;n++}if(id in sk){delete sk[id];ch=true;n++}if(id in nt){delete nt[id];ch=true}}
+    if(ch)write('days',k,Object.keys(h).length||Object.keys(sk).length||Object.keys(nt).length?{...d,h,s:sk,n:nt}:null,1)}return n}
 function deleteItem(id,withHist){const t=(S.items[id]||{}).title||'';write('items',id,null,1);const n=withHist?purgeHistory([id]):0;render();
   toast(withHist?`Deleted "${t}" and ${plural(n,'day')} of its history`:`Deleted "${t}". Its history is kept`)}
-const orphanIds=()=>{const ids=new Set();for(const d of Object.values(S.days)){for(const id of Object.keys((d&&d.h)||{}))if(!S.items[id])ids.add(id);for(const id of Object.keys((d&&d.s)||{}))if(!S.items[id])ids.add(id)}return [...ids]};
-const delChoices=(p)=>`<div class="delc"><p>Delete this ${'${KIND}'}?</p><button type="button" class="btn soft" data-act="${p}-keep">Delete, keep its history</button><button type="button" class="btn red" data-act="${p}-all">Delete it and all its history</button><small>"All its history" also removes its ticks from every chart, the progress table, backups (JSON) and your synced Google Sheet. This can't be undone.</small><button type="button" class="ghost" data-act="${p}-no">Cancel</button></div>`;
+const orphanIds=()=>{const ids=new Set();for(const d of Object.values(S.days)){for(const id of Object.keys((d&&d.h)||{}))if(!S.items[id])ids.add(id);for(const id of Object.keys((d&&d.s)||{}))if(!S.items[id])ids.add(id);for(const id of Object.keys((d&&d.n)||{}))if(!S.items[id])ids.add(id)}return [...ids]};
+const delChoices=(p)=>`<div class="delc"><p>Delete this ${'${KIND}'}?</p><button type="button" class="btn soft" data-act="${p}-keep">Delete, keep its history</button><button type="button" class="btn red" data-act="${p}-all">Delete it and all its history</button><small>"All its history" also removes its ticks from every chart, the progress table and backups (JSON). This can't be undone.</small><button type="button" class="ghost" data-act="${p}-no">Cancel</button></div>`;
 
 /* ---------- freeze a missed day: keeps the streak, doesn't add to it ---------- */
 let FZ=null;
@@ -1254,11 +2047,13 @@ function dayAction(id,k){const it={...S.items[id],id};if(!S.items[id])return;con
     <button type="button" class="btn sun" data-act="fz-done">Mark as done${tg>1?` (${tg}/${tg})`:''}</button>
     <button type="button" class="btn soft" data-act="${fr?'fz-un':'fz-on'}">${fr?'Unfreeze (count it as missed)':'❄ Freeze this day'}</button>
     <small>A frozen day keeps your streak alive but doesn't add to it. Up to ${MAXFZ} per week (Mon–Sun); more breaks the streak. <b>${freezesLeft(it,k)} of ${MAXFZ} left this week.</b></small></div>
+    <div style="margin-top:12px"><label class="lb" for="mNote">Daily note</label>${noteBox(noteOf(id,k))}<button class="btn soft" style="width:100%;margin-top:8px" data-act="fz-note">Save note only</button></div>
     <button class="btn soft" style="width:100%;margin-top:12px" data-act="m-close">Cancel</button>`;
   $('#msheet').classList.add('on');M={id:null,imp:1}}
 function canFreeze(id,k){const it={...S.items[id],id};if(!isH(it)||skipped(it,k))return true;if(freezesLeft(it,k)>0)return true;
   toast(`Only ${MAXFZ} freezes per week (Mon–Sun). A 4th missed day this week breaks the streak.`);return false}
-function fzAct(a){if(!FZ)return;const {id,k}=FZ;FZ=null;closeMenu();
+function fzAct(a){if(!FZ)return;const {id,k}=FZ;FZ=null;const nv=$('#mNote')?$('#mNote').value:null;closeMenu();if(nv!==null&&nv.trim()!==noteOf(id,k))setNote(id,k,nv);
+  if(a==='fz-note'){toast('Note saved');return}
   if(a==='fz-done'){const it=S.items[id];if(skipped({id},k))setSkip(id,k,false);const day={...(S.days[k]||{}),h:{...((S.days[k]||{}).h||{})}};day.h[id]=target(it);write('days',k,day);toast('Marked as done')}
   else if(a==='fz-on'){if(!canFreeze(id,k))return;setSkip(id,k,true);toast('Day frozen: your streak is safe and doesn\'t grow')}
   else if(a==='fz-un'){setSkip(id,k,false);toast('Unfrozen')}}
@@ -1381,7 +2176,7 @@ document.addEventListener('click',ev=>{
   else if(a==='hmd'){hmDay=b.dataset.k;render()}
   else if(a==='srm'){srMode=b.dataset.v;render()}
   else if(a.startsWith('ch')&&['chnew','chedit','chh','chlen','chrule','chdel','chdel0','chdel2','chsave','chhide','chagain'].includes(a))chAct(a,b);
-  else if(a==='fz-done'||a==='fz-on'||a==='fz-un')fzAct(a);
+  else if(a==='fz-done'||a==='fz-on'||a==='fz-un'||a==='fz-note')fzAct(a);
   else if(a==='fzy'){if(!canFreeze(id,b.dataset.k))return;setSkip(id,b.dataset.k,true);toast('Yesterday frozen: your streak is safe')}
   else if(a==='orph'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to remove it for good';b.classList.add('red');return}const n=purgeHistory(orphanIds());render();toast(`Removed ${n} leftover ticks of deleted habits and tasks`)}
   else if(a==='chi'){catHi=catHi===id?null:id;drawCatChart();document.querySelectorAll('[data-act=chi]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===catHi))}
@@ -1392,6 +2187,8 @@ document.addEventListener('click',ev=>{
   else if(a==='stab'){UI.tab=b.dataset.v;uiSave();render()}
   else if(a==='fold'){UI.fold[id]=!UI.fold[id];uiSave();render()}
   else if(a==='bdg'){bdSel=bdSel&&bdSel.id===id&&bdSel.m===+b.dataset.m?null:{id,m:+b.dataset.m};render()}
+  else if(a==='mslist')msOpen();
+  else if(a==='mshd'){closeMenu();detail=id;detMonth=null;view='habit';render();scrollTo(0,0)}
   else if(a==='achall'){achAll=!achAll;render()}
   else if(a==='ptcopy'){const tb=$('.ptab');if(!tb)return;const clean=c=>{const bt=c.querySelector('button');let t=(bt?bt.textContent:c.textContent).replace(/\s+/g,' ').trim();
       if(bt&&!t){t=bt.classList.contains('no')?'missed':''}if(c.tagName==='TH'&&c.querySelector('small')){t=c.querySelector('small').textContent.trim()}return t};
@@ -1477,6 +2274,8 @@ function menuAct(a,b){
   else if(a==='m-pq'){$('#mPD').value=b.dataset.v;document.querySelectorAll('[data-act=m-pq]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
   else if(a==='m-pgo'){const v=$('#mPD').value;if(!v){toast('Pick a date');return}if(v<it.start){toast('This habit starts on '+fmt(it.start,{day:'numeric',month:'short'}));return}
     pauseHabit(id,v);closeMenu();render();toast('Paused from '+fmt(v,{weekday:'short',day:'numeric',month:'short'}))}
+  else if(a==='m-note'){M.note=!M.note;drawMenu();const f=$('#mNote');f&&f.scrollIntoView&&f.scrollIntoView({block:'center'})}
+  else if(a==='m-nsave'){const d=$('#mND').value||todayK(),v=$('#mNote').value;closeMenu();setNote(id,d,v);toast(v.trim()?'Note saved':'Note removed')}
   else if(a==='m-rfrom'){M.rf=!M.rf;drawMenu()}
   else if(a==='m-rgo'){const v=$('#mRD').value;if(!v){toast('Pick a date');return}resumeHabit(id,v);closeMenu();render();toast(v>todayK()?'Will resume '+fmt(v,{weekday:'short',day:'numeric',month:'short'}):'Resumed')}
   else if(a==='m-resume'){resumeHabit(id);closeMenu();render();toast('Resumed')}
@@ -1545,6 +2344,11 @@ async function saveDataFile(){
     const u=URL.createObjectURL(new Blob([text],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('File saved: '+name);
   }catch(err){toast('The file was not saved')}
 }
+/* ---------- automatic backup: once a day in the Android app, the last 7 are kept ---------- */
+const ABK='habits-autobk';let abBusy=false;
+const lastBackup=()=>{try{return localStorage.getItem(ABK)||''}catch(e){return ''}};
+function autoBackup(){const n=native(),t=todayK();if(!n||!ready||abBusy||lastBackup()===t||!Object.keys(S.items).length)return;abBusy=true;
+  n.saveFile({name:`daily-habits-auto_${t}.json`,data:dataText(),keep:7}).then(()=>{try{localStorage.setItem(ABK,t)}catch(e){}abBusy=false;if(view==='stats'&&!editing&&!drag&&!M)render()}).catch(()=>{setTimeout(()=>{abBusy=false},600000)})}
 /* ---------- Android home screen widget: hand it the next 14 days ---------- */
 let wLast='';
 function widgetData(){

@@ -23,3 +23,7 @@ Shows today's habits and streaks; tap it to open the app. Add it from **Stats â†
 
 ## License
 MIT, see [LICENSE](LICENSE).
+
+## Updating without losing data
+
+The APK is signed with a fixed key held in the repository secret `SIGNING_KEYSTORE` (base64 of a keystore with alias `androiddebugkey`, password `android`). Keep a private copy of that key and never commit it. Without the secret, each build gets a new key and Android requires uninstalling first.
