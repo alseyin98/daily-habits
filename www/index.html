@@ -483,6 +483,8 @@ Last day|اليوم الأخير
 Skipped|متخطاة
 ❄ Frozen|❄ مجمّدة
 ⏸ Paused|⏸ معلّقة
+Not done|لم تُنجز
+✓ Done|✓ منجزة
 Missed · tap ✓ to mark done|فائتة · اضغط ✓ لتسجيلها منجزة
 Overdue · was due|متأخرة
 Due today|موعدها اليوم
@@ -1056,6 +1058,7 @@ const X=[
 [/^Tap again to delete.*$/,()=>'اضغط مرة أخرى للحذف'],
 [/^Tap again to end (\d+) habits?$/,(m,n)=>`اضغط مرة أخرى لإنهاء ${n} عادة`],
 [/^(Paused|Resumed|Ended) (\d+) habits?(?: from (.+))?$/,(m,a,n,d)=>`${a==='Paused'?'عُلّقت':a==='Resumed'?'استؤنفت':'أُنهيت'} ${n} عادة${d?' من '+(d==='the first day'?'أول يوم':d):''}`],
+[/^Paused (.+) – (.+)$/,(m,a,b)=>`معلّقة من ${one(a)??a} إلى ${one(b)??b}`],
 [/^⏸ Paused · (\d+) habits?$/,(m,n)=>`⏸ المعلّقة · ${n}`],
 [/^Paused from (.+)$/,(m,d)=>`عُلّقت من ${d}`],
 [/^Will resume (.+)$/,(m,d)=>`ستُستأنف ${d}`],
@@ -1132,7 +1135,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.38.0';
+const APP_VERSION='0.38.1';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1388,16 +1391,21 @@ function overdue(noFilter){
   }
   return out;
 }
-const pausedBox=a=>a.length?`<details class="some" id="pH" style="margin-top:4px"${openD.pH?' open':''}><summary>⏸ Paused · ${plural(a.length,'habit')}</summary><div class="rsec">${a.map(x=>`<div class="row skip" style="--c:${esc(listOf(x).color)}"><span class="dot" style="margin:0 6px"></span><button class="body" data-act="hd" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>Paused since ${esc(fmt(openPause(x)[0],{day:'numeric',month:'short'}))}${openPause(x)[1]?' · resumes '+esc(resumeOn(openPause(x))):''}</small></button><button class="ghost" data-act="hrfrom" data-id="${esc(x.id)}">Resume</button></div>`).join('')}</div></details>`:'';
+/* habits paused on the shown day, past days included: folded, closed by default, tickable */
+const pausedOn=(x,k)=>isH(x)&&((k===todayK()&&isPaused(x))||(!!x.start&&k>=x.start&&isPausedDay(x,k)&&(isFlex(x)||baseMatch(x,parse(k)))&&(!endKey(x)||k<=endKey(x))));
+const pauseText=(x,k)=>{const p=(x.pauses||[]).find(p=>k>=p[0]&&(!p[1]||k<=p[1]))||openPause(x),d=v=>esc(fmt(v,{day:'numeric',month:'short'}));if(!p)return '';
+  return p[1]&&p[1]<todayK()?`Paused ${d(p[0])} – ${d(p[1])}`:`Paused since ${d(p[0])}${p[1]?' · resumes '+esc(resumeOn(p)):''}`};
+const pausedBox=(a,k)=>a.length?`<details class="some" id="pH" style="margin-top:4px"${openD.pH?' open':''}><summary>⏸ Paused · ${plural(a.length,'habit')}</summary><div class="rsec">${a.map(x=>{const ok=complete(x,k);return `<div class="row skip" style="--c:${esc(listOf(x).color)}"><button class="chk" aria-pressed="${ok}" aria-label="Mark ${esc(x.title)} done" data-act="tog" data-id="${esc(x.id)}" data-k="${esc(k)}">${CHECK}</button><button class="body" data-act="hd" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>${ok?'<b>✓ Done</b>':'<b class="frz">Not done</b>'} · ${pauseText(x,k)}</small></button>${k===todayK()&&openPause(x)?`<button class="ghost" data-act="hrfrom" data-id="${esc(x.id)}">Resume</button>`:''}</div>`}).join('')}</div></details>`:'';
 function vToday(its){
   let h=(sel===todayK()?chSection():'')+chips()+catChips();const isT=sel===todayK(),inF=it=>(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF));
-  const hs=its.filter(isH);
+  const pz=reorder?[]:allItems().filter(x=>inF(x)&&pausedOn(x,sel));
+  const hs=its.filter(x=>isH(x)&&!(isPausedDay(x,sel)&&pz.some(y=>y.id===x.id)));
   let ts=its.filter(x=>!isH(x));
   const some=allItems().filter(it=>!isH(it)&&!it.start&&inF(it));
   const soon=isT?some.filter(it=>!it.done&&it.due&&dd(parse(todayK()),parse(it.due))<=3):[];
   ts=[...ts,...soon];
   const hd=reorder?[]:hs.filter(x=>complete(x,sel)),ha=reorder?hs:hs.filter(x=>!complete(x,sel));
-  h+=rbar()+`<details class="some" id="aH"${openD.aH===false?'':' open'}><summary>Habits${ha.length?' · '+ha.length+(sel<todayK()&&!reorder?' missed':' to do'):''}</summary>`+(hs.length?(ha.length?`<div class="rsec">${ha.map(x=>row(x)).join('')}</div>`:`<div class="empty">All habits done for this day.</div>`):`<div class="empty">No habits on this day.</div>`)+`</details>`+doneBox('dH',hd,'habit',x=>row(x))+pausedBox(isT&&!reorder?allItems().filter(x=>isH(x)&&isPaused(x)&&inF(x)):[]);
+  h+=rbar()+`<details class="some" id="aH"${openD.aH===false?'':' open'}><summary>Habits${ha.length?' · '+ha.length+(sel<todayK()&&!reorder?' missed':' to do'):''}</summary>`+(hs.length?(ha.length?`<div class="rsec">${ha.map(x=>row(x)).join('')}</div>`:`<div class="empty">All habits done for this day.</div>`):`<div class="empty">No habits on this day.</div>`)+`</details>`+doneBox('dH',hd,'habit',x=>row(x))+pausedBox(pz,sel);
   const tk00=x=>complete(x,x.start?sel:''),taN=reorder?ts.length:ts.filter(x=>!tk00(x)).length;
   h+=`<details class="some" id="aT"${openD.aT===false?'':' open'}><summary>Tasks${taN?' · '+taN+(sel<todayK()&&!reorder?' missed':' to do'):''}</summary><form class="addf" id="quick"><input id="qIn" placeholder="Quick add (tap + for date, time and more)" autocomplete="off" aria-label="New task"><button class="btn">Add</button></form>`;
   const tk0=x=>complete(x,x.start?sel:''),td=reorder?[]:ts.filter(tk0),ta=reorder?ts:ts.filter(x=>!tk0(x)),trow=x=>row(x,x.start?{}:{k:''});
