@@ -214,6 +214,7 @@ details.stier{margin-top:0}details.stier+.stier,.stier+details.stier{margin-top:
 .btn.soft{background:var(--card);color:var(--ink)}
 .empty{background:var(--card);border-radius:16px;padding:20px;text-align:center;color:var(--mut)}
 details.some{margin-top:24px}
+details.some.sec>summary::after{content:'▾';margin-inline-start:auto;padding-inline-start:12px;font-size:18px}details.some.sec:not([open])>summary::after{content:'▸'}[dir=rtl] details.some.sec:not([open])>summary::after{content:'◂'}
 details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:pointer;min-height:44px;display:flex;align-items:center}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none}
 .chips button{flex:none;border:2px solid var(--line);border-radius:999px;padding:0 14px;font-weight:700;font-size:14px;min-height:38px;display:flex;align-items:center;gap:6px}
@@ -501,6 +502,11 @@ Your lists|قوائمك
 New list|قائمة جديدة
 List name|اسم القائمة
 List colour|لون القائمة
+Category colour|لون التصنيف
+Category name|اسم التصنيف
+Delete category|حذف التصنيف
+No active habits in this category.|لا عادات نشطة في هذا التصنيف.
+No tasks in this category.|لا مهام في هذا التصنيف.
 ‹ Lists|‹ القوائم
 ‹ Stats|‹ الإحصاءات
 Back to lists|العودة إلى القوائم
@@ -883,7 +889,7 @@ Start small. After 2 steady weeks the app suggests raising it.|ابدأ صغير
 Number of times|عدد المرات
 Goal unit|وحدة الهدف
 current|الحالي
-What kind of thing each habit or task is (an item can have several). Items with none are grouped under No category. Tap one to rename, recolour or delete it. Press and hold to drag it into a new order.|نوع كل عادة أو مهمة (يمكن اختيار أكثر من تصنيف). ما لا تصنيف له يظهر تحت «بلا تصنيف». اضغط تصنيفاً لتغيير اسمه أو لونه أو حذفه، واضغط مطولاً لسحبه وترتيبه.
+What kind of thing each habit or task is (an item can have several). Items with none are grouped under No category. Tap one to open it. Press and hold to drag it into a new order.|نوع كل عادة أو مهمة (يمكن اختيار أكثر من تصنيف). ما لا تصنيف له يظهر تحت «بلا تصنيف». اضغط تصنيفاً لفتحه، واضغط مطولاً لسحبه وترتيبه.
 Your categories|تصنيفاتك
 last 7 days|آخر 7 أيام
 vs the 7 before|عن السبعة السابقة
@@ -950,7 +956,7 @@ Jump to a date|الانتقال إلى تاريخ
 const U={day:'يوم',days:'أيام',week:'أسبوع',weeks:'أسابيع',habit:'عادة',habits:'عادات',task:'مهمة',tasks:'مهام',list:'قائمة',lists:'قوائم',category:'تصنيف',categories:'تصنيفات',time:'مرة',times:'مرات'};
 const t=s=>one(s)??s;
 const X=[
-[/^(List colour|Colour): (.+)$/,(m,a,b)=>`${one(a)??a}: ${one(b)??b}`],
+[/^(List colour|Category colour|Colour): (.+)$/,(m,a,b)=>`${one(a)??a}: ${one(b)??b}`],
 [/^days? done$/,()=>'أيام منجزة'],
 [/^(\d+) in a row now$/,(m,n)=>`${n} متتالية الآن`],
 [/^(\d+) (day|week) streak$/,(m,n,w)=>`سلسلة ${n} ${U[w]}`],
@@ -1126,7 +1132,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.37.0';
+const APP_VERSION='0.38.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1302,11 +1308,11 @@ function render(){
   const its=allItems().filter(it=>occurs(it,d)&&(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF)));
   const act=its.filter(it=>!skipped(it,sel)),dn=act.filter(it=>complete(it,sel)).length,p=act.length?Math.round(dn/act.length*100):0;
   $('#arc').style.strokeDashoffset=201-201*p/100;$('#pct').textContent=p+'%';
-  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view||(view==='list'&&b.dataset.v==='lists')||(view==='habit'&&b.dataset.v==='stats')));
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view||((view==='list'||view==='cat')&&b.dataset.v==='lists')||(view==='habit'&&b.dataset.v==='stats')));
   $('.fab').style.display=view==='stats'||view==='habit'?'none':'';
   const ti=$('#qIn'),tv=ti?ti.value:'',tf=ti&&document.activeElement===ti;
   const hsc=keepScroll();
-  chartData=null;$('#main').innerHTML=(view==='today'?vToday(its):view==='lists'?vLists():view==='list'?vList():view==='habit'?vHabit():vStats())+
+  chartData=null;$('#main').innerHTML=(view==='today'?vToday(its):view==='lists'?vLists():view==='list'?vList():view==='cat'?vCat():view==='habit'?vHabit():vStats())+
     `<p class="note">${mode==='loading'?'Loading your data…':mode==='db'?'Synced to your Claude account':(window.claude?'Saved in this browser only':'Saved on this device')} · v${APP_VERSION}</p>`;
   const n2=$('#qIn');if(n2&&tv)n2.value=tv;if(n2&&tf)n2.focus();
   hsc();
@@ -1347,7 +1353,7 @@ function row(it,opts={}){
   {const cs=catsOf(it);if(cs.length)meta.push(cs.map(tag).join(' '))}
   if(!opts.inList){const nt=noteOf(it.id,k||todayK());if(nt)meta.push(`<span class="nte" data-notr>📝 ${esc(nt)}</span>`)}
   if(opts.over)meta.push((oneOff(it)?'From ':'Missed ')+esc(fmt(k,{weekday:'short',day:'numeric',month:'short'})));
-  if(filter==='all'&&!opts.inList)meta.push(esc(l.name));
+  if(opts.showList||(filter==='all'&&!opts.inList))meta.push(esc(l.name));
   if(tg>1)meta.push(`${n}/${tg}${it.unit?' '+esc(it.unit):''}`);
   if(isFlex(it))meta.push(`${weekDone(it,parse(k||todayK()))}/${it.repeat.per||1} this week`);
   if(opts.inList)meta.push(esc(repeatText(it)));
@@ -1408,8 +1414,25 @@ function vLists(){
     if(reorder)return rrow(x.id,x.name,plural(hn,'habit')+' · '+plural(c.length-hn,'task'),x.color,'list');
     return `<button class="row" data-act="open" data-id="${esc(x.id)}"><span class="dot" style="--c:${esc(x.color)};width:18px;height:18px;margin:0 6px"></span><span class="body">${esc(x.name)}<small>${plural(hn,'habit')} · ${plural(c.length-hn,'task')}</small></span><span class="ghost">Open</span></button>`}).join('')+'</div>':`<div class="empty">No lists yet. Make one for each area of your life, like Health, Work or Study.</div>`)
    +`<h2>New list</h2><form class="addf" id="newList"><input id="lIn" placeholder="List name" autocomplete="off" aria-label="List name"><button class="btn sun">Create</button></form>`
-   +`<div class="lh" style="margin-top:30px"><h3>Categories</h3></div><p style="color:var(--mut);font-size:14px;margin:6px 0 0">What kind of thing each habit or task is (an item can have several). Items with none are grouped under No category. Tap one to rename, recolour or delete it. Press and hold to drag it into a new order.</p><h2>Your categories</h2>`+'<div class="rsec">'+cats().map(c=>{const n=its.filter(i=>hasCat(i,c.id)).length;return `<button class="row lp" data-act="copen" data-id="${esc(c.id)}" data-rid="${esc(c.id)}" data-kind="cat" data-lp><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(c)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost">Edit</span></button>`}).join('')+'</div>'+(()=>{const n=its.filter(i=>hasCat(i,'none')).length;return n?`<div class="row" style="opacity:.85"><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(NOCAT)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost" style="color:var(--mut)">Automatic</span></div>`:''})()
+   +`<div class="lh" style="margin-top:30px"><h3>Categories</h3></div><p style="color:var(--mut);font-size:14px;margin:6px 0 0">What kind of thing each habit or task is (an item can have several). Items with none are grouped under No category. Tap one to open it. Press and hold to drag it into a new order.</p><h2>Your categories</h2>`+'<div class="rsec">'+cats().map(c=>{const n=its.filter(i=>hasCat(i,c.id)).length;return `<button class="row lp" data-act="copen" data-id="${esc(c.id)}" data-rid="${esc(c.id)}" data-kind="cat" data-lp><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(c)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost">Edit</span></button>`}).join('')+'</div>'+(()=>{const n=its.filter(i=>hasCat(i,'none')).length;return n?`<div class="row" style="opacity:.85"><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(NOCAT)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost" style="color:var(--mut)">Automatic</span></div>`:''})()
    +`<h2>New category</h2><form class="addf" id="newCat"><input id="cIn" placeholder="e.g. Spiritual, Creative" autocomplete="off" aria-label="Category name"><button class="btn sun">Create</button></form>`;
+}
+const fold=(id,title,n,body)=>`<details class="some sec" id="${id}"${openD[id]===false?'':' open'}><summary>${title}${n?' · '+n:''}</summary>${body}</details>`;
+function itemFolds(its,o){const act=its.filter(x=>isH(x)&&!finished(x)),fin=its.filter(x=>isH(x)&&finished(x)),tk=its.filter(x=>!isH(x)),box=(a,empty)=>a.length?`<div class="rsec">${a.map(x=>row(x,o)).join('')}</div>`:`<div class="empty">${empty}</div>`;
+  return fold('lH','Habits',act.length,box(act,o.cat?'No active habits in this category.':'No active habits in this list.'))+(fin.length?fold('lF','Finished habits',fin.length,box(fin)):'')+fold('lT','Tasks',tk.length,box(tk,o.cat?'No tasks in this category.':'No tasks in this list.'))}
+let curCat=null;
+const catHabits=id=>{const h=allItems().filter(i=>isH(i)&&!oneOff(i)&&!i.stop&&hasCat(i,id));return{run:h.filter(i=>!openPause(i)&&!finished(i)),pz:h.filter(openPause)}};
+function vCat(){
+  const c=cats().find(x=>x.id===curCat);if(!c){view='lists';return vLists()}
+  const its=allItems().filter(i=>hasCat(i,c.id)),n=its.length,{run,pz}=catHabits(c.id);
+  return `<div class="lh"><button class="ghost" data-act="view" data-v="lists" aria-label="Back to lists">‹ Lists</button></div>
+  <div class="lh"><span class="dot" style="--c:${esc(c.color)};width:20px;height:20px"></span><h3>${esc(c.name)}</h3></div>
+  <form class="addf" id="renCat" style="margin-top:14px"><input id="kIn" value="${esc(c.name)}" maxlength="30" aria-label="Category name"><button class="btn soft">Rename</button></form>
+  ${swatches(c.color,'kcol','Category colour')}
+  ${rbar()}${itemFolds(its,{inList:1,showList:1,cat:1})}
+  <div class="acts"><button class="btn soft" data-act="newIn" data-k="habit">Add habit</button><button class="btn soft" data-act="newIn" data-k="task">Add task</button></div>
+  ${run.length||pz.length?`<h2>All habits in this category</h2>${run.length?bulkPick('cPD'):''}${pz.length?resPick('cRD'):''}<div class="acts">${run.length?`<button class="btn soft" data-act="kpause">⏸ Pause all (${run.length})</button>`:''}${pz.length?`<button class="btn sun" data-act="kresume">▶ Resume all (${pz.length})</button>`:''}</div><div class="acts"><button class="btn soft" data-act="kend">${endArm===curCat?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`:''}
+  <div class="acts"><button class="del" data-act="kdel">${listArm?`Tap again to delete${n?' (its '+plural(n,'item')+' keep working)':''}`:'Delete category'}</button></div>`;
 }
 function vList(){
   const l=S.lists[curList];if(!l){view='lists';return vLists()}
@@ -1418,9 +1441,7 @@ function vList(){
   <div class="lh"><span class="dot" style="--c:${esc(l.color)};width:20px;height:20px"></span><h3>${esc(l.name)}</h3></div>
   <form class="addf" id="renList" style="margin-top:14px"><input id="rIn" value="${esc(l.name)}" aria-label="List name"><button class="btn soft">Rename</button></form>
   ${swatches(l.color,'lcol','List colour')}
-  ${rbar()}<h2>Habits</h2>${its.filter(x=>isH(x)&&!finished(x)).length?`<div class="rsec">${its.filter(x=>isH(x)&&!finished(x)).map(x=>row(x,{inList:1})).join('')}</div>`:`<div class="empty">No active habits in this list.</div>`}
-  ${its.some(finished)?`<h2>Finished habits</h2><div class="rsec">${its.filter(finished).map(x=>row(x,{inList:1})).join('')}</div>`:''}
-  <h2>Tasks</h2>${its.filter(x=>!isH(x)).length?`<div class="rsec">${its.filter(x=>!isH(x)).map(x=>row(x,{inList:1})).join('')}</div>`:`<div class="empty">No tasks in this list.</div>`}
+  ${rbar()}${itemFolds(its,{inList:1})}
   <div class="acts"><button class="btn soft" data-act="newIn" data-k="habit">Add habit</button><button class="btn soft" data-act="newIn" data-k="task">Add task</button></div>
   ${(()=>{const h=its.filter(x=>isH(x)&&!oneOff(x)&&!x.stop),run=h.filter(x=>!openPause(x)&&!finished(x)),pz=h.filter(openPause);return run.length||pz.length?`<h2>Whole list</h2>${run.length?bulkPick('lPD'):''}${pz.length?resPick('lRD'):''}<div class="acts">${run.length?`<button class="btn soft" data-act="lpause">⏸ Pause all habits (${run.length})</button>`:''}${pz.length?`<button class="btn sun" data-act="lresume">▶ Resume all (${pz.length})</button>`:''}</div>${run.length+pz.length?`<div class="acts"><button class="btn soft" data-act="lend">${endArm===curList?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`:''}`:''})()}
   <div class="acts"><button class="del" data-act="ldel">${listArm?`Tap again to delete the list${n?' and its '+n+' item'+(n>1?'s':''):''}`:'Delete list'}</button></div>`;
@@ -1970,25 +1991,6 @@ function extPanel(it){const r=it.repeat||{};
     <div class="seg">${[['+7 days',7],['+30 days',30],['+90 days',90]].map(([l,v])=>`<button type="button" data-act="m-extq" data-v="${key(addD(parse(u),v))}">${l}</button>`).join('')}</div><button class="btn sun" data-act="m-exts" style="width:100%;margin-top:10px">Extend</button></div>`}
 
 /* ---------- category editor ---------- */
-function openCat(id){bulkDate='';bulkRes='';C={id,arm:false};drawCat();$('#msheet').classList.add('on')}
-function drawCat(){const c=cats().find(x=>x.id===C.id);if(!c){closeMenu();return}const n=allItems().filter(i=>hasCat(i,c.id)).length;
-  $('#menu').innerHTML=`<h3>Edit category</h3><label class="lb" for="cName">Name</label><input type="text" id="cName" value="${esc(c.name)}" maxlength="30" style="width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px">
-  <div class="lb">Colour</div>${swatches(C.color||c.color,'c-col','Colour')}
-  ${(()=>{const h=allItems().filter(i=>isH(i)&&!oneOff(i)&&!i.stop&&hasCat(i,c.id)),run=h.filter(i=>!openPause(i)&&!finished(i)),pz=h.filter(openPause);if(!run.length&&!pz.length)return '';
-    return `<div class="lb">All habits in this category</div>${run.length?bulkPick('cPD'):''}${pz.length?resPick('cRD'):''}<div class="acts" style="margin-top:4px">${run.length?`<button type="button" class="btn soft" data-act="c-pause">⏸ Pause all (${run.length})</button>`:''}${pz.length?`<button type="button" class="btn sun" data-act="c-resume">▶ Resume all (${pz.length})</button>`:''}</div>
-    <div class="acts" style="margin-top:6px"><button type="button" class="btn soft" data-act="c-end">${C.endArm?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`})()}
-  <div class="acts"><button class="del" data-act="c-del">${C.arm?`Tap again to delete${n?' (its '+plural(n,'item')+' keep working)':''}`:'Delete'}</button><button class="btn soft" data-act="c-close">Cancel</button><button class="btn sun" data-act="c-save">Save</button></div>`}
-function catAct(a,b){if(!C)return;const c=cats().find(x=>x.id===C.id);
-  if(a==='c-close')closeMenu();
-  else if(a==='c-pause'||a==='c-resume'||a==='c-end'){
-    if(a==='c-end'&&!C.endArm){C.endArm=true;const nm=$('#cName').value;drawCat();$('#cName').value=nm;return}
-    let n=0;for(const x of allItems())if(isH(x)&&!oneOff(x)&&hasCat(x,c.id)&&(a==='c-resume'||!finished(x))){if((a==='c-pause'?i=>pauseHabit(i,bulkDate==='first'?(S.items[i]||{}).start:bulkFrom()):a==='c-resume'?i=>resumeHabit(i,bulkRes):endHabit)(x.id))n++}
-    closeMenu();render();toast(`${a==='c-pause'?'Paused':a==='c-resume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='c-pause'?bulkWhen():a==='c-resume'?resWhen():''}`)}
-  else if(a==='c-col'){C.name=$('#cName').value;C.color=b.dataset.c;drawCat();$('#cName').value=C.name}
-  else if(a==='c-save'){const nm=$('#cName').value.trim();if(!nm){toast('Give it a name');return}write('cats',C.id,{...(S.cats[C.id]||{}),name:nm,color:C.color||c.color,order:c.order});closeMenu();toast('Category saved')}
-  else if(a==='c-del'){if(!C.arm){C.arm=true;C.name=$('#cName').value;drawCat();$('#cName').value=C.name}else{if(c.def)write('cats',C.id,{hidden:true});else write('cats',C.id,null);if(catF===C.id)catF='all';closeMenu();toast('Category deleted')}}
-}
-
 /* ---------- drag to reorder ---------- */
 let drag=null;
 function saveOrder(kind,ids){
@@ -2181,7 +2183,6 @@ document.addEventListener('click',ev=>{
   if(!b){if(ev.target.id==='sheet')closeEd();else if(ev.target.id==='msheet')closeMenu();else if(ev.target.id==='cele')$('#cele').classList.remove('on');return}
   const a=b.dataset.act,id=b.dataset.id;
   if(a.startsWith('m-')){menuAct(a,b);return}
-  if(a.startsWith('c-')){catAct(a,b);return}
   if(a==='prev'||a==='next'){sel=key(addD(parse(sel),a==='prev'?-1:1));render()}
   else if(a==='today'){sel=todayK();render()}
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;endArm=null;render();scrollTo(0,0)}
@@ -2235,7 +2236,12 @@ document.addEventListener('click',ev=>{
   else if(a==='hd'){detail=id;detMonth=null;view='habit';render();scrollTo(0,0)}
   else if(a==='mon'){const m=parse(detMonth||key(new Date(new Date().getFullYear(),new Date().getMonth(),1)));detMonth=key(new Date(m.getFullYear(),m.getMonth()+ +b.dataset.v,1));render()}
   else if(a==='caltog'){dayAction(detail,b.dataset.k)}
-  else if(a==='copen')openCat(id);
+  else if(a==='copen'){curCat=id;view='cat';bulkDate='';bulkRes='';reorder=false;listArm=false;endArm=null;render();scrollTo(0,0)}
+  else if(a==='kcol'){const c=cats().find(x=>x.id===curCat);if(c)write('cats',curCat,{...(S.cats[curCat]||{}),name:c.name,color:b.dataset.c,order:c.order})}
+  else if(a==='kpause'||a==='kresume'||a==='kend'){if(a==='kend'&&endArm!==curCat){endArm=curCat;render();return}endArm=null;
+    let n=0;for(const x of allItems())if(isH(x)&&!oneOff(x)&&hasCat(x,curCat)&&(a==='kresume'||!finished(x))){if((a==='kpause'?i=>pauseHabit(i,bulkDate==='first'?(S.items[i]||{}).start:bulkFrom()):a==='kresume'?i=>resumeHabit(i,bulkRes):endHabit)(x.id))n++}
+    const m=`${a==='kpause'?'Paused':a==='kresume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='kpause'?bulkWhen():a==='kresume'?resWhen():''}`;render();toast(m)}
+  else if(a==='kdel'){if(!listArm){listArm=true;render()}else{const c=cats().find(x=>x.id===curCat);if(c&&c.def)write('cats',curCat,{hidden:true});else write('cats',curCat,null);if(catF===curCat)catF='all';listArm=false;view='lists';render();toast('Category deleted')}}
   else if(a==='cat'){syncForm();const c=b.dataset.c;if(!c)editing.cats=[];else{const i=editing.cats.indexOf(c);i<0?editing.cats.push(c):editing.cats.splice(i,1)}drawEditor()}
   else if(a==='catnew'){syncForm();editing.newCat=true;drawEditor();setTimeout(()=>$('#eNewCat')&&$('#eNewCat').focus(),30)}
   else if(a==='catadd'){syncForm();const v=($('#eNewCat')||{}).value;if(!v||!v.trim()){toast('Type a name first');return}const nid=uid();write('cats',nid,{name:v.trim(),color:COLORS[cats().length%COLORS.length],order:Date.now()});editing.cats=[...(editing.cats||[]),nid];editing.newCat=false;drawEditor()}
@@ -2257,8 +2263,8 @@ document.addEventListener('click',ev=>{
   else if(a==='lpause'||a==='lresume'||a==='lend'){if(a==='lend'&&endArm!==curList){endArm=curList;render();return}endArm=null;
     let n=0;for(const x of allItems())if(x.list===curList&&isH(x)&&!oneOff(x)&&(a==='lresume'||!finished(x))){if((a==='lpause'?i=>pauseHabit(i,bulkDate==='first'?(S.items[i]||{}).start:bulkFrom()):a==='lresume'?i=>resumeHabit(i,bulkRes):endHabit)(x.id))n++}
     render();toast(`${a==='lpause'?'Paused':a==='lresume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='lpause'?bulkWhen():a==='lresume'?resWhen():''}`)}
-  else if(a==='new')openEditor(null,null,view==='list'?curList:null);
-  else if(a==='newIn')openEditor(null,b.dataset.k,curList);
+  else if(a==='new'){openEditor(null,null,view==='list'?curList:null);if(view==='cat'){editing.cats=[curCat];drawEditor()}}
+  else if(a==='newIn'){openEditor(null,b.dataset.k,view==='cat'?null:curList);if(view==='cat'){editing.cats=[curCat];drawEditor()}}
   else if(a==='edit')openEditor(id);
   else if(a==='open'){curList=id;view='list';bulkDate='';bulkRes='';reorder=false;listArm=false;endArm=null;render();scrollTo(0,0)}
   else if(a==='lcol'){write('lists',curList,{...S.lists[curList],color:b.dataset.c})}
@@ -2314,7 +2320,7 @@ function menuAct(a,b){
   else if(a==='m-d-no'){M.arm=false;drawMenu()}
   else if(a==='m-d-keep'||a==='m-d-all'){closeMenu();deleteItem(id,a==='m-d-all')}
 }
-document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(['dH','dT','aH','aT','sTs','sTr','pH'].includes(ev.target.id))openD[ev.target.id]=ev.target.open},true);
+document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(['dH','dT','aH','aT','sTs','sTr','pH','lH','lF','lT'].includes(ev.target.id))openD[ev.target.id]=ev.target.open},true);
 document.addEventListener('change',ev=>{
   if(ev.target.id==='hcPick'){hcSel=ev.target.value;render();return}
   if(!editing||!ev.target.closest('#ed'))return;
@@ -2332,6 +2338,7 @@ document.addEventListener('submit',ev=>{
     write('items',uid(),{kind:'task',cats:catF!=='all'&&catF!=='none'?[catF]:[],cat:catF!=='all'&&catF!=='none'?catF:'',title:v,details:'',anchor:'',list,time:'',remind:'none',start:sel,due:'',missed:'carry',forgive:false,repeat:{unit:'none',every:1,days:[],per:3,end:'never',until:'',count:13},target:1,unit:'',created:new Date().toISOString(),order:Date.now()});setTimeout(()=>$('#qIn')&&$('#qIn').focus(),0)}
   else if(f==='newCat'){const v=$('#cIn').value.trim();if(!v)return;write('cats',uid(),{name:v,color:COLORS[cats().length%COLORS.length],order:Date.now()});toast('Category created')}
   else if(f==='newList'){const v=$('#lIn').value.trim();if(!v)return;write('lists',uid(),{name:v,color:COLORS[lists().length%COLORS.length],order:Date.now()});toast('List created')}
+  else if(f==='renCat'){const v=$('#kIn').value.trim(),c=cats().find(x=>x.id===curCat);if(!v||!c)return;write('cats',curCat,{...(S.cats[curCat]||{}),name:v,color:c.color,order:c.order});toast('Renamed')}
   else if(f==='renList'){const v=$('#rIn').value.trim();if(!v)return;write('lists',curList,{...S.lists[curList],name:v});toast('Renamed')}
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if($('#cele').classList.contains('on'))$('#cele').classList.remove('on');else if(M)closeMenu();else if(editing)closeEd()}});
