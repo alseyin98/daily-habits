@@ -78,15 +78,17 @@ public class HabitsWidgetService extends RemoteViewsService {
             } catch (Exception e) {
                 color = Color.parseColor("#19a35b");
             }
-            RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_row);
+            RemoteViews row = new RemoteViews(context.getPackageName(), done ? R.layout.widget_row_done : R.layout.widget_row);
             boolean habit = item.optBoolean("h", true);
-            row.setTextViewText(R.id.row_mark, done ? "\u2714" : habit ? "\u25ef" : "\u2610");
-            row.setTextColor(R.id.row_mark, color);
+            row.setImageViewResource(R.id.row_mark, done ? R.drawable.widget_check : habit ? R.drawable.widget_ring : R.drawable.widget_box);
+            row.setInt(R.id.row_mark, "setColorFilter", color);
+            row.setContentDescription(R.id.row_mark, (done ? "Undo " : "Mark done ") + item.optString("t"));
             row.setTextViewText(R.id.row_title, item.optString("t"));
             int streak = item.optInt("s");
-            row.setTextViewText(R.id.row_streak, habit && streak > 0 ? String.valueOf(streak) : "");
+            row.setTextViewText(R.id.row_streak, habit && streak > 0 ? "\uD83D\uDD25 " + streak : "");
             row.setTextColor(R.id.row_streak, color);
-            row.setOnClickFillInIntent(R.id.row_root, new Intent()
+            // only the circle ticks: a tap on the name does nothing
+            row.setOnClickFillInIntent(R.id.row_mark, new Intent()
                     .putExtra("id", item.optString("id"))
                     .putExtra("k", day)
                     .putExtra("v", !done));
@@ -100,7 +102,7 @@ public class HabitsWidgetService extends RemoteViewsService {
 
         @Override
         public int getViewTypeCount() {
-            return 2;
+            return 3;
         }
 
         @Override

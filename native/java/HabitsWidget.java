@@ -132,16 +132,19 @@ public class HabitsWidget extends AppWidgetProvider {
     private static void update(Context context, AppWidgetManager manager, int id) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_habits);
 
-        String title = "Today";
+        int done = 0, total = 0;
         String message = "Open the app to refresh";
         if (todays(context, "days") != null) {
             List<JSONObject> list = items(context);
-            int done = 0;
             for (JSONObject item : list) if (item.optBoolean("d")) done++;
-            title = "Today \u00b7 " + done + "/" + list.size();
-            message = "Nothing for today";
+            total = list.size();
+            message = "Nothing for today \uD83C\uDF3F";
         }
-        views.setTextViewText(R.id.widget_title, title);
+        views.setTextViewText(R.id.widget_title, total > 0 && done == total ? "All done \uD83C\uDF89" : "Today");
+        views.setTextViewText(R.id.widget_count, done + "/" + total);
+        views.setViewVisibility(R.id.widget_count, total > 0 ? View.VISIBLE : View.GONE);
+        views.setProgressBar(R.id.widget_progress, Math.max(1, total), done, false);
+        views.setViewVisibility(R.id.widget_progress, total > 0 ? View.VISIBLE : View.GONE);
         views.setTextViewText(R.id.widget_message, message);
 
         // challenge progress on top

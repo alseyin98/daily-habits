@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_background">#FFFFFF</color>
-    <color name="widget_text">#1F1C2C</color>
+    <color name="widget_background">#FFFFFFFF</color>
+    <color name="widget_card">#FFF4F2F8</color>
+    <color name="widget_text">#FF1C1B29</color>
+    <color name="widget_muted">#FF8A879A</color>
+    <color name="widget_track">#FFECE9F2</color>
+    <color name="widget_accent">#FFFF6A3D</color>
     <string name="widget_description">Today\'s habits, tasks and challenges</string>
 </resources>

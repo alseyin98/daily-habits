@@ -167,7 +167,7 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;border:2px dashed var(--sun);border-radius:14px;font-weight:800;color:var(--sun);cursor:pointer}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
 .delc{background:color-mix(in srgb,var(--red) 8%,var(--bg));border:2px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:16px;padding:12px;margin-top:14px;display:grid;gap:8px}
 .delc p{margin:0;font-weight:800}.delc small{color:var(--mut);font-size:12px;font-weight:600}.delc .btn{min-height:46px}.btn.red{background:var(--red);color:#fff}
-.frz{color:#3d7bff;font-weight:800}.risk .ghost{min-height:0;padding:0;font-size:14px}
+.frz{color:#3d7bff;font-weight:800}.gv{color:color-mix(in srgb,#3d7bff 65%,var(--mut));font-weight:800}.ptab button.pc.gv,.cal .cd.gv{border:2px dashed color-mix(in srgb,#3d7bff 55%,var(--line));color:color-mix(in srgb,#3d7bff 65%,var(--mut))}.risk .ghost{min-height:0;padding:0;font-size:14px}
 .chhead{display:flex;align-items:center;gap:8px}.chhead .ghost{margin-left:auto;min-height:32px}
 .chnew{display:flex;justify-content:flex-end;margin-top:6px}.chnew .ghost{min-height:36px}
 .chc{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;border-left:5px solid var(--sun);border-radius:0 16px 16px 0}
@@ -633,7 +633,7 @@ Goal amount|مقدار الهدف
 unit, e.g. glasses (optional)|الوحدة، مثلاً: أكواب (اختياري)
 Ask me to extend when it ends|اسألني عن التمديد عند الانتهاء
 Forgiving streak|سلسلة متسامحة
-One missed day won't break it. Two in a row will.|فوات يوم واحد لا يقطعها، أما يومان متتاليان فيقطعانها.
+One missed day won't break it and uses 1 of your 3 excused days each week. Two in a row will break it.|فوات يوم واحد لا يقطعها ويستهلك 1 من 3 أيام معذورة أسبوعياً، أما يومان متتاليان فيقطعانها.
 One missed week won't break it. Two in a row will.|فوات أسبوع واحد لا يقطعها، أما أسبوعان متتاليان فيقطعانها.
 Delete this habit?|حذف هذه العادة؟
 Delete this task?|حذف هذه المهمة؟
@@ -686,7 +686,9 @@ done|منجزة
 paused|معلّقة
 rest|راحة
 future|قادم
-A frozen day keeps your streak alive but doesn't add to it. Up to 3 per week (Mon–Sun); more breaks the streak.|اليوم المجمّد يحفظ سلسلتك ولا يزيدها. حتى 3 في الأسبوع (الاثنين–الأحد)، وما زاد يقطع السلسلة.
+A frozen day keeps your streak alive but doesn't add to it. Freezes and forgiven misses share 3 excused days per week (Mon–Sun).|اليوم المجمّد يحفظ سلسلتك ولا يزيدها. التجميد والأيام المسامَحة يتقاسمون 3 أيام معذورة في الأسبوع (الاثنين–الأحد).
+❄ Forgiven · tap ✓ to mark done|❄ مسامَح · اضغط ✓ لتسجيله منجزاً
+❄ forgiven|❄ مسامَح
 Challenges|التحديات
 + Start a challenge|+ ابدأ تحدياً
 Challenge|تحدٍّ
@@ -704,7 +706,7 @@ Allowed missed days per week|أيام فوات مسموحة أسبوعياً
 Missed days allowed for the whole challenge|أيام الفوات المسموحة للتحدي كله
 Missed days allowed per week (Mon–Sun)|أيام الفوات المسموحة أسبوعياً (الاثنين–الأحد)
 Frozen days don't count as missed (max 3 per week; more count as missed).|الأيام المجمّدة لا تُحسب فائتة (3 أسبوعياً كحد أقصى، وما زاد يُحسب فائتاً).
-Frozen days keep it going (max 3 per week), 1 plain miss is forgiven, and more than 3 not-done days in a row ends it.|الأيام المجمّدة تبقيه مستمراً (3 أسبوعياً)، ويُغتفر يوم فائت واحد، وأكثر من 3 أيام متتالية دون إنجاز تنهيه.
+Frozen days and forgiven misses share 3 excused days per week, 2 plain misses in a row end it, and so do more than 3 not-done days in a row.|الأيام المجمّدة تبقيه مستمراً (3 أسبوعياً)، ويُغتفر يوم فائت واحد، وأكثر من 3 أيام متتالية دون إنجاز تنهيه.
 Delete this challenge?|حذف هذا التحدي؟
 Only the challenge is removed. Its habits and their history stay.|يُحذف التحدي فقط. العادات وسجلها تبقى.
 Delete challenge|حذف التحدي
@@ -945,7 +947,7 @@ tap a name to highlight it|اضغط اسماً لإبرازه
 Saved automatically once a day to Downloads. The last 7 are kept. Last one:|تُحفظ نسخة تلقائياً مرة يومياً في التنزيلات، وتبقى آخر 7. آخرها:
 Earned|حُقق
 reminder at the time|تذكير في الوقت نفسه
-Only 3 freezes per week (Mon–Sun). A 4th missed day this week breaks the streak.|3 تجميدات فقط في الأسبوع (الاثنين–الأحد). اليوم الفائت الرابع يقطع السلسلة.
+Only 3 excused days per week (Mon–Sun). A 4th missed day this week breaks the streak.|3 أيام معذورة فقط في الأسبوع (الاثنين–الأحد). اليوم الفائت الرابع يقطع السلسلة.
 Pick a date after the current end|اختر تاريخاً بعد الانتهاء الحالي
 Unfreeze|إلغاء التجميد
 Total habit-days|مجموع أيام العادات
@@ -1043,7 +1045,8 @@ const X=[
 [/^(\d+) of (\d+) missed days left$/,(m,a,b)=>`بقي ${a} من ${b} أيام فوات`],
 [/^this week: (\d+) of (\d+) missed days used$/,(m,a,b)=>`هذا الأسبوع: استُخدم ${a} من ${b} أيام فوات`],
 [/^streak rules$/,()=>'قواعد السلسلة'],
-[/^(\d+) freezes left this week$/,(m,n)=>`بقي ${n} تجميد هذا الأسبوع`],
+[/^(\d+) excused days left this week$/,(m,n)=>`بقي ${n} أيام معذورة هذا الأسبوع`],
+[/^❄ (\d+) of (\d+) left this week$/,(m,a,b)=>`❄ بقي ${a} من ${b} هذا الأسبوع`],
 [/^(\d+) of (\d+) left this week\.$/,(m,a,b)=>`بقي ${a} من ${b} هذا الأسبوع.`],
 [/^Challenge completed$/,()=>'اكتمل التحدي'],
 [/^of (\d+) days done$/,(m,n)=>`من ${n} يوماً منجزة`],
@@ -1136,7 +1139,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.39.0';
+const APP_VERSION='0.40.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1251,27 +1254,43 @@ const noteOf=(id,k)=>(S.days[k]&&S.days[k].n&&S.days[k].n[id])||'';
 function setNote(id,k,text){const day={...(S.days[k]||{}),n:{...((S.days[k]||{}).n||{})}};const v=String(text||'').trim().slice(0,300);if(v)day.n[id]=v;else delete day.n[id];write('days',k,day)}
 const MAXGAP=3;/* more than 3 not-done days in a row (missed or frozen) breaks a streak */
 const MAXFZ=3;/* freezes allowed per calendar week (Mon–Sun) */
-function frozenRank(it,k){const m=monday(parse(k));let n=0;for(let i=0;i<7;i++){const kk=key(addD(m,i));if(kk>k)break;if(skipped(it,kk))n++}return n}
-const frozenOK=(it,k)=>!isH(it)||frozenRank(it,k)<=MAXFZ;
-const freezesLeft=(it,k)=>{const m=monday(parse(k));let n=0;for(let i=0;i<7;i++)if(skipped(it,key(addD(m,i))))n++;return Math.max(0,MAXFZ-n)};
+/* From this day, freezes and automatically forgiven misses share one allowance of 3 a week. Older days keep the old rule. */
+const BUDGET_FROM='2026-12-22';
+const weekKey=k=>key(monday(parse(k)));
+function weekSkips(it,k){const m=monday(parse(k));let n=0;for(let i=0;i<7;i++)if(skipped(it,key(addD(m,i))))n++;return n}
 const forgive=it=>isH(it)&&it.forgive!==false;
+/* one walk from the first day: current and best streak, badge dates, and which misses were forgiven */
+function runs(it){
+  const m0='rn'+it.id;if(m0 in memo)return memo[m0];
+  const t=new Date();t.setHours(0,0,0,0);const tk=key(t),fg=forgive(it),lad=ladder(it),limit=isH(it),rec={},given=new Set(),used={};
+  let cur=0,best=0,miss=0,gap=0;
+  for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d))continue;
+    if(skipped(it,k)){if(limit){const w=weekKey(k);used[w]=(used[w]||0)+1;if(used[w]>MAXFZ){cur=0;miss=0;continue}}if(++gap>MAXGAP){cur=0;miss=0}continue}
+    if(complete(it,k)){cur++;miss=0;gap=0;best=Math.max(best,cur);if(lad.includes(cur)&&!rec[cur])rec[cur]=k;continue}
+    if(k===tk)continue;
+    if(!fg||++miss>=2||++gap>MAXGAP){cur=0;continue}
+    if(k>=BUDGET_FROM&&cur>0){const w=weekKey(k);if((used[w]||0)>=MAXFZ){cur=0;continue}used[w]=(used[w]||0)+1;given.add(k)}}
+  return memo[m0]={cur,best,rec,given,used};
+}
+const forgivenDay=(it,k)=>!!it.start&&!oneOff(it)&&!isFlex(it)&&runs(it).given.has(k);
+const excusedUsed=(it,k)=>{const w=weekKey(k);let g=0;if(it.start&&!oneOff(it)&&!isFlex(it))for(const x of runs(it).given)if(weekKey(x)===w)g++;return weekSkips(it,k)+g};
+const freezesLeft=(it,k)=>Math.max(0,MAXFZ-excusedUsed(it,k));
 function weekDone(it,d){const m=monday(d);let n=0;for(let i=0;i<7;i++)if(complete(it,key(addD(m,i))))n++;return n}
 function streak(it){
   if(!it.start||oneOff(it))return 0;
   const m0='st'+it.id;if(m0 in memo)return memo[m0];
+  if(!isFlex(it))return memo[m0]=runs(it).cur;
   const t=new Date();t.setHours(0,0,0,0);const fg=forgive(it);let n=0,miss=0;
-  if(isFlex(it)){const per=Math.max(1,+it.repeat.per||1);let m=monday(t);if(weekDone(it,m)>=per)n++;m=addD(m,-7);
+  {const per=Math.max(1,+it.repeat.per||1);let m=monday(t);if(weekDone(it,m)>=per)n++;m=addD(m,-7);
     for(let i=0;i<520;i++){if(key(addD(m,6))<it.start)break;if(weekDone(it,m)>=per){n++;miss=0}else if(!weekOff(it,m)){if(!fg||++miss>=2)break}m=addD(m,-7)}return memo[m0]=n}
-  let gap=0,d=t;if(occurs(it,d)&&!complete(it,key(d)))d=addD(d,-1);
-  for(let i=0;i<4000;i++){const k=key(d);if(k<it.start)break;if(occurs(it,d)){if(skipped(it,k)){if(!frozenOK(it,k)||++gap>MAXGAP)break}else if(complete(it,k)){n++;miss=0;gap=0}else if(!fg||++miss>=2||++gap>MAXGAP)break}d=addD(d,-1)}
-  return memo[m0]=n;
 }
+
 function bestStreak(it){
   if(!it.start||oneOff(it))return 0;
   const m0='bs'+it.id;if(m0 in memo)return memo[m0];
-  const t=new Date();t.setHours(0,0,0,0);const tk=key(t),fg=forgive(it);let cur=0,best=0,miss=0,gap=0;
-  if(isFlex(it)){const per=Math.max(1,+it.repeat.per||1);for(let m=monday(parse(it.start)),i=0;m<=t&&i<600;m=addD(m,7),i++){const w=weekDone(it,m);if(w>=per){cur++;miss=0;best=Math.max(best,cur)}else if(key(m)!==key(monday(t))&&!weekOff(it,m)){if(!fg||++miss>=2)cur=0}}}
-  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d))continue;if(skipped(it,k)){if(!frozenOK(it,k)||++gap>MAXGAP){cur=0;miss=0}continue}if(complete(it,k)){cur++;miss=0;gap=0;best=Math.max(best,cur)}else if(k!==tk){if(!fg||++miss>=2||++gap>MAXGAP)cur=0}}
+  if(!isFlex(it))return memo[m0]=runs(it).best;
+  const t=new Date();t.setHours(0,0,0,0);const fg=forgive(it);let cur=0,best=0,miss=0;
+  const per=Math.max(1,+it.repeat.per||1);for(let m=monday(parse(it.start)),i=0;m<=t&&i<600;m=addD(m,7),i++){const w=weekDone(it,m);if(w>=per){cur++;miss=0;best=Math.max(best,cur)}else if(key(m)!==key(monday(t))&&!weekOff(it,m)){if(!fg||++miss>=2)cur=0}}
   return memo[m0]=Math.max(best,streak(it));
 }
 const totalDone=it=>Object.keys(S.days).filter(k=>k>=(it.start||'')&&complete(it,k)).length;
@@ -1354,7 +1373,8 @@ function row(it,opts={}){
   if(finished(it))meta.push(finLabel(it));else{const dp=dayProg(it,opts.inList?todayK():k);if(dp)meta.push(`<b class="pd">${dp.idx}/${dp.total}</b>`)}
   if(openPause(it)){if(!isPaused(it))meta.push(`<b class="frz">⏸ Pauses from ${esc(fmt(openPause(it)[0],{day:'numeric',month:'short'}))}</b>`);else if(opts.inList)meta.push('<b class="frz">⏸ Paused</b>');if(openPause(it)[1])meta.push(`<b class="frz">▶ Resumes ${esc(resumeOn(openPause(it)))}</b>`)}
   if(sk)meta.push(isH(it)?'<b class="frz">❄ Frozen</b>':'Skipped');
-  const missedRow=!opts.inList&&!ok&&!sk&&k&&it.start&&(opts.over||k<todayK());if(missedRow)meta.unshift('<b class="msd">Missed · tap ✓ to mark done</b>');
+  const missedRow=!opts.inList&&!ok&&!sk&&k&&it.start&&(opts.over||k<todayK()),gv=missedRow&&isH(it)&&forgivenDay(it,k);if(missedRow)meta.unshift(gv?'<b class="gv">❄ Forgiven · tap ✓ to mark done</b>':'<b class="msd">Missed · tap ✓ to mark done</b>');
+  if(!opts.inList&&!opts.over&&isH(it)&&forgive(it)&&!isFlex(it)&&!oneOff(it)&&!finished(it)){const u=excusedUsed(it,k||todayK());if(u)meta.push(`<b class="gv">❄ ${Math.max(0,MAXFZ-u)} of ${MAXFZ} left this week</b>`)}
   {const cs=catsOf(it);if(cs.length)meta.push(cs.map(tag).join(' '))}
   if(!opts.inList){const nt=noteOf(it.id,k||todayK());if(nt)meta.push(`<span class="nte" data-notr>📝 ${esc(nt)}</span>`)}
   if(opts.over)meta.push((oneOff(it)?'From ':'Missed ')+esc(fmt(k,{weekday:'short',day:'numeric',month:'short'})));
@@ -1369,7 +1389,7 @@ function row(it,opts={}){
   const du=!isH(it)?dueText(it):'';if(du)meta.push(du);
   const sub=isH(it)&&it.anchor?'After '+esc(it.anchor.replace(/^after\s+/i,'')):(it.details?esc(it.details):'');
   const big=isH(it)&&!oneOff(it)&&!opts.inList&&!opts.over;if(big&&it.time)meta.unshift(`<b class="tm">${esc(it.time)}</b>`);
-  let h=`<div class="row${tg>1&&!opts.inList&&!sk?' stp':''}${ok&&!opts.inList?' done':''}${sk?' skip':''}${missedRow?' missed':''}" style="--c:${esc(l.color)}">
+  let h=`<div class="row${tg>1&&!opts.inList&&!sk?' stp':''}${ok&&!opts.inList?' done':''}${sk?' skip':''}${missedRow&&!gv?' missed':''}" style="--c:${esc(l.color)}">
   ${opts.inList?`<span class="dot" style="margin:0 6px"></span>`:`<button class="chk${isH(it)?'':' sqr'}${!ok&&n>0?' part':''}" aria-pressed="${ok}" aria-label="Mark ${esc(it.title)} done" data-act="tog" data-id="${esc(it.id)}" data-k="${esc(k)}">${CHECK}</button>`}
   <button class="body" data-act="edit" data-id="${esc(it.id)}"><span>${esc(it.title)}</span>${sub?`<em>${sub}</em>`:''}<small>${meta.join(' · ')}</small>${bar}</button>
   ${it.time&&!big?`<span class="tm">${esc(it.time)}</span>`:''}
@@ -1484,12 +1504,11 @@ function statsLayout(h){
 /* ---------- milestone details: when each badge was first earned (never repeated) ---------- */
 function badgeLog(it){
   if(!it.start||oneOff(it))return {};const m0='bl'+it.id;if(m0 in memo)return memo[m0];
-  const t=parse(todayK()),tk=key(t),fg=forgive(it),lad=ladder(it),rec={};let cur=0,miss=0,gap=0;
-  if(isFlex(it)){const per=Math.max(1,+it.repeat.per||1);
+  if(!isFlex(it))return memo[m0]=runs(it).rec;
+  const t=parse(todayK()),fg=forgive(it),lad=ladder(it),rec={};let cur=0,miss=0;
+  {const per=Math.max(1,+it.repeat.per||1);
     for(let m=monday(parse(it.start)),i=0;m<=t&&i<600;m=addD(m,7),i++){let n=0,hit=null;for(let j=0;j<7;j++){const d=addD(m,j);if(d>t)break;if(complete(it,key(d))&&++n===per)hit=key(d)}
       if(hit){cur++;miss=0;if(lad.includes(cur)&&!rec[cur])rec[cur]=hit}else if(key(m)!==key(monday(t))&&!weekOff(it,m)){if(!fg||++miss>=2)cur=0}}}
-  else for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d))continue;if(skipped(it,k)){if(!frozenOK(it,k)||++gap>MAXGAP){cur=0;miss=0}continue}
-    if(complete(it,k)){cur++;miss=0;gap=0;if(lad.includes(cur)&&!rec[cur])rec[cur]=k}else if(k!==tk){if(!fg||++miss>=2||++gap>MAXGAP)cur=0}}
   return memo[m0]=rec;
 }
 let bdSel=null,achAll=false,wkMode='7';
@@ -1695,14 +1714,14 @@ function vStats(){
     for(let i=0;i<N;i++){const d=addD(t,-i),k=key(d);let dn=0,du=0,cells='';
       hs.forEach((x,j)=>{const col=esc(listOf(x).color),before=k<x.start,fx=isFlex(x),oc=!before&&(fx?!isOff(x,k)||complete(x,k):occurs(x,d)),sp=oc&&skipped(x,k),c=count(x.id,k),tg=target(x),ok=c>=tg;
         let cls,txt='';
-        if(pzDay(x,k)){cls='pz';txt='⏸'}else if(!oc)cls='na';else if(sp){cls='sk';txt='❄'}else if(ok){cls='y';txt=tg>1?String(c):'✓'}else if(c>0){cls='pa';txt=c+'/'+tg}else cls=fx?'fx':i===0?'td':'no';
+        if(pzDay(x,k)){cls='pz';txt='⏸'}else if(!oc)cls='na';else if(sp){cls='sk';txt='❄'}else if(ok){cls='y';txt=tg>1?String(c):'✓'}else if(c>0){cls='pa';txt=c+'/'+tg}else if(forgivenDay(x,k)){cls='gv';txt='❄'}else cls=fx?'fx':i===0?'td':'no';
         if(oc&&!sp&&(!fx||ok)&&!(i===0&&!ok)){du++;tot[j][1]++;if(ok){dn++;tot[j][0]++}}
         cells+=`<td><button class="pc ${cls}" style="--c:${col}" data-act="ptog" data-id="${esc(x.id)}" data-k="${k}"${oc?'':' disabled'} aria-label="${esc(x.title)}, ${esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}))}${ok?', done':cls==='pz'?', paused':''}">${txt}</button></td>`});
       rows+=`<tr${i===0?' class="tdr"':''}><th scope="row"><b>${i===0?'Today':i===1?'Yesterday':esc(d.toLocaleDateString(window.HLOC,{weekday:'short'}))}</b><small>${esc(fmt(k,{day:'numeric',month:'short'}))}</small></th>${cells}<td class="pp">${du?Math.round(dn/du*100)+'%':'–'}</td></tr>`}
     h+=`<h2>Progress table</h2><div class="seg rng" role="group" aria-label="Days in table">${[7,14,30].map(v=>`<button type="button" aria-pressed="${tblN===v}" data-act="tbln" data-v="${v}">${v} days</button>`).join('')}</div>
     <div class="ptw"><table class="ptab"><thead><tr><th scope="col">Day</th>${hs.map(x=>`<th scope="col" title="${esc(x.title)}"><span class="dot" style="--c:${esc(listOf(x).color)}"></span>${esc(x.title)}</th>`).join('')}<th scope="col">Day %</th></tr></thead>
     <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${tot.map(([a,b])=>`<td>${b?Math.round(a/b*100)+'%':'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>
-    <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lz"></i>⏸ paused</span><span><i class="lk"></i>❄ frozen</span><span style="margin-left:auto">Tap a cell to tick, untick or freeze</span></p>
+    <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lz"></i>⏸ paused</span><span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span><span style="margin-left:auto">Tap a cell to tick, untick or freeze</span></p>
     <button class="btn soft" style="width:100%;margin-top:10px" data-act="ptcopy">Copy table for Google Sheets</button>`}
   }}
   // patterns
@@ -1750,7 +1769,7 @@ function vHabit(){
   const x={...x0,id:detail},t=parse(todayK()),tk=todayK(),l=listOf(x),c=catOf(x),sk=streak(x),bs=bestStreak(x),tot=totalDone(x),u=isFlex(x)?'week':'day';
   const mo=detMonth||key(new Date(t.getFullYear(),t.getMonth(),1)),m=parse(mo),first=monday(m),last=new Date(m.getFullYear(),m.getMonth()+1,0);
   let cal='';for(let d=first;d<=last||d.getDay()!==1;d=addD(d,1)){const k=key(d),inM=d.getMonth()===m.getMonth(),fut=d>t,oc=occurs(x,d),sp=skipped(x,k),cp=complete(x,k),part=!cp&&count(x.id,k)>0;
-    const pz=inM&&pzDay(x,k),cls=!inM?'out':pz?'pz':fut?'fut':cp?'y':sp?'sk':part?'pt':oc||(isFlex(x)&&!isOff(x,k))?(k<x.start?'':'no'):'';
+    const pz=inM&&pzDay(x,k),cls=!inM?'out':pz?'pz':fut?'fut':cp?'y':sp?'sk':part?'pt':forgivenDay(x,k)?'gv':oc||(isFlex(x)&&!isOff(x,k))?(k<x.start?'':'no'):'';
     cal+=`<button type="button" class="cd ${cls}${k===tk?' td':''}" ${!inM||fut||pz||k<x.start?'disabled':''} data-act="caltog" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${cp?', done':''}">${d.getDate()}</button>`}
   const wk=[];for(let i=11;i>=0;i--){const ms=addD(monday(t),-7*i);let s=0,cn=0;for(let j=0;j<7;j++){const d=addD(ms,j),k=key(d);if(d>t||k<x.start)continue;if(isFlex(x)){if(complete(x,k))cn++;continue}if(occurs(x,d)&&!skipped(x,k)){s++;if(complete(x,k))cn++}}
     if(isFlex(x))s=key(addD(ms,6))<x.start?0:Math.max(1,+x.repeat.per||1);wk.push({l:fmt(key(ms),{day:'numeric',month:'short'}),v:s?Math.min(1,cn/s):-1})}
@@ -1762,7 +1781,7 @@ function vHabit(){
   <div class="big four"><div><b>${sk}</b><span>${u} streak</span></div><div><b>${bs}</b><span>best streak</span></div><div><b>${pc(habitRate(x,30))}</b><span>last 30 days</span></div><div><b>${tot}</b><span>days done</span></div></div>
   <h2>Calendar</h2><div class="card2" style="--c:${esc(l.color)}"><div class="mnav"><button data-act="mon" data-v="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}</b><button data-act="mon" data-v="1" aria-label="Next month">›</button></div>
   <div class="cal">${[1,2,3,4,5,6,0].map(i=>WL[i]).map(d=>`<span>${d}</span>`).join('')}${cal}</div>
-  <p class="leg"><span><i class="ly"></i>done</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>❄ frozen</span><span><i class="lz"></i>⏸ paused</span><span style="margin-left:auto">Tap a day to fix or freeze it</span></p></div>
+  <p class="leg"><span><i class="ly"></i>done</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span><span><i class="lz"></i>⏸ paused</span><span style="margin-left:auto">Tap a day to fix or freeze it</span></p></div>
   ${(()=>{const ns=Object.keys(S.days).filter(k=>noteOf(x.id,k)).sort().reverse().slice(0,30);return ns.length?`<h2>Notes</h2><div class="card2">${ns.map(k=>`<div class="upr"><span><b>${esc(fmt(k,{weekday:'short',day:'numeric',month:'short'}))}</b> · <span data-notr style="overflow-wrap:anywhere">${esc(noteOf(x.id,k))}</span></span></div>`).join('')}</div>`:''})()}
   <h2>Last 12 weeks</h2><div class="card2"><div class="wkb" style="--c:${esc(l.color)}">${wk.map(w=>`<div title="${esc(w.l)}: ${pc(w.v)}"><i style="height:${w.v<0?0:Math.max(3,Math.round(w.v*100))}%"></i></div>`).join('')}</div><p class="leg"><span>${esc(wk[0].l)}</span><span style="margin-left:auto">this week</span></p></div>
   ${isFlex(x)?'':`<h2>By weekday, last 90 days</h2><div class="card2">${bars(wdays.map(w=>({...w,c:l.color})))}</div>`}
@@ -1901,7 +1920,7 @@ function drawEditor(){
   ${!H&&!nd?`<div class="lb">If I miss it</div><div class="seg">${[['carry','Carry over until done'],['let','Let it go']].map(([v,t])=>`<button type="button" aria-pressed="${e.missed===v}" data-act="missed" data-v="${v}">${t}</button>`).join('')}</div>`:''}
   ${H?`<label>Daily goal</label><div class="two"><input type="number" id="eTg" min="1" max="999" value="${esc(e.target||1)}" aria-label="Goal amount"><input type="text" id="eGU" value="${esc(e.unit)}" placeholder="unit, e.g. glasses (optional)" aria-label="Goal unit"></div><p class="hint">Start small. After 2 steady weeks the app suggests raising it.</p>
   ${(r.unit!=='none'&&(r.end==='after'||r.end==='on'))?`<label class="tick"><input type="checkbox" id="eAsk"${e.noExtAsk?'':' checked'}><span>Ask me to extend when it ends<small>Shows the "Keep going?" choices when you tick the last day. "Let it finish" turns this off.</small></span></label>`:''}
-  <label class="tick"><input type="checkbox" id="eFg"${e.forgive!==false?' checked':''}><span>Forgiving streak<small>One missed ${r.unit==='flex'?'week':'day'} won't break it. Two in a row will.</small></span></label>`:''}
+  <label class="tick"><input type="checkbox" id="eFg"${e.forgive!==false?' checked':''}><span>Forgiving streak<small>${r.unit==='flex'?"One missed week won't break it. Two in a row will.":"One missed day won't break it and uses 1 of your 3 excused days each week. Two in a row will break it."}</small></span></label>`:''}
   ${e.id&&delArm?delChoices('e-d').replace('${KIND}',H?'habit':'task'):''}
   <div class="acts">${e.id&&!delArm?`<button type="button" class="del" data-act="idel">Delete</button>`:''}<button type="button" class="btn soft" data-act="close">Cancel</button><button class="btn sun">Save</button></div>`;
 }
@@ -2078,12 +2097,12 @@ function dayAction(id,k){const it={...S.items[id],id};if(!S.items[id])return;con
     <div class="delc" style="border-color:var(--line);background:var(--card)">
     <button type="button" class="btn sun" data-act="fz-done">Mark as done${tg>1?` (${tg}/${tg})`:''}</button>
     <button type="button" class="btn soft" data-act="${fr?'fz-un':'fz-on'}">${fr?'Unfreeze (count it as missed)':'❄ Freeze this day'}</button>
-    <small>A frozen day keeps your streak alive but doesn't add to it. Up to ${MAXFZ} per week (Mon–Sun); more breaks the streak. <b>${freezesLeft(it,k)} of ${MAXFZ} left this week.</b></small></div>
+    <small>A frozen day keeps your streak alive but doesn't add to it. Freezes and forgiven misses share ${MAXFZ} excused days per week (Mon–Sun). <b>${freezesLeft(it,k)} of ${MAXFZ} left this week.</b></small></div>
     <div style="margin-top:12px"><label class="lb" for="mNote">Daily note</label>${noteBox(noteOf(id,k))}<button class="btn soft" style="width:100%;margin-top:8px" data-act="fz-note">Save note only</button></div>
     <button class="btn soft" style="width:100%;margin-top:12px" data-act="m-close">Cancel</button>`;
   $('#msheet').classList.add('on');M={id:null,imp:1}}
-function canFreeze(id,k){const it={...S.items[id],id};if(!isH(it)||skipped(it,k))return true;if(freezesLeft(it,k)>0)return true;
-  toast(`Only ${MAXFZ} freezes per week (Mon–Sun). A 4th missed day this week breaks the streak.`);return false}
+function canFreeze(id,k){const it={...S.items[id],id};if(!isH(it)||skipped(it,k))return true;if(freezesLeft(it,k)>0||forgivenDay(it,k))return true;
+  toast(`Only ${MAXFZ} excused days per week (Mon–Sun). A 4th missed day this week breaks the streak.`);return false}
 function fzAct(a){if(!FZ)return;const {id,k}=FZ;FZ=null;const nv=$('#mNote')?$('#mNote').value:null;closeMenu();if(nv!==null&&nv.trim()!==noteOf(id,k))setNote(id,k,nv);
   if(a==='fz-note'){toast('Note saved');return}
   if(a==='fz-done'){const it=S.items[id];if(skipped({id},k))setSkip(id,k,false);const day={...(S.days[k]||{}),h:{...((S.days[k]||{}).h||{})}};day.h[id]=target(it);write('days',k,day);toast('Marked as done')}
@@ -2112,7 +2131,7 @@ function chEval(c){
     if(st==='frozen'){gap++;if(c.rule==='streak'&&gap>MAXGAP){state='lost';failK=k;break}continue}
     /* missed */
     used++;wkM[wk]=(wkM[wk]||0)+1;gap++;
-    if(c.rule==='streak'){if(++plain>=2||gap>MAXGAP){state='lost';failK=k;break}}
+    if(c.rule==='streak'){if(++plain>=2||gap>MAXGAP||(k>=BUDGET_FROM&&(wkF[wk]=(wkF[wk]||0)+1)>MAXFZ)){state='lost';failK=k;break}}
     else if(c.rule==='total'){if(used>n){state='lost';failK=k;break}}
     else if(c.rule==='weekly'){if(wkM[wk]>n){state='lost';failK=k;break}}}
   const endK=key(addD(s0,len-1));
@@ -2121,7 +2140,7 @@ function chEval(c){
   const wkNow=key(monday(t));
   let left='';if(state==='active'){if(c.rule==='total')left=`${Math.max(0,n-used)} of ${n} missed days left`;
     else if(c.rule==='weekly')left=`this week: ${wkM[wkNow]||0} of ${n} missed days used`;
-    else left=plain?'1 more miss in a row ends it':`streak rules · ${Math.max(0,MAXFZ-(wkF[wkNow]||0))} freezes left this week`}
+    else left=plain?'1 more miss in a row ends it':`streak rules · ${Math.max(0,MAXFZ-(wkF[wkNow]||0))} excused days left this week`}
   return memo[m0]={state,failK,days,len,dayN,endK,done:cnt('done'),missed:cnt('missed'),frozen:cnt('frozen'),left,started:dd(s0,t)>=0}}
 const chLadder=len=>[...new Set([...LADDER.filter(m=>m<len),len])];
 function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S.items[id],id}:null).filter(Boolean),tk=todayK();
@@ -2153,7 +2172,7 @@ function chDraw(){const c=CH,hs=allItems().filter(x=>isH(x)&&!oneOff(x)&&!finish
   <label class="lb" for="chL">Length (days)</label><div class="inl"><input type="number" id="chL" min="1" max="365" value="${esc(c.len)}" class="fin2" style="width:90px;flex:none"><div class="seg">${[7,21,30,40,60].map(v=>`<button type="button" data-act="chlen" data-v="${v}" aria-pressed="${+c.len===v}">${v}</button>`).join('')}</div></div>
   <label class="lb" for="chS">Starts</label><input type="date" id="chS" value="${esc(c.start)}" class="fin2">
   <div class="lb">Missed days rule</div><div class="seg" style="flex-direction:column;align-items:stretch">${Object.entries(RULES).map(([v,l])=>`<button type="button" data-act="chrule" data-v="${v}" aria-pressed="${c.rule===v}" style="text-align:left">${l}</button>`).join('')}</div>
-  ${c.rule==='streak'?`<p class="hint">Frozen days keep it going (max ${MAXFZ} per week), 1 plain miss is forgiven, and more than ${MAXGAP} not-done days in a row ends it.</p>`
+  ${c.rule==='streak'?`<p class="hint">Frozen days and forgiven misses share ${MAXFZ} excused days per week, 2 plain misses in a row end it, and so do more than ${MAXGAP} not-done days in a row.</p>`
     :`<label class="lb" for="chN">${c.rule==='total'?'Missed days allowed for the whole challenge':'Missed days allowed per week (Mon–Sun)'}</label><input type="number" id="chN" min="0" max="365" value="${esc(c.n)}" class="fin2" style="width:90px"><p class="hint">Frozen days don't count as missed (max ${MAXFZ} per week; more count as missed).</p>`}
   <p id="chE" role="alert" style="color:var(--red);font-weight:700;font-size:14px;margin:8px 0 0"></p>
   ${c.id&&c.arm?`<div class="delc"><p>Delete this challenge?</p><small>Only the challenge is removed. Its habits and their history stay.</small><button type="button" class="btn red" data-act="chdel2">Delete challenge</button><button type="button" class="ghost" data-act="chdel0">Cancel</button></div>`:''}
