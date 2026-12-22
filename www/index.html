@@ -114,7 +114,7 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .pc{width:100%;min-width:48px;height:40px;min-height:40px;border-radius:10px;background:var(--bg);font-weight:800;font-size:13px}
 .pc.y{background:var(--c);color:#fff}.pc.pa{background:color-mix(in srgb,var(--c) 30%,var(--bg))}
 .pc.no{box-shadow:inset 0 0 0 2px var(--red)}.pc.sk{background:var(--line);color:var(--mut)}
-.pc.pz,.cd.pz,.strip i.z,.lz{background:linear-gradient(135deg,#e6e9ef,#aab1be);color:#3d4250}.pc.pz,.cd.pz{cursor:default;opacity:1}
+.pc.pz,.cd.pz,.strip i.z,.lz{background:linear-gradient(135deg,#e6e9ef,#aab1be);color:#3d4250}.pc.pz,.cd.pz{cursor:default;opacity:1}.pc.y:disabled,.cd.y:disabled,.chk:disabled{opacity:.55;cursor:default}
 .hm{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:14px;line-height:1.1;min-height:0;padding:0;background:color-mix(in srgb,var(--go) var(--p),var(--line))}
 .hm.hi{color:#fff}.hm.pz{background:linear-gradient(135deg,#e6e9ef,#aab1be);color:#3d4250}.hm small{font-size:10px}.hm:disabled{opacity:.3}.hm.td{box-shadow:inset 0 0 0 2px var(--sun)}.hm[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
 .hwrap{display:flex;gap:6px}.hwd,.hcol{display:grid;grid-template-rows:16px repeat(7,28px);gap:4px}.hwd span{font-size:10px;font-weight:700;color:var(--mut);display:flex;align-items:center}
@@ -391,6 +391,7 @@ Previous day|اليوم السابق
 Next day|اليوم التالي
 Appearance|المظهر
 Appearance and language|المظهر واللغة
+Paused on this day. Resume the habit to change it.|العادة متوقفة في هذا اليوم. استأنفها لتعديله.
 Options|الخيارات
 ⚙ Options|⚙ الخيارات
 Fasting|الصيام
@@ -1169,7 +1170,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.45.3';
+const APP_VERSION='0.45.4';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1471,7 +1472,7 @@ function overdue(noFilter){
 const pausedOn=(x,k)=>isH(x)&&((k===todayK()&&isPaused(x))||(!!x.start&&k>=x.start&&isPausedDay(x,k)&&(isFlex(x)||baseMatch(x,parse(k)))&&(!endKey(x)||k<=endKey(x))));
 const pauseText=(x,k)=>{const p=(x.pauses||[]).find(p=>k>=p[0]&&(!p[1]||k<=p[1]))||openPause(x),d=v=>esc(fmt(v,{day:'numeric',month:'short'}));if(!p)return '';
   return p[1]&&p[1]<todayK()?`Paused ${d(p[0])} – ${d(p[1])}`:`Paused since ${d(p[0])}${p[1]?' · resumes '+esc(resumeOn(p)):''}`};
-const pausedBox=(a,k)=>a.length?`<details class="some" id="pH" style="margin-top:4px"${openD.pH?' open':''}><summary>⏸ Paused · ${plural(a.length,'habit')}</summary><div class="rsec">${a.map(x=>{const ok=complete(x,k);return `<div class="row skip" style="--c:${esc(listOf(x).color)}"><button class="chk" aria-pressed="${ok}" aria-label="Mark ${esc(x.title)} done" data-act="tog" data-id="${esc(x.id)}" data-k="${esc(k)}">${CHECK}</button><button class="body" data-act="hd" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>${ok?'<b>✓ Done</b>':'<b class="frz">Not done</b>'} · ${pauseText(x,k)}</small></button>${k===todayK()&&openPause(x)?`<button class="ghost" data-act="hrfrom" data-id="${esc(x.id)}">Resume</button>`:''}</div>`}).join('')}</div></details>`:'';
+const pausedBox=(a,k)=>a.length?`<details class="some" id="pH" style="margin-top:4px"${openD.pH?' open':''}><summary>⏸ Paused · ${plural(a.length,'habit')}</summary><div class="rsec">${a.map(x=>{const ok=complete(x,k);return `<div class="row skip" style="--c:${esc(listOf(x).color)}"><button class="chk" aria-pressed="${ok}" aria-label="Mark ${esc(x.title)} done" data-act="tog" data-id="${esc(x.id)}" data-k="${esc(k)}"${locked(x,k)?' disabled':''}>${CHECK}</button><button class="body" data-act="hd" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>${ok?'<b>✓ Done</b>':'<b class="frz">Not done</b>'} · ${pauseText(x,k)}</small></button>${k===todayK()&&openPause(x)?`<button class="ghost" data-act="hrfrom" data-id="${esc(x.id)}">Resume</button>`:''}</div>`}).join('')}</div></details>`:'';
 function vToday(its){
   let h=(sel===todayK()?chSection():'')+chips()+catChips();const isT=sel===todayK(),inF=it=>(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF));
   const pz=reorder?[]:allItems().filter(x=>inF(x)&&pausedOn(x,sel));
@@ -1770,7 +1771,7 @@ function vStats(){
         let cls,txt='';
         if(pzDay(x,k)){cls='pz';txt='⏸'}else if(!oc)cls='na';else if(sp){cls='sk';txt='❄'}else if(ok){cls='y';txt=tg>1?String(c):'✓'}else if(c>0){cls='pa';txt=c+'/'+tg}else if(forgivenDay(x,k)){cls='gv';txt='❄'}else cls=fx?'fx':i===0?'td':'no';
         if(oc&&!sp&&(!fx||ok)&&!(i===0&&!ok)){du++;tot[j][1]++;if(ok){dn++;tot[j][0]++}}
-        cells+=`<td><button class="pc ${cls}" style="--c:${col}" data-act="ptog" data-id="${esc(x.id)}" data-k="${k}"${oc?'':' disabled'} aria-label="${esc(x.title)}, ${esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}))}${ok?', done':cls==='pz'?', paused':''}">${txt}</button></td>`});
+        cells+=`<td><button class="pc ${cls}" style="--c:${col}" data-act="ptog" data-id="${esc(x.id)}" data-k="${k}"${oc&&!locked(x,k)?'':' disabled'} aria-label="${esc(x.title)}, ${esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}))}${ok?', done':cls==='pz'?', paused':''}">${txt}</button></td>`});
       rows+=`<tr${i===0?' class="tdr"':''}><th scope="row"><b>${i===0?'Today':i===1?'Yesterday':esc(d.toLocaleDateString(window.HLOC,{weekday:'short'}))}</b><small>${esc(fmt(k,{day:'numeric',month:'short'}))}</small></th>${cells}<td class="pp">${du?Math.round(dn/du*100)+'%':'–'}</td></tr>`}
     h+=`<h2>Progress table</h2><div class="seg rng" role="group" aria-label="Days in table">${[7,14,30].map(v=>`<button type="button" aria-pressed="${tblN===v}" data-act="tbln" data-v="${v}">${v} days</button>`).join('')}</div>
     <div class="ptw"><table class="ptab"><thead><tr><th scope="col">Day</th>${hs.map(x=>`<th scope="col" title="${esc(x.title)}"><span class="dot" style="--c:${esc(listOf(x).color)}"></span>${esc(x.title)}</th>`).join('')}<th scope="col">Day %</th></tr></thead>
@@ -1824,7 +1825,7 @@ function vHabit(){
   const mo=detMonth||key(new Date(t.getFullYear(),t.getMonth(),1)),m=parse(mo),first=monday(m),last=new Date(m.getFullYear(),m.getMonth()+1,0);
   let cal='';for(let d=first;d<=last||d.getDay()!==1;d=addD(d,1)){const k=key(d),inM=d.getMonth()===m.getMonth(),fut=d>t,oc=occurs(x,d),sp=skipped(x,k),cp=complete(x,k),part=!cp&&count(x.id,k)>0;
     const pz=inM&&pzDay(x,k),cls=!inM?'out':pz?'pz':fut?'fut':cp?'y':sp?'sk':part?'pt':forgivenDay(x,k)?'gv':oc||(isFlex(x)&&!isOff(x,k))?(k<x.start?'':'no'):'';
-    cal+=`<button type="button" class="cd ${cls}${k===tk?' td':''}" ${!inM||fut||pz||k<x.start?'disabled':''} data-act="caltog" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${cp?', done':''}">${d.getDate()}${inM?hjCell(k)+fastDots(k):''}</button>`}
+    cal+=`<button type="button" class="cd ${cls}${k===tk?' td':''}" ${!inM||fut||pz||locked(x,k)||k<x.start?'disabled':''} data-act="caltog" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${cp?', done':''}">${d.getDate()}${inM?hjCell(k)+fastDots(k):''}</button>`}
   const wk=[];for(let i=11;i>=0;i--){const ms=addD(monday(t),-7*i);let s=0,cn=0;for(let j=0;j<7;j++){const d=addD(ms,j),k=key(d);if(d>t||k<x.start)continue;if(isFlex(x)){if(complete(x,k))cn++;continue}if(occurs(x,d)&&!skipped(x,k)){s++;if(complete(x,k))cn++}}
     if(isFlex(x))s=key(addD(ms,6))<x.start?0:Math.max(1,+x.repeat.per||1);wk.push({l:fmt(key(ms),{day:'numeric',month:'short'}),v:s?Math.min(1,cn/s):-1})}
   const wdays=[1,2,3,4,5,6,0].map(w=>{let s=0,cn=0;for(let i=0;i<90;i++){const d=addD(t,-i),k=key(d);if(k<x.start)break;if(d.getDay()!==w||(i===0&&!complete(x,k)))continue;if(occurs(x,d)&&!skipped(x,k)){s++;if(complete(x,k))cn++}}return {l:WN[w],v:s?cn/s:-1}});
@@ -2028,7 +2029,7 @@ function drawMenu(){
   if(!S.items[M.id]){closeMenu();return}
   const it={...S.items[M.id],id:M.id},k=M.k,o=oneOff(it),t=todayK(),items=[];
   items.push(['m-edit','Edit']);
-  if(k&&!o&&!complete(it,k))items.push(['m-skip',isH(it)?(skipped(it,k)?'Unfreeze this day':'❄ Freeze this day'):(skipped(it,k)?'Undo skip':'Skip this day'),k===t?'today':fmt(k,{day:'numeric',month:'short'})]);
+  if(k&&!o&&!complete(it,k)&&!locked(it,k))items.push(['m-skip',isH(it)?(skipped(it,k)?'Unfreeze this day':'❄ Freeze this day'):(skipped(it,k)?'Undo skip':'Skip this day'),k===t?'today':fmt(k,{day:'numeric',month:'short'})]);
   if(o&&!isH(it)){if(it.start!==t)items.push(['m-today','Move to today']);items.push(['m-tom','Move to tomorrow']);if(it.start)items.push(['m-some','Move to someday','no date'])}
   items.push(['m-note','📝 Daily note',noteOf(it.id,k||t)?'written':'']);
   items.push(['m-dup','Duplicate']);
@@ -2154,9 +2155,13 @@ function deleteItem(id,withHist){const t=(S.items[id]||{}).title||'';if(id===FID
 const orphanIds=()=>{const ids=new Set();for(const d of Object.values(S.days)){for(const id of Object.keys((d&&d.h)||{}))if(!S.items[id])ids.add(id);for(const id of Object.keys((d&&d.s)||{}))if(!S.items[id])ids.add(id);for(const id of Object.keys((d&&d.n)||{}))if(!S.items[id])ids.add(id)}return [...ids]};
 const delChoices=(p)=>`<div class="delc"><p>Delete this ${'${KIND}'}?</p><button type="button" class="btn soft" data-act="${p}-keep">Delete, keep its history</button><button type="button" class="btn red" data-act="${p}-all">Delete it and all its history</button><small>"All its history" also removes its ticks from every chart, the progress table and backups (JSON). This can't be undone.</small><button type="button" class="ghost" data-act="${p}-no">Cancel</button></div>`;
 
+/* a paused day is locked: nothing on it can be ticked, unticked or frozen */
+const locked=(it,k)=>isH(it)&&!!it.start&&isPausedDay(it,k);
+function pauseLock(it,k){if(!locked(it,k))return false;toast('Paused on this day. Resume the habit to change it.');return true}
 /* ---------- freeze a missed day: keeps the streak, doesn't add to it ---------- */
 let FZ=null;
 function dayAction(id,k){const it={...S.items[id],id};if(!S.items[id])return;const tk=todayK();
+  if(pauseLock(it,k))return;
   if(!isH(it)||k>tk||complete(it,k)||(k===tk&&!skipped(it,k))){toggle(id,k,'tog');return}
   FZ={id,k};const fr=skipped(it,k),tg=target(it),n=count(id,k);
   $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3><p style="margin:0 0 12px;color:var(--mut);font-size:14px">${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))} · ${fr?'❄ frozen':n?`${n}/${tg} done`:'missed'}</p>
@@ -2261,6 +2266,7 @@ function chAct(a,b){const id=b.dataset.id;
 /* ---------- events ---------- */
 function toggle(id,k,a){
   const it={...S.items[id],id};
+  if(pauseLock(it,k))return;
   if(!it.start){write('items',id,{...S.items[id],done:!it.done,doneAt:it.done?'':todayK()});if(!it.done)toast('Done!');return}
   if(skipped(it,k)){setSkip(id,k,false);return}
   if(isH(it)&&k>todayK()&&(a==='inc'||(a==='tog'&&count(id,k)<target(it)))){toast("That day hasn't come yet, so it can't be ticked off");return}
