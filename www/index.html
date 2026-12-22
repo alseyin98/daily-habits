@@ -31,7 +31,7 @@ header{background:var(--sun);color:#fff;padding:12px 0 22px}
 .nav .t{width:auto;padding:0 14px;font-size:14px}
 .calb{display:inline-grid;place-items:center;position:relative;width:44px;height:44px;margin-left:8px;border-radius:12px;background:rgba(255,255,255,.18);vertical-align:middle;cursor:pointer}[dir=rtl] .calb{margin-left:0;margin-right:8px}
 .calb{border:0;color:inherit;padding:0}
-.cpick .mnav b{text-align:center}.cpick .cal{margin-top:6px}.cpick .cd{aspect-ratio:auto;min-height:48px;background:var(--card);color:var(--ink);padding:4px 0}
+#calsheet{z-index:9}.cpick .cd:disabled{opacity:.3}input[type=date]{cursor:pointer}.cpick .mnav b{text-align:center}.cpick .cal{margin-top:6px}.cpick .cd{aspect-ratio:auto;min-height:48px;background:var(--card);color:var(--ink);padding:4px 0}
 .cpick .cd.out{opacity:0}.cpick .cd.on{background:var(--sun);color:#fff}.cpick .cd.td{outline:2px solid var(--ink);outline-offset:1px}.cpick .hj{font-size:11px}
 .cpick .yr{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px;font-weight:800}.cpick .yr button{min-width:44px;min-height:36px;border-radius:10px;background:var(--card);color:var(--ink);font-weight:800}
 .ring{position:relative;width:76px;height:76px;flex:none}
@@ -1152,7 +1152,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.43.0';
+const APP_VERSION='0.43.1';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2438,22 +2438,32 @@ function migrate(){
 }
 
 /* ---------- calendar from the header: both dates on each day, tap one to open it ---------- */
-let calMo=null;
+let calMo=null,calCtx=null;
+function calOpen(ctx){calCtx=ctx;calMo=(ctx.val||todayK()).slice(0,8)+'01';calDraw();$('#calsheet').classList.add('on')}
 function calDraw(){
   const m=parse(calMo),last=new Date(m.getFullYear(),m.getMonth()+1,0),tk=todayK();let cells='';
   for(let d=monday(m);d<=last||d.getDay()!==1;d=addD(d,1)){const k=key(d),out=d.getMonth()!==m.getMonth();
-    cells+=out?'<span></span>':`<button type="button" class="cd${k===sel?' on':''}${k===tk?' td':''}" data-k="${k}" aria-pressed="${k===sel}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}">${d.getDate()}${hjCell(k)}</button>`}
+    const no=(calCtx.min&&k<calCtx.min)||(calCtx.max&&k>calCtx.max);
+    cells+=out?'<span></span>':`<button type="button" class="cd${k===calCtx.val?' on':''}${k===tk?' td':''}${no?' fut':''}" ${no?'disabled':''} data-k="${k}" aria-pressed="${k===calCtx.val}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}">${d.getDate()}${hjCell(k)}</button>`}
   $('#calpanel').innerHTML=`<div class="mnav"><button type="button" data-cm="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}${hjSpan(m)}</b><button type="button" data-cm="1" aria-label="Next month">›</button></div>
   <div class="yr"><button type="button" data-cm="-12" aria-label="Previous year">«</button><span data-notr>${m.getFullYear()}</span><button type="button" data-cm="12" aria-label="Next year">»</button></div>
   <div class="cal">${[1,2,3,4,5,6,0].map(i=>`<span>${WL[i]}</span>`).join('')}${cells}</div>
-  <div class="acts"><button class="btn soft" type="button" data-cx>Close</button><button class="btn sun" type="button" data-k="${tk}">Today</button></div>`;
+  <div class="acts"><button class="btn soft" type="button" data-cx>Close</button>${calCtx.clear?'<button class="btn soft" type="button" data-k="">Clear</button>':''}<button class="btn sun" type="button" data-k="${tk}"${(calCtx.min&&tk<calCtx.min)||(calCtx.max&&tk>calCtx.max)?' disabled':''}>Today</button></div>`;
 }
 const calShut=()=>$('#calsheet').classList.remove('on');
-$('#calBtn').addEventListener('click',e=>{e.stopPropagation();calMo=sel.slice(0,8)+'01';calDraw();$('#calsheet').classList.add('on')});
+$('#calBtn').addEventListener('click',e=>{e.stopPropagation();calOpen({val:sel,pick:k=>{sel=k;render()}})});
 $('#calsheet').addEventListener('click',e=>{e.stopPropagation();const mv=e.target.closest('[data-cm]'),day=e.target.closest('[data-k]');
   if(mv){const m=parse(calMo);calMo=key(new Date(m.getFullYear(),m.getMonth()+ +mv.dataset.cm,1));calDraw()}
-  else if(day){sel=day.dataset.k;calShut();render()}
+  else if(day){calShut();calCtx.pick(day.dataset.k)}
   else if(e.target.id==='calsheet'||e.target.closest('[data-cx]'))calShut()});
+/* every date field in the app opens the same calendar */
+const calField=i=>{if(i.disabled)return;calOpen({val:i.value,min:i.min,max:i.max,clear:i.id==='eDue',pick:k=>{if(!i.isConnected)return;i.value=k;['input','change'].forEach(n=>i.dispatchEvent(new Event(n,{bubbles:true})))}})};
+const dateField=t=>t&&t.matches&&t.matches('input[type=date]')?t:null;
+document.addEventListener('click',e=>{const i=dateField(e.target);if(!i)return;e.preventDefault();e.stopPropagation();i.focus();calField(i)},true);
+document.addEventListener('keydown',e=>{const i=dateField(e.target);if(!i||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopPropagation();calField(i)},true);
+/* read-only, so the phone's own date picker never opens on top */
+const calLock=()=>document.querySelectorAll('input[type=date]:not([readonly])').forEach(i=>i.readOnly=true);
+new MutationObserver(calLock).observe(document.body,{childList:true,subtree:true});calLock();
 
 /* ---------- data file ---------- */
 const native=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.DailyNative||null;
