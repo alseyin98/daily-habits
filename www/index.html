@@ -312,10 +312,12 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .swg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:16px}
 .swg button{aspect-ratio:1;min-height:0;border-radius:50%;background:var(--s);border:3px solid transparent}
 .swg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+.swg.pick24{max-width:340px;gap:8px;margin:8px 0 6px}
 </style>
 <div class="sheet" id="csheet" role="dialog" aria-label="Appearance"><div class="panel"><h3>Appearance</h3><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default orange</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
 <script>
 (()=>{const K='habits-accent',P=[['#ff6a3d','Orange'],['#f57c00','Amber'],['#e0a400','Gold'],['#d9541e','Rust'],['#d43c3c','Red'],['#c2185b','Raspberry'],['#e5427a','Pink'],['#ad1457','Berry'],['#9c27b0','Violet'],['#a24bf0','Purple'],['#5e35b1','Grape'],['#6a4cff','Indigo'],['#3d7bff','Blue'],['#1e88e5','Sky'],['#0288d1','Ocean'],['#0f9d9a','Teal'],['#00897b','Sea'],['#19a35b','Green'],['#43a047','Leaf'],['#7cb342','Lime'],['#8d6e63','Mocha'],['#6d4c41','Brown'],['#546e7a','Slate'],['#37474f','Charcoal']];
+window.HPAL=P;
 const st=document.createElement('style');document.head.appendChild(st);
 const apply=c=>{st.textContent=c?`:root{--sun:light-dark(${c},color-mix(in srgb,${c} 82%,#000))}`:''};
 let cur='';try{cur=localStorage.getItem(K)||''}catch(e){}apply(cur);
@@ -948,6 +950,7 @@ Jump to a date|الانتقال إلى تاريخ
 const U={day:'يوم',days:'أيام',week:'أسبوع',weeks:'أسابيع',habit:'عادة',habits:'عادات',task:'مهمة',tasks:'مهام',list:'قائمة',lists:'قوائم',category:'تصنيف',categories:'تصنيفات',time:'مرة',times:'مرات'};
 const t=s=>one(s)??s;
 const X=[
+[/^(List colour|Colour): (.+)$/,(m,a,b)=>`${one(a)??a}: ${one(b)??b}`],
 [/^days? done$/,()=>'أيام منجزة'],
 [/^(\d+) in a row now$/,(m,n)=>`${n} متتالية الآن`],
 [/^(\d+) (day|week) streak$/,(m,n,w)=>`سلسلة ${n} ${U[w]}`],
@@ -1123,7 +1126,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.36.0';
+const APP_VERSION='0.37.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1144,6 +1147,9 @@ function write(col,id,obj,quiet){
   else saveLocal()
 }
 
+/* colour picker: the Appearance palette, plus the current colour if it is not one of them */
+function swatches(cur,act,label){const pal=(window.HPAL||[]).map(p=>[p[0],p[1]]);if(cur&&!pal.some(p=>p[0]===cur))pal.push([cur,label]);
+  return `<div class="swg pick24">${pal.map(([x,n])=>`<button type="button" style="--s:${esc(x)}" aria-label="${label}: ${n}" aria-pressed="${x===cur}" data-act="${act}" data-c="${esc(x)}"></button>`).join('')}</div>`}
 /* ---------- lists ---------- */
 const lists=()=>Object.entries(S.lists).map(([id,l])=>({...l,id})).sort((a,b)=>(a.order||0)-(b.order||0));
 const listOf=it=>S.lists[it.list]?{...S.lists[it.list],id:it.list}:{name:'No list',color:'#8a86a0',id:''};
@@ -1411,7 +1417,7 @@ function vList(){
   return `<div class="lh"><button class="ghost" data-act="view" data-v="lists" aria-label="Back to lists">‹ Lists</button></div>
   <div class="lh"><span class="dot" style="--c:${esc(l.color)};width:20px;height:20px"></span><h3>${esc(l.name)}</h3></div>
   <form class="addf" id="renList" style="margin-top:14px"><input id="rIn" value="${esc(l.name)}" aria-label="List name"><button class="btn soft">Rename</button></form>
-  <div class="seg" style="margin-bottom:6px">${COLORS.map(c=>`<button type="button" style="width:40px;border-radius:50%;background:${c};border:3px solid ${l.color===c?'var(--ink)':'transparent'}" aria-label="List colour" data-act="lcol" data-c="${c}"></button>`).join('')}</div>
+  ${swatches(l.color,'lcol','List colour')}
   ${rbar()}<h2>Habits</h2>${its.filter(x=>isH(x)&&!finished(x)).length?`<div class="rsec">${its.filter(x=>isH(x)&&!finished(x)).map(x=>row(x,{inList:1})).join('')}</div>`:`<div class="empty">No active habits in this list.</div>`}
   ${its.some(finished)?`<h2>Finished habits</h2><div class="rsec">${its.filter(finished).map(x=>row(x,{inList:1})).join('')}</div>`:''}
   <h2>Tasks</h2>${its.filter(x=>!isH(x)).length?`<div class="rsec">${its.filter(x=>!isH(x)).map(x=>row(x,{inList:1})).join('')}</div>`:`<div class="empty">No tasks in this list.</div>`}
@@ -1967,7 +1973,7 @@ function extPanel(it){const r=it.repeat||{};
 function openCat(id){bulkDate='';bulkRes='';C={id,arm:false};drawCat();$('#msheet').classList.add('on')}
 function drawCat(){const c=cats().find(x=>x.id===C.id);if(!c){closeMenu();return}const n=allItems().filter(i=>hasCat(i,c.id)).length;
   $('#menu').innerHTML=`<h3>Edit category</h3><label class="lb" for="cName">Name</label><input type="text" id="cName" value="${esc(c.name)}" maxlength="30" style="width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px">
-  <div class="lb">Colour</div><div class="seg">${[...new Set([...COLORS,'#0f9d9a','#d9541e',c.color])].map(x=>`<button type="button" style="width:40px;border-radius:50%;background:${esc(x)};border:3px solid ${x===(C.color||c.color)?'var(--ink)':'transparent'}" aria-label="Colour" data-act="c-col" data-c="${esc(x)}"></button>`).join('')}</div>
+  <div class="lb">Colour</div>${swatches(C.color||c.color,'c-col','Colour')}
   ${(()=>{const h=allItems().filter(i=>isH(i)&&!oneOff(i)&&!i.stop&&hasCat(i,c.id)),run=h.filter(i=>!openPause(i)&&!finished(i)),pz=h.filter(openPause);if(!run.length&&!pz.length)return '';
     return `<div class="lb">All habits in this category</div>${run.length?bulkPick('cPD'):''}${pz.length?resPick('cRD'):''}<div class="acts" style="margin-top:4px">${run.length?`<button type="button" class="btn soft" data-act="c-pause">⏸ Pause all (${run.length})</button>`:''}${pz.length?`<button type="button" class="btn sun" data-act="c-resume">▶ Resume all (${pz.length})</button>`:''}</div>
     <div class="acts" style="margin-top:6px"><button type="button" class="btn soft" data-act="c-end">${C.endArm?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`})()}
