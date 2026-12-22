@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -17,6 +18,9 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -104,9 +108,43 @@ public class DailyNativePlugin extends Plugin {
             return;
         }
         Context context = getContext();
-        context.getSharedPreferences(HabitsWidget.PREFS, Context.MODE_PRIVATE).edit().putString("data", data).apply();
+        synchronized (HabitsWidget.class) {
+            SharedPreferences.Editor edit = HabitsWidget.prefs(context).edit().putString("data", data);
+            String ack = call.getString("ack");
+            if (ack != null) edit.putString("pending", withoutRead(HabitsWidget.pending(context), ack));
+            edit.apply();
+        }
         HabitsWidget.updateAll(context);
         call.resolve();
+    }
+
+    /** Drops the widget ticks the app has applied; newer taps stay. */
+    private static String withoutRead(JSONArray waiting, String ack) {
+        try {
+            JSONArray read = new JSONArray(ack);
+            JSONArray left = new JSONArray();
+            for (int i = 0; i < waiting.length(); i++) {
+                JSONObject p = waiting.getJSONObject(i);
+                boolean applied = false;
+                for (int j = 0; j < read.length(); j++) {
+                    JSONObject r = read.getJSONObject(j);
+                    applied |= r.optString("id").equals(p.optString("id")) && r.optString("k").equals(p.optString("k"))
+                            && r.optBoolean("v") == p.optBoolean("v");
+                }
+                if (!applied) left.put(p);
+            }
+            return left.toString();
+        } catch (Exception e) {
+            return waiting.toString();
+        }
+    }
+
+    /** Ticks made on the widget that the app has not applied yet. */
+    @PluginMethod
+    public void getPending(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("data", HabitsWidget.pending(getContext()).toString());
+        call.resolve(result);
     }
 
     @PluginMethod

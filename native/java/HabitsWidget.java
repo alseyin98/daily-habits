@@ -6,8 +6,9 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
-import android.os.Bundle;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Build;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -15,73 +16,159 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
-/** Today's habits with their streaks. The app stores the next 14 days; the widget picks today. */
+/**
+ * Home screen widget: challenge progress, today's unfinished habits and tasks, and a folded list of finished ones.
+ * The app stores the next 14 days. Ticks made here are kept as "pending" until the app reads them.
+ */
 public class HabitsWidget extends AppWidgetProvider {
     static final String PREFS = "daily_widget";
+    static final String TAP = "com.ali.dailyhabits.WIDGET_TAP";
+
+    static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    static String today() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
+    /** Today's entries ("days" or "ch") from the data the app sent, or null if there is none. */
+    static JSONArray todays(Context context, String part) {
+        try {
+            String raw = prefs(context).getString("data", null);
+            if (raw == null) return null;
+            JSONObject all = new JSONObject(raw).optJSONObject(part);
+            return all == null ? null : all.optJSONArray(today());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    static JSONArray pending(Context context) {
+        try {
+            return new JSONArray(prefs(context).getString("pending", "[]"));
+        } catch (Exception e) {
+            return new JSONArray();
+        }
+    }
+
+    /** Today's habits and tasks, with the ticks that the app has not read yet. */
+    static List<JSONObject> items(Context context) {
+        List<JSONObject> out = new ArrayList<>();
+        JSONArray list = todays(context, "days");
+        if (list == null) return out;
+        JSONArray waiting = pending(context);
+        String day = today();
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject item = list.optJSONObject(i);
+            if (item == null) continue;
+            for (int j = 0; j < waiting.length(); j++) {
+                JSONObject p = waiting.optJSONObject(j);
+                if (p != null && day.equals(p.optString("k")) && item.optString("id").equals(p.optString("id"))) {
+                    try {
+                        item.put("d", p.optBoolean("v"));
+                    } catch (Exception ignored) {
+                        // keep the stored state
+                    }
+                }
+            }
+            out.add(item);
+        }
+        return out;
+    }
+
+    static boolean showDone(Context context) {
+        return today().equals(prefs(context).getString("showDone", ""));
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (!TAP.equals(intent.getAction())) {
+            super.onReceive(context, intent);
+            return;
+        }
+        synchronized (HabitsWidget.class) {
+            if (intent.getBooleanExtra("fold", false)) {
+                prefs(context).edit().putString("showDone", showDone(context) ? "" : today()).apply();
+            } else {
+                String id = intent.getStringExtra("id");
+                if (id == null || id.isEmpty()) return;
+                try {
+                    String day = intent.getStringExtra("k");
+                    JSONArray old = pending(context);
+                    JSONArray next = new JSONArray();
+                    for (int i = 0; i < old.length(); i++) {
+                        JSONObject p = old.getJSONObject(i);
+                        if (!(id.equals(p.optString("id")) && p.optString("k").equals(day))) next.put(p);
+                    }
+                    next.put(new JSONObject().put("id", id).put("k", day).put("v", intent.getBooleanExtra("v", true)));
+                    prefs(context).edit().putString("pending", next.toString()).apply();
+                } catch (Exception ignored) {
+                    return;
+                }
+            }
+        }
+        updateAll(context);
+    }
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) update(context, manager, id);
-    }
-
-    @Override
-    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
-        update(context, manager, id);
+        manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
     }
 
     static void updateAll(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        for (int id : manager.getAppWidgetIds(new ComponentName(context, HabitsWidget.class))) update(context, manager, id);
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, HabitsWidget.class));
+        for (int id : ids) update(context, manager, id);
+        manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
     }
 
     private static void update(Context context, AppWidgetManager manager, int id) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_habits);
-        views.removeAllViews(R.id.widget_rows);
 
-        int height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180);
-        int fit = Math.max(2, (height - 56) / 30);
-
-        String message = "Open the app to refresh";
         String title = "Today";
-        try {
-            String raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("data", null);
-            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-            JSONArray list = raw == null ? null : new JSONObject(raw).getJSONObject("days").optJSONArray(today);
-            if (list != null) {
-                int done = 0;
-                for (int i = 0; i < list.length(); i++) if (list.getJSONObject(i).getBoolean("d")) done++;
-                title = "Today \u00b7 " + done + "/" + list.length();
-                message = list.length() == 0 ? "No habits today" : null;
-                // unfinished habits first, so they are never the ones cut off
-                int shown = 0;
-                for (int pass = 0; pass < 2; pass++) {
-                    for (int i = 0; i < list.length() && shown < fit; i++) {
-                        JSONObject habit = list.getJSONObject(i);
-                        boolean isDone = habit.getBoolean("d");
-                        if (isDone != (pass == 1)) continue;
-                        RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_row);
-                        int color = Color.parseColor(habit.optString("c", "#19a35b"));
-                        row.setTextViewText(R.id.row_mark, isDone ? "\u25cf" : "\u25cb");
-                        row.setTextColor(R.id.row_mark, color);
-                        row.setTextViewText(R.id.row_title, habit.getString("t"));
-                        row.setTextViewText(R.id.row_streak, String.valueOf(habit.getInt("s")));
-                        row.setTextColor(R.id.row_streak, color);
-                        views.addView(R.id.widget_rows, row);
-                        shown++;
-                    }
-                }
-                if (list.length() > shown) title += "  (+" + (list.length() - shown) + " more)";
-            }
-        } catch (Exception e) {
-            message = "Open the app to refresh";
+        String message = "Open the app to refresh";
+        if (todays(context, "days") != null) {
+            List<JSONObject> list = items(context);
+            int done = 0;
+            for (JSONObject item : list) if (item.optBoolean("d")) done++;
+            title = "Today \u00b7 " + done + "/" + list.size();
+            message = "Nothing for today";
         }
-
         views.setTextViewText(R.id.widget_title, title);
-        views.setViewVisibility(R.id.widget_message, message == null ? View.GONE : View.VISIBLE);
-        if (message != null) views.setTextViewText(R.id.widget_message, message);
+        views.setTextViewText(R.id.widget_message, message);
+
+        // challenge progress on top
+        views.removeAllViews(R.id.widget_challenges);
+        JSONArray challenges = todays(context, "ch");
+        int count = challenges == null ? 0 : Math.min(3, challenges.length());
+        for (int i = 0; i < count; i++) {
+            JSONObject c = challenges.optJSONObject(i);
+            if (c == null) continue;
+            RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_challenge);
+            row.setTextViewText(R.id.ch_title, "\uD83C\uDFC6 " + c.optString("t"));
+            row.setTextViewText(R.id.ch_value, c.optInt("done") + "/" + c.optInt("len") + " \u00b7 day " + c.optInt("day"));
+            row.setProgressBar(R.id.ch_bar, Math.max(1, c.optInt("len")), c.optInt("done"), false);
+            views.addView(R.id.widget_challenges, row);
+        }
+        views.setViewVisibility(R.id.widget_challenges, count == 0 ? View.GONE : View.VISIBLE);
+
+        Intent service = new Intent(context, HabitsWidgetService.class);
+        service.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+        service.setData(Uri.parse(service.toUri(Intent.URI_INTENT_SCHEME)));
+        views.setRemoteAdapter(R.id.widget_list, service);
+        views.setEmptyView(R.id.widget_list, R.id.widget_message);
+
+        // rows send a broadcast (tick or fold); the rest of the widget opens the app
+        Intent tap = new Intent(context, HabitsWidget.class).setAction(TAP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+        views.setPendingIntentTemplate(R.id.widget_list, PendingIntent.getBroadcast(context, 1, tap, flags));
 
         Intent open = new Intent(context, MainActivity.class);
         views.setOnClickPendingIntent(R.id.widget_root,

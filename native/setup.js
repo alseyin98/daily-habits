@@ -23,5 +23,6 @@ patch(path.join(main, 'AndroidManifest.xml'), '</application>', `    <receiver a
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/habits_widget_info" />
         </receiver>
+        <service android:name=".HabitsWidgetService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
     </application>`);
 console.log('Native code added');

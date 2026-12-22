@@ -521,6 +521,7 @@ Delete list|حذف القائمة
 ▶ Resume all|▶ استئناف الكل
 ⏹ End all|⏹ إنهاء الكل
 ⏹ End all habits|⏹ إنهاء كل العادات
+Pause start|بداية الإيقاف
 Pause from|التعليق من تاريخ
 Resume from|الاستئناف من تاريخ
 All habits in this category|كل عادات هذا التصنيف
@@ -562,7 +563,7 @@ Pause|تعليق
 ✕ Cancel pause|✕ إلغاء التعليق
 First day|أول يوم
 Past or future date. Days you already ticked stay done.|تاريخ سابق أو لاحق. الأيام التي سجلتها تبقى منجزة.
-A later date keeps it paused until then. An earlier date turns the days since it into normal days.|تاريخ لاحق يبقيها معلّقة حتى ذلك اليوم. وتاريخ سابق يجعل الأيام منذه أياماً عادية.
+A later date keeps it paused until then. An earlier date turns the days since it into normal days. Pause start removes the whole pause.|تاريخ لاحق يبقيها معلّقة حتى ذلك اليوم. وتاريخ سابق يجعل الأيام منذه أياماً عادية. «بداية الإيقاف» تلغي الإيقاف كله.
 Total number of times|العدد الكلي للمرات
 New end date|تاريخ الانتهاء الجديد
 +7 days|+7 أيام
@@ -1135,7 +1136,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.38.1';
+const APP_VERSION='0.39.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1245,7 +1246,7 @@ const isH=it=>it.kind==='habit';
 const count=(id,k)=>(S.days[k]&&S.days[k].h&&S.days[k].h[id])||0;
 const target=it=>isH(it)?Math.max(1,+it.target||1):1;
 const complete=(it,k)=>it.start?count(it.id,k)>=target(it):!!it.done;
-const skipped=(it,k)=>!!(S.days[k]&&S.days[k].s&&S.days[k].s[it.id]);
+const skipped=(it,k)=>!!(S.days[k]&&S.days[k].s&&S.days[k].s[it.id])&&!complete(it,k);/* a day you did always counts */
 const noteOf=(id,k)=>(S.days[k]&&S.days[k].n&&S.days[k].n[id])||'';
 function setNote(id,k,text){const day={...(S.days[k]||{}),n:{...((S.days[k]||{}).n||{})}};const v=String(text||'').trim().slice(0,300);if(v)day.n[id]=v;else delete day.n[id];write('days',k,day)}
 const MAXGAP=3;/* more than 3 not-done days in a row (missed or frozen) breaks a streak */
@@ -1321,6 +1322,7 @@ function render(){
   hsc();
   syncWidget();
   autoBackup();
+  saveView();
   ro.disconnect();const cv=$('#chart');if(cv){drawChart();ro.observe(cv)}const cc=$('#cchart');if(cc){drawCatChart();ro.observe(cc)}
 }
 /* day N of total, for repeats that end on a date or after N times */
@@ -1362,7 +1364,7 @@ function row(it,opts={}){
   if(opts.inList)meta.push(esc(repeatText(it)));
   else if(isH(it)&&!oneOff(it)){const st=streak(it),{nx,prev}=nextMs(it,st);
     {const bs=bestStreak(it);if(bs>st)meta.push(`best ${bs}`)}
-    if(nx){meta.push(`next: ${nx} ${unitW(it,nx)}`);bar=`<span class="pb" aria-hidden="true"><i style="width:${Math.round((st-prev)/(nx-prev)*100)}%"></i></span>`}}
+    if(nx){meta.push(`next: ${nx} ${unitW(it,nx)}`);bar=`<span class="pb" aria-hidden="true"><i style="width:${Math.round(st/nx*100)}%"></i></span>`}}
   if(!isH(it)&&!oneOff(it)&&!opts.inList&&!opts.over){const st=streak(it),bs=bestStreak(it);if(st||bs)meta.push(`${st} in a row${bs>st?` · best ${bs}`:''}`)}
   const du=!isH(it)?dueText(it):'';if(du)meta.push(du);
   const sub=isH(it)&&it.anchor?'After '+esc(it.anchor.replace(/^after\s+/i,'')):(it.details?esc(it.details):'');
@@ -1952,7 +1954,7 @@ function drawMenu(){
   if(!S.items[M.id]){closeMenu();return}
   const it={...S.items[M.id],id:M.id},k=M.k,o=oneOff(it),t=todayK(),items=[];
   items.push(['m-edit','Edit']);
-  if(k&&!o)items.push(['m-skip',isH(it)?(skipped(it,k)?'Unfreeze this day':'❄ Freeze this day'):(skipped(it,k)?'Undo skip':'Skip this day'),k===t?'today':fmt(k,{day:'numeric',month:'short'})]);
+  if(k&&!o&&!complete(it,k))items.push(['m-skip',isH(it)?(skipped(it,k)?'Unfreeze this day':'❄ Freeze this day'):(skipped(it,k)?'Undo skip':'Skip this day'),k===t?'today':fmt(k,{day:'numeric',month:'short'})]);
   if(o&&!isH(it)){if(it.start!==t)items.push(['m-today','Move to today']);items.push(['m-tom','Move to tomorrow']);if(it.start)items.push(['m-some','Move to someday','no date'])}
   items.push(['m-note','📝 Daily note',noteOf(it.id,k||t)?'written':'']);
   items.push(['m-dup','Duplicate']);
@@ -1973,9 +1975,12 @@ function drawMenu(){
 
 /* pause a whole list or category from a chosen date ('' = today) */
 let bulkDate='',bulkRes='';
-const resPick=id=>`<div style="margin:4px 0 6px"><label class="lb" for="${id}">Resume from</label><input type="date" class="fin2 bulkr" id="${id}" value="${esc(bulkRes||todayK())}"></div>`;
-const resWhen=()=>bulkRes&&bulkRes>todayK()?' from '+fmt(bulkRes,{day:'numeric',month:'short'}):'';
-document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('bulkr'))bulkRes=ev.target.value});
+const resPick=id=>`<div style="margin:4px 0 6px"><label class="lb" for="${id}">Resume from</label><input type="date" class="fin2 bulkr" id="${id}" value="${bulkRes==='start'?'':esc(bulkRes||todayK())}"><div class="seg" style="margin-top:6px">${[['','Today'],['start','Pause start']].map(([v,l])=>`<button type="button" class="rq" data-act="rq" data-v="${v}" aria-pressed="${bulkRes===v}">${l}</button>`).join('')}</div></div>`;
+/* 'start' = each habit from the day its own pause began */
+const resumeBulk=id=>{if(bulkRes!=='start')return resumeHabit(id,bulkRes);const op=S.items[id]&&openPause({...S.items[id],id});return op?resumeHabit(id,op[0]):false};
+function resSet(v,box){bulkRes=v;box.querySelectorAll('.rq').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===(v===todayK()?'':v)))}
+const resWhen=()=>bulkRes==='start'?' from the pause start':bulkRes&&bulkRes>todayK()?' from '+fmt(bulkRes,{day:'numeric',month:'short'}):'';
+document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('bulkr'))resSet(ev.target.value,ev.target.parentElement)});
 const FIRSTHINT='<p class="hint">Each habit is paused from its own first day. Days you already ticked stay done.</p>';
 const bulkPick=id=>`<div style="margin:4px 0 6px"><label class="lb" for="${id}">Pause from</label><input type="date" class="fin2 bulkd" id="${id}" value="${bulkDate==='first'?'':esc(bulkDate||todayK())}"><div class="seg" style="margin-top:6px">${[['','Today'],['first','First day']].map(([v,l])=>`<button type="button" class="bq" data-act="bq" data-v="${v}" aria-pressed="${bulkDate===v}">${l}</button>`).join('')}</div>${bulkDate==='first'?FIRSTHINT:`<p class="hint" id="bqH" hidden></p>`}</div>`;
 const bulkFrom=()=>bulkDate&&bulkDate!==todayK()?bulkDate:'';
@@ -1987,7 +1992,8 @@ const noteBox=v=>`<textarea id="mNote" maxlength="300" placeholder="Why you miss
 function notePanel(it,k){const d=M.nd||k;return `<div class="ext"><label class="lb" for="mND">Note for</label><input type="date" id="mND" class="fin2" max="${todayK()}" value="${esc(d)}"><div style="margin-top:8px">${noteBox(noteOf(it.id,d))}</div><button class="btn sun" data-act="m-nsave" style="width:100%;margin-top:10px">Save note</button></div>`}
 document.addEventListener('change',ev=>{if(ev.target.id==='mND'&&M){M.nd=ev.target.value||todayK();const x=$('#mNote');if(x)x.value=noteOf(M.id,M.nd)}});
 function resumePanel(it){const p=openPause(it),v=p[1]?key(addD(parse(p[1]),1)):todayK();return `<div class="ext"><label class="lb" for="mRD">Resume from</label><div class="inl"><input type="date" id="mRD" min="${esc(p[0])}" value="${v}"></div>
-    <p class="hint">A later date keeps it paused until then. An earlier date turns the days since it into normal days.</p><button class="btn sun" data-act="m-rgo" style="width:100%;margin-top:10px">▶ Resume</button></div>`}
+    <div class="seg">${[['Today',todayK()],['Pause start',p[0]]].map(([l,x])=>`<button type="button" aria-pressed="${v===x}" data-act="m-rq" data-v="${esc(x)}">${l}</button>`).join('')}</div>
+    <p class="hint">A later date keeps it paused until then. An earlier date turns the days since it into normal days. Pause start removes the whole pause.</p><button class="btn sun" data-act="m-rgo" style="width:100%;margin-top:10px">▶ Resume</button></div>`}
 function pausePanel(it){return `<div class="ext"><label class="lb" for="mPD">Pause from</label><div class="inl"><input type="date" id="mPD" min="${esc(it.start)}" value="${it.start>todayK()?esc(it.start):todayK()}"></div>
     <div class="seg">${[['Today',todayK()],['First day',it.start]].filter(([,v])=>v>=it.start).map(([l,v])=>`<button type="button" aria-pressed="${v===(it.start>todayK()?it.start:todayK())}" data-act="m-pq" data-v="${esc(v)}">${l}</button>`).join('')}</div>
     <p class="hint">Past or future date. Days you already ticked stay done.</p><button class="btn sun" data-act="m-pgo" style="width:100%;margin-top:10px">⏸ Pause</button></div>`}
@@ -2212,6 +2218,7 @@ document.addEventListener('click',ev=>{
   else if(a==='stab'){UI.tab=b.dataset.v;uiSave();render()}
   else if(a==='fold'){UI.fold[id]=!UI.fold[id];uiSave();render()}
   else if(a==='bdg'){bdSel=bdSel&&bdSel.id===id&&bdSel.m===+b.dataset.m?null:{id,m:+b.dataset.m};render()}
+  else if(a==='rq'){const box=b.parentElement.parentElement;resSet(b.dataset.v,box);box.querySelector('input').value=b.dataset.v==='start'?'':todayK()}
   else if(a==='bq'){const box=b.parentElement.parentElement;box.querySelector('input').value=b.dataset.v==='first'?'':todayK();bulkSet(b.dataset.v,box)}
   else if(a==='mslist')msOpen();
   else if(a==='mshd'){closeMenu();detail=id;detMonth=null;view='habit';render();scrollTo(0,0)}
@@ -2247,7 +2254,7 @@ document.addEventListener('click',ev=>{
   else if(a==='copen'){curCat=id;view='cat';bulkDate='';bulkRes='';reorder=false;listArm=false;endArm=null;render();scrollTo(0,0)}
   else if(a==='kcol'){const c=cats().find(x=>x.id===curCat);if(c)write('cats',curCat,{...(S.cats[curCat]||{}),name:c.name,color:b.dataset.c,order:c.order})}
   else if(a==='kpause'||a==='kresume'||a==='kend'){if(a==='kend'&&endArm!==curCat){endArm=curCat;render();return}endArm=null;
-    let n=0;for(const x of allItems())if(isH(x)&&!oneOff(x)&&hasCat(x,curCat)&&(a==='kresume'||!finished(x))){if((a==='kpause'?i=>pauseHabit(i,bulkDate==='first'?(S.items[i]||{}).start:bulkFrom()):a==='kresume'?i=>resumeHabit(i,bulkRes):endHabit)(x.id))n++}
+    let n=0;for(const x of allItems())if(isH(x)&&!oneOff(x)&&hasCat(x,curCat)&&(a==='kresume'||!finished(x))){if((a==='kpause'?i=>pauseHabit(i,bulkDate==='first'?(S.items[i]||{}).start:bulkFrom()):a==='kresume'?resumeBulk:endHabit)(x.id))n++}
     const m=`${a==='kpause'?'Paused':a==='kresume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='kpause'?bulkWhen():a==='kresume'?resWhen():''}`;render();toast(m)}
   else if(a==='kdel'){if(!listArm){listArm=true;render()}else{const c=cats().find(x=>x.id===curCat);if(c&&c.def)write('cats',curCat,{hidden:true});else write('cats',curCat,null);if(catF===curCat)catF='all';listArm=false;view='lists';render();toast('Category deleted')}}
   else if(a==='cat'){syncForm();const c=b.dataset.c;if(!c)editing.cats=[];else{const i=editing.cats.indexOf(c);i<0?editing.cats.push(c):editing.cats.splice(i,1)}drawEditor()}
@@ -2269,7 +2276,7 @@ document.addEventListener('click',ev=>{
   else if(a==='hresume'){resumeHabit(id);render();toast('Resumed')}
   else if(a==='hrestart'){restartHabit(id);render();toast('Habit restarted')}
   else if(a==='lpause'||a==='lresume'||a==='lend'){if(a==='lend'&&endArm!==curList){endArm=curList;render();return}endArm=null;
-    let n=0;for(const x of allItems())if(x.list===curList&&isH(x)&&!oneOff(x)&&(a==='lresume'||!finished(x))){if((a==='lpause'?i=>pauseHabit(i,bulkDate==='first'?(S.items[i]||{}).start:bulkFrom()):a==='lresume'?i=>resumeHabit(i,bulkRes):endHabit)(x.id))n++}
+    let n=0;for(const x of allItems())if(x.list===curList&&isH(x)&&!oneOff(x)&&(a==='lresume'||!finished(x))){if((a==='lpause'?i=>pauseHabit(i,bulkDate==='first'?(S.items[i]||{}).start:bulkFrom()):a==='lresume'?resumeBulk:endHabit)(x.id))n++}
     render();toast(`${a==='lpause'?'Paused':a==='lresume'?'Resumed':'Ended'} ${plural(n,'habit')}${a==='lpause'?bulkWhen():a==='lresume'?resWhen():''}`)}
   else if(a==='new'){openEditor(null,null,view==='list'?curList:null);if(view==='cat'){editing.cats=[curCat];drawEditor()}}
   else if(a==='newIn'){openEditor(null,b.dataset.k,view==='cat'?null:curList);if(view==='cat'){editing.cats=[curCat];drawEditor()}}
@@ -2308,6 +2315,7 @@ function menuAct(a,b){
   else if(a==='m-note'){M.note=!M.note;drawMenu();const f=$('#mNote');f&&f.scrollIntoView&&f.scrollIntoView({block:'center'})}
   else if(a==='m-nsave'){const d=$('#mND').value||todayK(),v=$('#mNote').value;closeMenu();setNote(id,d,v);toast(v.trim()?'Note saved':'Note removed')}
   else if(a==='m-rfrom'){M.rf=!M.rf;drawMenu()}
+  else if(a==='m-rq'){$('#mRD').value=b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
   else if(a==='m-rgo'){const v=$('#mRD').value;if(!v){toast('Pick a date');return}resumeHabit(id,v);closeMenu();render();toast(v>todayK()?'Will resume '+fmt(v,{weekday:'short',day:'numeric',month:'short'}):'Resumed')}
   else if(a==='m-resume'){resumeHabit(id);closeMenu();render();toast('Resumed')}
   else if(a==='m-end'){if(!M.endArm){M.endArm=true;drawMenu();return}endHabit(id);closeMenu();render();toast('Habit ended. Its history is kept')}
@@ -2328,7 +2336,7 @@ function menuAct(a,b){
   else if(a==='m-d-no'){M.arm=false;drawMenu()}
   else if(a==='m-d-keep'||a==='m-d-all'){closeMenu();deleteItem(id,a==='m-d-all')}
 }
-document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(['dH','dT','aH','aT','sTs','sTr','pH','lH','lF','lT'].includes(ev.target.id))openD[ev.target.id]=ev.target.open},true);
+document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(['dH','dT','aH','aT','sTs','sTr','pH','lH','lF','lT'].includes(ev.target.id))openD[ev.target.id]=ev.target.open;saveView()},true);
 document.addEventListener('change',ev=>{
   if(ev.target.id==='hcPick'){hcSel=ev.target.value;render();return}
   if(!editing||!ev.target.closest('#ed'))return;
@@ -2386,17 +2394,34 @@ const lastBackup=()=>{try{return localStorage.getItem(ABK)||''}catch(e){return '
 function autoBackup(){const n=native(),t=todayK();if(!n||!ready||abBusy||lastBackup()===t||!Object.keys(S.items).length)return;abBusy=true;
   n.saveFile({name:`daily-habits-auto_${t}.json`,data:dataText(),keep:7}).then(()=>{try{localStorage.setItem(ABK,t)}catch(e){}abBusy=false;if(view==='stats'&&!editing&&!drag&&!M)render()}).catch(()=>{setTimeout(()=>{abBusy=false},600000)})}
 /* ---------- Android home screen widget: hand it the next 14 days ---------- */
-let wLast='';
+let wLast='',wBusy=false;
 function widgetData(){
-  const t=parse(todayK()),all=allItems().filter(isH),days={};
+  const t=parse(todayK()),all=allItems(),days={},ch={};
+  const chs=chList().filter(c=>!c.dismissed).map(c=>({c,e:chEval(c)})).filter(o=>o.e.state==='active'&&o.e.started);
   for(let i=0;i<14;i++){const d=addD(t,i),k=key(d);
-    days[k]=all.filter(x=>occurs(x,d)&&!skipped(x,k)).map(x=>({t:x.title,d:complete(x,k),s:oneOff(x)?0:streak(x),c:listOf(x).color}))}
-  return JSON.stringify({days});
+    const its=all.filter(x=>occurs(x,d)&&!skipped(x,k));
+    if(!i)its.push(...all.filter(x=>!isH(x)&&!x.start&&!x.done&&x.due&&dd(t,parse(x.due))<=3));
+    days[k]=its.map(x=>({id:x.id,h:isH(x),t:x.title,d:complete(x,k),s:oneOff(x)?0:streak(x),c:listOf(x).color}));
+    ch[k]=chs.filter(o=>o.e.dayN+i<=o.e.len).map(o=>({t:o.c.title||'Challenge',day:o.e.dayN+i,done:o.e.done,len:o.e.len}))}
+  return JSON.stringify({days,ch});
 }
-function syncWidget(){const n=native();if(!n||!ready)return;const data=widgetData();if(data===wLast)return;wLast=data;n.updateWidget({data}).catch(()=>{wLast=''})}
+function applyWidget(list){for(const p of list){const raw=S.items[p.id];if(!raw)continue;const it={...raw,id:p.id};memo={};
+  if(complete(it,p.k)===!!p.v)continue;if(it.start&&skipped(it,p.k))setSkip(p.id,p.k,false);toggle(p.id,p.k,'tog')}}
+async function syncWidget(){const n=native();if(!n||!ready||wBusy)return;wBusy=true;
+  try{let ack='[]';if(n.getPending){const r=await n.getPending();const list=JSON.parse((r&&r.data)||'[]');if(list.length){ack=r.data;applyWidget(list);render()}}
+    memo={};const data=widgetData();if(data!==wLast||ack!=='[]'){wLast=data;await n.updateWidget({data,ack})}
+    wBusy=false;memo={};if(widgetData()!==wLast)syncWidget()}
+  catch(e){wLast='';wBusy=false}}
 try{localStorage.removeItem('habits-sync')}catch(e){}/* left over from the removed Google Sheet sync */
-document.addEventListener('visibilitychange',()=>{if(ready&&!editing&&!drag)render()});
-function goLocal(){if(mode!=='loading')return;mode='local';loadLocal();ready=true;clearTimeout(timer);migrate();render()}
+document.addEventListener('visibilitychange',()=>{saveView();if(ready&&!editing&&!drag)render()});
+function goLocal(){if(mode!=='loading')return;mode='local';loadLocal();ready=true;clearTimeout(timer);migrate();restoreView();render()}
+/* remember the screen, filters and choices for next time */
+const VK='habits-view';let restored=false;
+function saveView(){if(!restored)return;try{localStorage.setItem(VK,JSON.stringify({view,filter,catF,curList,curCat,detail,hGroup,hcSel,tblN,cRange,cGroup,cHabit,range,wkMode,srMode,openD,someOpen}))}catch(e){}}
+function restoreView(){if(restored)return;restored=true;try{const v=JSON.parse(localStorage.getItem(VK)||'null');if(!v)return;
+  ({view=view,filter=filter,catF=catF,curList=curList,curCat=curCat,detail=detail,hGroup=hGroup,hcSel=hcSel,tblN=tblN,cRange=cRange,cGroup=cGroup,cHabit=cHabit,range=range,wkMode=wkMode,srMode=srMode,someOpen=someOpen}=v);Object.assign(openD,v.openD||{});
+  if(filter!=='all'&&!S.lists[filter])filter='all';if(catF!=='all'&&catF!=='none'&&!cats().some(c=>c.id===catF))catF='all'}catch(e){}}
+window.addEventListener('pagehide',saveView);
 const timer=setTimeout(goLocal,10000);
 render();
 (async()=>{
@@ -2408,7 +2433,7 @@ render();
       const m={};snap.docs.forEach(x=>{m[x.id]=x.data()});S[col]=m;seen.add(col);
       if(!(snap.metadata&&snap.metadata.fromCache))fresh.add(col);
       if(seen.size===COLS.length&&!ready){ready=true;clearTimeout(timer)}
-      if(ready)migrate();
+      if(ready){migrate();restoreView()}
       if(M)drawMenu();
       if(!drag)render();
     },()=>toast('Could not load '+col));

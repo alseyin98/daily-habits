@@ -15,18 +15,30 @@
         android:textColor="#ff6a3d"
         android:textSize="15sp"
         android:textStyle="bold" />
-    <TextView
-        android:id="@+id/widget_message"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Open the app to refresh"
-        android:textColor="@color/widget_text"
-        android:textSize="14sp" />
     <LinearLayout
-        android:id="@+id/widget_rows"
+        android:id="@+id/widget_challenges"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:orientation="vertical" />
+        android:orientation="vertical"
+        android:visibility="gone" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="4dp"
+        android:layout_weight="1">
+        <ListView
+            android:id="@+id/widget_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@null"
+            android:dividerHeight="0dp" />
+        <TextView
+            android:id="@+id/widget_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Open the app to refresh"
+            android:textColor="@color/widget_text"
+            android:textSize="14sp" />
+    </FrameLayout>
 </LinearLayout>
