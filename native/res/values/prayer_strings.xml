@@ -2,4 +2,6 @@
 <resources>
     <string name="prayer_widget_name">Prayer times</string>
     <string name="prayer_widget_description">Today\'s prayer times for your location</string>
+    <string name="combined_widget_name">Prayers and today</string>
+    <string name="combined_widget_description">Prayer times with today\'s habits and tasks</string>
 </resources>

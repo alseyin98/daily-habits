@@ -45,6 +45,7 @@ public class PrayerWidget extends AppWidgetProvider {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] widgets = manager.getAppWidgetIds(new ComponentName(context, PrayerWidget.class));
         if (widgets.length > 0) draw(context, manager, widgets);
+        HabitsWidget.update(context, CombinedWidget.class, true);
     }
 
     private static void draw(Context context, AppWidgetManager manager, int[] widgets) {
@@ -54,6 +55,12 @@ public class PrayerWidget extends AppWidgetProvider {
             views.setOnClickPendingIntent(R.id.pw_root,
                     PendingIntent.getActivity(context, 7, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         }
+        apply(context, views);
+        for (int widget : widgets) manager.updateAppWidget(widget, views);
+    }
+
+    /** Puts today's prayer rows into a widget and books the next redraw. */
+    static void apply(Context context, RemoteViews views) {
         long next = 0;
         try {
             next = fill(context, views);
@@ -67,7 +74,6 @@ public class PrayerWidget extends AppWidgetProvider {
             views.setTextViewText(R.id.pw_next, "");
             views.setViewVisibility(R.id.pw_left, View.GONE);
         }
-        for (int widget : widgets) manager.updateAppWidget(widget, views);
         if (next > 0) schedule(context, next + 1000);
     }
 

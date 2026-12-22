@@ -118,19 +118,27 @@ public class HabitsWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        for (int id : ids) update(context, manager, id);
+        for (int id : ids) update(context, manager, id, this instanceof CombinedWidget);
         manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
     }
 
     static void updateAll(Context context) {
+        update(context, HabitsWidget.class, false);
+        update(context, CombinedWidget.class, true);
+    }
+
+    static void update(Context context, Class<?> kind, boolean combined) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        int[] ids = manager.getAppWidgetIds(new ComponentName(context, HabitsWidget.class));
-        for (int id : ids) update(context, manager, id);
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, kind));
+        if (ids.length == 0) return;
+        for (int id : ids) update(context, manager, id, combined);
         manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
     }
 
-    private static void update(Context context, AppWidgetManager manager, int id) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_habits);
+    private static void update(Context context, AppWidgetManager manager, int id, boolean combined) {
+        RemoteViews views = new RemoteViews(context.getPackageName(),
+                combined ? R.layout.widget_combined : R.layout.widget_habits);
+        if (combined) PrayerWidget.apply(context, views);
 
         int done = 0, total = 0;
         String message = "Open the app to refresh";

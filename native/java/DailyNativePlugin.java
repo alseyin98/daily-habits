@@ -171,6 +171,17 @@ public class DailyNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void pinCombinedWidget(PluginCall call) {
+        Context context = getContext();
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        boolean ok = manager.isRequestPinAppWidgetSupported()
+                && manager.requestPinAppWidget(new ComponentName(context, CombinedWidget.class), null, (PendingIntent) null);
+        JSObject result = new JSObject();
+        result.put("ok", ok);
+        call.resolve(result);
+    }
+
+    @PluginMethod
     public void pinWidget(PluginCall call) {
         Context context = getContext();
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
