@@ -391,6 +391,11 @@ Previous day|اليوم السابق
 Next day|اليوم التالي
 Appearance|المظهر
 Appearance and language|المظهر واللغة
+Export to Google Sheets|تصدير إلى جداول Google
+Copy the table|نسخ الجدول
+Save as a file (.csv)|حفظ كملف (.csv)
+Then tap cell A1 in a sheet and paste.|ثم اضغط الخلية A1 في الجدول والصق.
+Open the file with Google Sheets.|افتح الملف بجداول Google.
 Custom|مخصص
 From|من
 To|إلى
@@ -1175,7 +1180,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.46.0';
+const APP_VERSION='0.46.1';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1785,7 +1790,7 @@ function vStats(){
     <div class="ptw"><table class="ptab"><thead><tr><th scope="col">Day</th>${hs.map(x=>`<th scope="col" title="${esc(x.title)}"><span class="dot" style="--c:${esc(listOf(x).color)}"></span>${esc(x.title)}</th>`).join('')}<th scope="col">Day %</th></tr></thead>
     <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${tot.map(([a,b])=>`<td>${b?Math.round(a/b*100)+'%':'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>
     <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lz"></i>⏸ paused</span><span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span><span style="margin-left:auto">Tap a cell to tick, untick or freeze</span></p>
-    <button class="btn soft" style="width:100%;margin-top:10px" data-act="ptcopy">Copy table for Google Sheets</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="ptfile">Download for Google Sheets (.csv)</button>`:'<p class="ins">No habits in these dates.</p>'}`}
+    <button class="btn soft" style="width:100%;margin-top:10px" data-act="ptexp">Export to Google Sheets</button>`:'<p class="ins">No habits in these dates.</p>'}`}
   }}
   // patterns
   const wd=[1,2,3,4,5,6,0].map(x=>({l:WN[x],v:avg(ser.filter(s=>parse(s.k).getDay()===x).map(s=>s.v))}));
@@ -2322,8 +2327,9 @@ document.addEventListener('click',ev=>{
   else if(a==='mslist')msOpen();
   else if(a==='mshd'){closeMenu();detail=id;detMonth=null;view='habit';render();scrollTo(0,0)}
   else if(a==='achall'){achAll=!achAll;render()}
-  else if(a==='ptfile')saveTableFile();
-  else if(a==='ptcopy'){const tb=$('.ptab');if(!tb)return;const clean=c=>{const bt=c.querySelector('button');let t=(bt?bt.textContent:c.textContent).replace(/\s+/g,' ').trim();
+  else if(a==='ptexp'){$('#menu').innerHTML=`<h3>Export to Google Sheets</h3><button type="button" class="btn" style="width:100%" data-act="ptcopy">Copy the table</button><p class="hint">Then tap cell A1 in a sheet and paste.</p><button type="button" class="btn soft" style="width:100%;margin-top:8px" data-act="ptfile">Save as a file (.csv)</button><p class="hint">Open the file with Google Sheets.</p><div class="acts"><button type="button" class="btn soft" data-act="m-close">Cancel</button></div>`;$('#msheet').classList.add('on')}
+  else if(a==='ptfile'){closeMenu();saveTableFile()}
+  else if(a==='ptcopy'){closeMenu();const tb=$('.ptab');if(!tb)return;const clean=c=>{const bt=c.querySelector('button');let t=(bt?bt.textContent:c.textContent).replace(/\s+/g,' ').trim();
       if(bt&&!t){t=bt.classList.contains('no')?'missed':''}if(c.tagName==='TH'&&c.querySelector('small')){t=c.querySelector('small').textContent.trim()}return t};
     const rows=[...tb.rows].map(tr=>[...tr.cells].map(clean).join('\t')).join('\n');
     try{navigator.clipboard.writeText(rows).then(()=>toast('Copied. In Google Sheets, tap cell A1 and paste'),()=>toast('Copy was blocked'))}catch(e){toast('Copy was blocked')}}
