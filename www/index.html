@@ -181,6 +181,7 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .chh{align-items:center}.chpie{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative}
 .chpie::before{content:'';position:absolute;inset:7px;border-radius:50%;background:var(--card)}.chpie span{position:relative;font-size:13px;font-weight:800}
 .cht .chcount{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.chnum{flex:none;text-align:center;line-height:1;background:color-mix(in srgb,var(--go) 14%,transparent);border-radius:16px;padding:8px 10px;min-width:72px}.chnum b{display:block;font-size:44px;font-weight:800;color:var(--go);font-variant-numeric:tabular-nums}.chnum small{display:block;font-size:11px;font-weight:800;color:var(--mut);margin-top:2px;white-space:nowrap}.chnum.zero{background:var(--bg)}.chnum.zero b{color:var(--mut)}.chc.lost .chnum b{color:var(--red)}.chc.lost .chnum{background:color-mix(in srgb,var(--red) 10%,transparent)}
 .chbd{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 8px}.chbd b{min-width:30px;height:30px;padding:0 4px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--bg);color:var(--mut);border:2px solid var(--line)}
 .chbd b.on{background:var(--go);border-color:var(--go);color:#fff}.chbd b.nx{border:2px dashed var(--go);color:var(--ink)}.chbd b.fin{border-radius:9px}
 .chbd small{font-size:12px;color:var(--mut);font-weight:600;margin-left:4px}
@@ -944,6 +945,7 @@ Each habit is paused from its own first day. Days you already ticked stay done.|
 const U={day:'يوم',days:'أيام',week:'أسبوع',weeks:'أسابيع',habit:'عادة',habits:'عادات',task:'مهمة',tasks:'مهام',list:'قائمة',lists:'قوائم',category:'تصنيف',categories:'تصنيفات',time:'مرة',times:'مرات'};
 const t=s=>one(s)??s;
 const X=[
+[/^days? done$/,()=>'أيام منجزة'],
 [/^(\d+) in a row now$/,(m,n)=>`${n} متتالية الآن`],
 [/^(\d+) (day|week) streak$/,(m,n,w)=>`سلسلة ${n} ${U[w]}`],
 [/^(\d+)-(day|week) streak$/,(m,n,w)=>`سلسلة ${n} ${U[w]}`],
@@ -1118,7 +1120,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.35.1';
+const APP_VERSION='0.35.2';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2106,7 +2108,7 @@ function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S
   const pie=`<div class="chpie" role="img" aria-label="${pct}% done: ${e.done} done, ${e.frozen} frozen, ${e.missed} missed of ${e.len} days" style="background:conic-gradient(var(--go) 0 ${A}%,#3d7bff ${A}% ${B}%,var(--red) ${B}% ${C2}%,var(--line) ${C2}% 100%)"><span>${pct}%</span></div>`;
   const lad=chLadder(e.len),nx=lad.find(m=>m>e.done);
   const bd=`<div class="chbd" aria-label="Challenge milestones">${lad.map(m=>`<b class="${m<=e.done?'on':m===nx&&e.state==='active'?'nx':''}${m===e.len?' fin':''}" title="${m} day${m>1?'s':''} done">${m===e.len?'🏁':m}</b>`).join('')}${nx&&e.state==='active'?`<small>next: ${nx} days done, ${nx-e.done} to go</small>`:''}</div>`;
-  return `<div class="chc ${e.state}"><div class="chh">${pie}<span class="cht">${esc(c.title||'Challenge')}<small class="chcount">${e.done} done · ${e.frozen} frozen · ${e.missed} missed</small></span><button class="dots" data-act="chedit" data-id="${esc(c.id)}" aria-label="Edit challenge">${DOTS}</button></div>${head}${bd}
+  return `<div class="chc ${e.state}"><div class="chh">${pie}<span class="cht">${esc(c.title||'Challenge')}<small class="chcount">${e.done} done · ${e.frozen} frozen · ${e.missed} missed</small></span><span class="chnum${e.done?'':' zero'}"><b>${e.done}</b><small>${e.done===1?'day':'days'} done</small></span><button class="dots" data-act="chedit" data-id="${esc(c.id)}" aria-label="Edit challenge">${DOTS}</button></div>${head}${bd}
     <div class="chstrip" style="grid-template-columns:repeat(${Math.min(e.len,30)},minmax(0,1fr))">${strip}</div>
     <div class="chhab">${hs.map(x=>`<span class="${complete(x,tk)?'ok':''}" style="--c:${esc(listOf(x).color)}">${complete(x,tk)?'✓ ':''}${esc(x.title)}</span>`).join('')||'<span>No habits left in this challenge</span>'}</div>
     ${e.state==='active'?'':`<div class="acts" style="margin-top:8px">${e.state==='lost'?`<button class="btn sun" data-act="chagain" data-id="${esc(c.id)}">Try again</button>`:''}<button class="btn soft" data-act="chhide" data-id="${esc(c.id)}">Dismiss</button></div>`}</div>`}
