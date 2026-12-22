@@ -111,6 +111,11 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .pc.pz,.cd.pz,.strip i.z,.lz{background:linear-gradient(135deg,#e6e9ef,#aab1be);color:#3d4250}.pc.pz,.cd.pz{cursor:default;opacity:1}
 .hm{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:14px;line-height:1.1;min-height:0;padding:0;background:color-mix(in srgb,var(--go) var(--p),var(--line))}
 .hm.hi{color:#fff}.hm.pz{background:linear-gradient(135deg,#e6e9ef,#aab1be);color:#3d4250}.hm small{font-size:10px}.hm:disabled{opacity:.3}.hm.td{box-shadow:inset 0 0 0 2px var(--sun)}.hm[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.hwrap{display:flex;gap:6px}.hwd,.hcol{display:grid;grid-template-rows:16px repeat(7,28px);gap:4px}.hwd span{font-size:10px;font-weight:700;color:var(--mut);display:flex;align-items:center}
+.heatw{flex:1;min-width:0;overflow-x:auto;direction:rtl;padding:3px}.hcols{direction:ltr;display:flex;gap:4px;width:max-content;margin-right:auto}.hwd{padding:3px 0}
+.hcol{grid-auto-columns:28px}.hmon{font-size:11px;font-weight:800;color:var(--mut);white-space:nowrap;width:28px}
+.hc{width:28px;height:28px;min-height:0;padding:0;border-radius:7px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--go) var(--p),var(--line));color:var(--mut)}
+.hc.hi{color:#fff}.hc.pz{background:linear-gradient(135deg,#e6e9ef,#aab1be);color:#3d4250}.hc:disabled{opacity:.25}.hc.td{box-shadow:inset 0 0 0 2px var(--sun)}.hc[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
 .hmi{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.hmr{margin:6px 0 0;font-size:14px;overflow-wrap:anywhere}.hmr.ok b{color:var(--go)}.mnav button:disabled{opacity:.25}
 .pc.na{background:transparent;cursor:default}.pc.td{box-shadow:inset 0 0 0 2px var(--line)}
 .tdr th b{color:var(--sun)!important}
@@ -338,7 +343,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.31.0';
+const APP_VERSION='0.32.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -801,24 +806,39 @@ function dayHabits(hs,k){const d=parse(k),out={done:[],missed:[],frozen:[],pause
   for(const x of hs){if(!x.start||k<x.start)continue;
     if(pzDay(x,k))out.paused.push(x);else if(isFlex(x)){if(complete(x,k))out.done.push(x)}else if(occurs(x,d)){if(complete(x,k))out.done.push(x);else if(skipped(x,k))out.frozen.push(x);else out.missed.push(x)}}
   return out}
+/* one day as a heat square / calendar cell */
+function dayCell(hs,k,first,cls){const d=parse(k),off=d>parse(todayK())||k<first,g=off?null:dayHabits(hs,k),e=off?{v:-1}:dayExact(k),
+    pz=!off&&!g.done.length&&!g.missed.length&&!g.frozen.length&&g.paused.length>0,p=e.v<0?0:Math.round(e.v*100);
+  return `<button type="button" class="${cls}${pz?' pz':''}${p>55?' hi':''}${k===todayK()?' td':''}" style="--p:${p}%" ${off?'disabled':''} aria-pressed="${k===hmDay}" data-act="hmd" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${off?'':pz?', all paused':e.v<0?', nothing scheduled':', '+p+'% done'}">${d.getDate()}${pz&&cls==='hm'?'<small>⏸</small>':''}</button>`}
+function dayInfo(hs){
+  if(!hmDay)return '<p class="hint" style="margin:10px 0 0">Tap a day to see its habits.</p>';
+  const g=dayHabits(hs,hmDay),e=dayExact(hmDay),isT=hmDay===todayK(),line=(label,a,cls)=>a.length?`<p class="hmr ${cls}"><b>${label}</b> ${a.map(x=>esc(x.title)).join('، ')}</p>`:'';
+  const body=line('✓ Done',g.done,'ok')+line(isT?'○ To do':'✕ Missed',g.missed,isT?'':'msd')+line('❄ Frozen',g.frozen,'')+line('⏸ Paused',g.paused,'');
+  return `<div class="hmi"><b>${esc(fmt(hmDay,{weekday:'long',day:'numeric',month:'long'}))}${e.v<0?'':' · '+pc2(e.v)}</b>${body||'<p class="hmr">No habits on this day.</p>'}</div>`}
 function monthCal(hs){
   const first=hs.map(x=>x.start).filter(Boolean).sort()[0];if(!first)return '';
-  const t=parse(todayK()),tk=todayK(),cur=key(new Date(t.getFullYear(),t.getMonth(),1)),min=key(new Date(parse(first).getFullYear(),parse(first).getMonth(),1));
-  let mo=hmMonth||cur;if(mo<min&&min<=cur)mo=min;const m=parse(mo),last=new Date(m.getFullYear(),m.getMonth()+1,0);
-  if(!hmDay||hmDay.slice(0,7)!==mo.slice(0,7))hmDay=mo===cur?tk:null;
-  let cells='';
-  for(let d=monday(m);d<=last||d.getDay()!==1;d=addD(d,1)){const k=key(d);
-    if(d.getMonth()!==m.getMonth()){cells+='<span></span>';continue}
-    const off=d>t||k<first,g=off?null:dayHabits(hs,k),e=off?{v:-1}:dayExact(k),pz=!off&&!g.done.length&&!g.missed.length&&!g.frozen.length&&g.paused.length>0,p=e.v<0?0:Math.round(e.v*100);
-    cells+=`<button type="button" class="hm${pz?' pz':''}${p>55?' hi':''}${k===tk?' td':''}" style="--p:${p}%" ${off?'disabled':''} aria-pressed="${k===hmDay}" data-act="hmd" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${off?'':pz?', all paused':e.v<0?', nothing scheduled':', '+p+'% done'}">${pz?`${d.getDate()}<small>⏸</small>`:d.getDate()}</button>`}
-  let info='<p class="hint" style="margin:10px 0 0">Tap a day to see its habits.</p>';
-  if(hmDay){const g=dayHabits(hs,hmDay),e=dayExact(hmDay),isT=hmDay===tk,
-      line=(label,a,cls)=>a.length?`<p class="hmr ${cls}"><b>${label}</b> ${a.map(x=>esc(x.title)).join('، ')}</p>`:'';
-    const body=line('✓ Done',g.done,'ok')+line(isT?'○ To do':'✕ Missed',g.missed,isT?'':'msd')+line('❄ Frozen',g.frozen,'')+line('⏸ Paused',g.paused,'');
-    info=`<div class="hmi"><b>${esc(fmt(hmDay,{weekday:'long',day:'numeric',month:'long'}))}${e.v<0?'':' · '+pc2(e.v)}</b>${body||'<p class="hmr">No habits on this day.</p>'}</div>`}
-  return `<h2>Calendar</h2><div class="card2"><div class="mnav"><button type="button" data-act="hm" data-v="-1" aria-label="Previous month"${mo<=min?' disabled':''}>‹</button><b>${esc(m.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</b><button type="button" data-act="hm" data-v="1" aria-label="Next month"${mo>=cur?' disabled':''}>›</button></div>
-  <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}${cells}</div>
-  <p class="leg"><span>less</span>${[0,35,70,100].map(v=>`<i style="background:color-mix(in srgb,var(--go) ${v}%,var(--line))"></i>`).join('')}<span>more</span><span style="margin-left:auto"><i class="lz"></i>⏸ all paused</span></p>${info}</div>`}
+  const t=parse(todayK()),tk=todayK(),view2=UI.hm==='month'?'month':'heat';
+  const legend=`<p class="leg"><span>less</span>${[0,35,70,100].map(v=>`<i style="background:color-mix(in srgb,var(--go) ${v}%,var(--line))"></i>`).join('')}<span>more</span><span style="margin-left:auto"><i class="lz"></i>⏸ all paused</span></p>`;
+  const sw=`<div class="seg rng" role="group" aria-label="View">${[['heat','Heat table'],['month','Month']].map(([v,l])=>`<button type="button" aria-pressed="${view2===v}" data-act="hmv" data-v="${v}">${l}</button>`).join('')}</div>`;
+  let body;
+  if(view2==='heat'){
+    if(hmDay===undefined||hmDay===null)hmDay=tk;
+    /* columns are weeks (at most a year), rows are Monday to Sunday; at least 15 columns so it always looks like a table */
+    const now=monday(t),f=monday(parse(first)),min=addD(now,-7*14),max=addD(now,-7*52);let st=f<min?(f<max?max:f):min;
+    let cols='',prev=-1,sum=0,n=0,full=0;
+    for(let w=st;w<=now;w=addD(w,7)){const mid=addD(w,6)>t?t:addD(w,6),mn=mid.getMonth();let c=`<span class="hmon">${mn!==prev?esc(mid.toLocaleDateString(undefined,{month:'short'})):''}</span>`;prev=mn;
+      for(let i=0;i<7;i++){const d=addD(w,i),k=key(d);c+=dayCell(hs,k,first,'hc');if(d<=t&&k>=first){const e=dayExact(k);if(e.v>=0&&!(k===tk&&e.v<1)){sum+=e.v;n++;if(e.v===1)full++}}}
+      cols+=`<div class="hcol">${c}</div>`}
+    body=`<div class="hwrap"><div class="hwd">${['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="scroll heatw" aria-label="Heat table"><div class="hcols">${cols}</div></div></div>
+      <p class="hint" style="margin:8px 0 0">Average <b>${n?Math.round(sum/n*100)+'%':'–'}</b> · <b>${full}</b> perfect ${full===1?'day':'days'}</p>`;
+  }else{
+    const cur=key(new Date(t.getFullYear(),t.getMonth(),1)),min=key(new Date(parse(first).getFullYear(),parse(first).getMonth(),1));
+    let mo=hmMonth||cur;if(mo<min&&min<=cur)mo=min;const m=parse(mo),last=new Date(m.getFullYear(),m.getMonth()+1,0);
+    if(!hmDay||hmDay.slice(0,7)!==mo.slice(0,7))hmDay=mo===cur?tk:null;
+    let cells='';for(let d=monday(m);d<=last||d.getDay()!==1;d=addD(d,1))cells+=d.getMonth()!==m.getMonth()?'<span></span>':dayCell(hs,key(d),first,'hm');
+    body=`<div class="mnav"><button type="button" data-act="hm" data-v="-1" aria-label="Previous month"${mo<=min?' disabled':''}>‹</button><b>${esc(m.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</b><button type="button" data-act="hm" data-v="1" aria-label="Next month"${mo>=cur?' disabled':''}>›</button></div>
+      <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}${cells}</div>`}
+  return `<h2>Heat table</h2>${sw}<div class="card2" style="margin-top:10px">${body}${legend}${dayInfo(hs)}</div>`}
 
 function vStats(){
   const t=parse(todayK()),tk=todayK(),hs=allItems().filter(x=>isH(x)&&!oneOff(x)),all=allItems();
@@ -1344,6 +1364,7 @@ document.addEventListener('click',ev=>{
   else if(a==='filter'){filter=id;render()}
   else if(a==='catf'){catF=id;render()}
   else if(a==='hm'){const m=parse(hmMonth||key(new Date(new Date().getFullYear(),new Date().getMonth(),1)));hmMonth=key(new Date(m.getFullYear(),m.getMonth()+ +b.dataset.v,1));hmDay=null;render()}
+  else if(a==='hmv'){UI.hm=b.dataset.v;uiSave();if(UI.hm==='month'&&hmDay)hmMonth=hmDay.slice(0,8)+'01';render()}
   else if(a==='hmd'){hmDay=b.dataset.k;render()}
   else if(a==='srm'){srMode=b.dataset.v;render()}
   else if(a.startsWith('ch')&&['chnew','chedit','chh','chlen','chrule','chdel','chdel0','chdel2','chsave','chhide','chagain'].includes(a))chAct(a,b);
