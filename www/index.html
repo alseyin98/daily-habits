@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121016);--ink:light-dark(#1d1a2f,#f3f0ea);--mut:light-dark(#6b6780,#a19cb3);--card:light-dark(#f4f2f7,#1e1b25);--line:light-dark(#e6e3ec,#2e2a38);--sun:light-dark(#ff6a3d,#c94a22);--go:#19a35b;--red:light-dark(#d43c3c,#ff6b6b)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121016);--ink:light-dark(#1d1a2f,#f3f0ea);--mut:light-dark(#6b6780,#a19cb3);--card:light-dark(#f4f2f7,#1e1b25);--line:light-dark(#e6e3ec,#2e2a38);--sun:light-dark(#00897b,color-mix(in srgb,#00897b 82%,#000));--go:#19a35b;--red:light-dark(#d43c3c,#ff6b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -315,7 +315,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .swg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
 .swg.pick24{max-width:340px;gap:8px;margin:8px 0 6px}
 </style>
-<div class="sheet" id="csheet" role="dialog" aria-label="Appearance"><div class="panel"><h3>Appearance</h3><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default orange</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
+<div class="sheet" id="csheet" role="dialog" aria-label="Appearance"><div class="panel"><h3>Appearance</h3><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
 <script>
 (()=>{const K='habits-accent',P=[['#ff6a3d','Orange'],['#f57c00','Amber'],['#e0a400','Gold'],['#d9541e','Rust'],['#d43c3c','Red'],['#c2185b','Raspberry'],['#e5427a','Pink'],['#ad1457','Berry'],['#9c27b0','Violet'],['#a24bf0','Purple'],['#5e35b1','Grape'],['#6a4cff','Indigo'],['#3d7bff','Blue'],['#1e88e5','Sky'],['#0288d1','Ocean'],['#0f9d9a','Teal'],['#00897b','Sea'],['#19a35b','Green'],['#43a047','Leaf'],['#7cb342','Lime'],['#8d6e63','Mocha'],['#6d4c41','Brown'],['#546e7a','Slate'],['#37474f','Charcoal']];
 window.HPAL=P;
@@ -323,7 +323,7 @@ const st=document.createElement('style');document.head.appendChild(st);
 const apply=c=>{st.textContent=c?`:root{--sun:light-dark(${c},color-mix(in srgb,${c} 82%,#000))}`:''};
 let cur='';try{cur=localStorage.getItem(K)||''}catch(e){}apply(cur);
 const sh=document.getElementById('csheet'),g=document.getElementById('swg');
-const draw=()=>{g.innerHTML=P.map(([c,n])=>`<button type="button" style="--s:${c}" aria-label="${n}" aria-pressed="${c===cur}" data-c="${c}"></button>`).join('')};
+const draw=()=>{g.innerHTML=P.map(([c,n])=>`<button type="button" style="--s:${c}" aria-label="${n}" aria-pressed="${c===(cur||'#00897b')}" data-c="${c}"></button>`).join('')};
 const save=c=>{cur=c;try{c?localStorage.setItem(K,c):localStorage.removeItem(K)}catch(e){}apply(c);draw()};
 document.getElementById('accBtn').addEventListener('click',e=>{e.stopPropagation();draw();sh.classList.add('on')});
 g.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-c]');if(b)save(b.dataset.c)});
@@ -389,7 +389,7 @@ Dark|داكن
 Language|اللغة
 App colour|لون التطبيق
 Changes the header, buttons and highlights across the app.|يغيّر لون الرأس والأزرار والتمييز في كل التطبيق.
-Default orange|البرتقالي الافتراضي
+Default colour|اللون الافتراضي
 Orange|برتقالي
 Amber|كهرماني
 Gold|ذهبي
@@ -1140,7 +1140,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.41.0';
+const APP_VERSION='0.41.1';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
