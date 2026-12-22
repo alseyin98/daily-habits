@@ -334,7 +334,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.28.0';
+const APP_VERSION='0.29.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -833,13 +833,14 @@ function vStats(){
   h+=overviewExtras(hs,all);
   // needs attention
   const weak=hs.map(x=>({x,r:habitRate(x,14)})).filter(o=>o.r>=0&&o.r<.5&&dd(parse(o.x.start),t)>=6);
-  if(weak.length)h+=`<h2>Needs attention</h2>`+weak.map(({x,r})=>{const tips=[];if(target(x)>1)tips.push(`lower the goal to ${Math.max(1,Math.floor(target(x)*.6))}${x.unit?' '+esc(x.unit):''} for now`);if(!x.anchor)tips.push('add a cue ("after I…")');if(x.time>='17:00')tips.push('try a morning time');if(!x.forgive&&x.forgive!==undefined)tips.push('turn on forgiving streak');if(!tips.length)tips.push('make it smaller, or skip planned rest days');
+  const od=overdue(1),odIds=new Set(od.map(o=>o[0].id)),late=all.filter(x=>!isH(x)&&x.due&&x.due<tk&&!complete(x,x.start||'')&&!odIds.has(x.id)),missed=od.length+late.length;
+  if(weak.length||missed)h+=`<h2>Needs attention</h2>`+od.map(([x,k])=>row(x,{over:1,k})).join('')+late.map(x=>row(x,{k:x.start||''})).join('')+weak.map(({x,r})=>{const tips=[];if(target(x)>1)tips.push(`lower the goal to ${Math.max(1,Math.floor(target(x)*.6))}${x.unit?' '+esc(x.unit):''} for now`);if(!x.anchor)tips.push('add a cue ("after I…")');if(x.time>='17:00')tips.push('try a morning time');if(!x.forgive&&x.forgive!==undefined)tips.push('turn on forgiving streak');if(!tips.length)tips.push('make it smaller, or skip planned rest days');
     return `<button class="row att" data-act="hd" data-id="${esc(x.id)}" style="--c:${esc(listOf(x).color)}"><span class="body"><span>${esc(x.title)}</span><small>${Math.round(r*100)}% in the last 2 weeks. Try: ${tips.slice(0,2).join(', or ')}.</small></span><span class="ghost">Open</span></button>`}).join('');
   // tasks
   const tasks=all.filter(x=>!isH(x));
   if(tasks.length){let done=0;const from=key(addD(t,-(n-1)));for(const x of tasks){if(x.start){for(const k of Object.keys(S.days))if(k>=from&&k<=tk&&S.days[k].h&&S.days[k].h[x.id])done++}else if(x.done&&(x.doneAt||'')>=from)done++}
-    const od=overdue(1).length,sm=tasks.filter(x=>!x.start&&!x.done).length,late=tasks.filter(x=>x.due&&x.due<tk&&!complete(x,x.start||'')).length;
-    h+=`<h2>Tasks</h2><div class="big"><div><b>${done}</b><span>done in range</span></div><button type="button" class="tile" data-act="goover"><b class="${od+late?'warn':''}">${od+late}</b><span>overdue now ›</span></button><button type="button" class="tile" data-act="gosome"><b>${sm}</b><span>in Someday ›</span></button></div>`}
+    const sm=tasks.filter(x=>!x.start&&!x.done).length;
+    h+=`<h2>Tasks</h2><div class="big"><div><b>${done}</b><span>done in range</span></div><button type="button" class="tile" data-act="goover"><b class="${missed?'warn':''}">${missed}</b><span>overdue now ›</span></button><button type="button" class="tile" data-act="gosome"><b>${sm}</b><span>in Someday ›</span></button></div>`}
   // categories
   const used=cats().filter(c=>all.some(i=>hasCat(i,c.id)));
   h+=categoryCompare(hs,Math.min(n,90));
@@ -1096,9 +1097,16 @@ function openCat(id){C={id,arm:false};drawCat();$('#msheet').classList.add('on')
 function drawCat(){const c=cats().find(x=>x.id===C.id);if(!c){closeMenu();return}const n=allItems().filter(i=>hasCat(i,c.id)).length;
   $('#menu').innerHTML=`<h3>Edit category</h3><label class="lb" for="cName">Name</label><input type="text" id="cName" value="${esc(c.name)}" maxlength="30" style="width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px">
   <div class="lb">Colour</div><div class="seg">${[...new Set([...COLORS,'#0f9d9a','#d9541e',c.color])].map(x=>`<button type="button" style="width:40px;border-radius:50%;background:${esc(x)};border:3px solid ${x===(C.color||c.color)?'var(--ink)':'transparent'}" aria-label="Colour" data-act="c-col" data-c="${esc(x)}"></button>`).join('')}</div>
+  ${(()=>{const h=allItems().filter(i=>isH(i)&&!oneOff(i)&&!i.stop&&hasCat(i,c.id)),run=h.filter(i=>!isPaused(i)&&!finished(i)),pz=h.filter(isPaused);if(!run.length&&!pz.length)return '';
+    return `<div class="lb">All habits in this category</div><div class="acts" style="margin-top:4px">${run.length?`<button type="button" class="btn soft" data-act="c-pause">⏸ Pause all (${run.length})</button>`:''}${pz.length?`<button type="button" class="btn sun" data-act="c-resume">▶ Resume all (${pz.length})</button>`:''}</div>
+    <div class="acts" style="margin-top:6px"><button type="button" class="btn soft" data-act="c-end">${C.endArm?`Tap again to end ${plural(run.length+pz.length,'habit')}`:'⏹ End all habits'}</button></div>`})()}
   <div class="acts"><button class="del" data-act="c-del">${C.arm?`Tap again to delete${n?' (its '+plural(n,'item')+' keep working)':''}`:'Delete'}</button><button class="btn soft" data-act="c-close">Cancel</button><button class="btn sun" data-act="c-save">Save</button></div>`}
 function catAct(a,b){if(!C)return;const c=cats().find(x=>x.id===C.id);
   if(a==='c-close')closeMenu();
+  else if(a==='c-pause'||a==='c-resume'||a==='c-end'){
+    if(a==='c-end'&&!C.endArm){C.endArm=true;const nm=$('#cName').value;drawCat();$('#cName').value=nm;return}
+    let n=0;for(const x of allItems())if(isH(x)&&!oneOff(x)&&hasCat(x,c.id)&&(a==='c-resume'||!finished(x))){if((a==='c-pause'?pauseHabit:a==='c-resume'?resumeHabit:endHabit)(x.id))n++}
+    closeMenu();render();toast(`${a==='c-pause'?'Paused':a==='c-resume'?'Resumed':'Ended'} ${plural(n,'habit')}`)}
   else if(a==='c-col'){C.name=$('#cName').value;C.color=b.dataset.c;drawCat();$('#cName').value=C.name}
   else if(a==='c-save'){const nm=$('#cName').value.trim();if(!nm){toast('Give it a name');return}write('cats',C.id,{...(S.cats[C.id]||{}),name:nm,color:C.color||c.color,order:c.order});closeMenu();toast('Category saved')}
   else if(a==='c-del'){if(!C.arm){C.arm=true;C.name=$('#cName').value;drawCat();$('#cName').value=C.name}else{if(c.def)write('cats',C.id,{hidden:true});else write('cats',C.id,null);if(catF===C.id)catF='all';closeMenu();toast('Category deleted')}}
