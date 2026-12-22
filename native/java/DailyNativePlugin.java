@@ -48,7 +48,7 @@ public class DailyNativePlugin extends Plugin {
                 // the phone's Downloads folder: stays there after uninstalling the app
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.Downloads.DISPLAY_NAME, name);
-                values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                values.put(MediaStore.Downloads.MIME_TYPE, name.endsWith(".csv") ? "text/csv" : "application/json");
                 Uri uri = context.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 if (uri == null) throw new IllegalStateException("No file");
                 try (OutputStream out = context.getContentResolver().openOutputStream(uri)) {

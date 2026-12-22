@@ -31,7 +31,7 @@ header{background:var(--sun);color:#fff;padding:12px 0 22px}
 .nav .t{width:auto;padding:0 14px;font-size:14px}
 .calb{display:inline-grid;place-items:center;position:relative;width:44px;height:44px;margin-left:8px;border-radius:12px;background:rgba(255,255,255,.18);vertical-align:middle;cursor:pointer}[dir=rtl] .calb{margin-left:0;margin-right:8px}
 .calb{border:0;color:inherit;padding:0}
-.fdots{display:flex;justify-content:center;gap:3px;height:6px;margin-top:2px}.fdots i,.fleg i{display:inline-block;width:6px;height:6px;border-radius:50%}i.o{background:#f59e0b}i.p{background:#9b51e0}i.g{background:#19a35b}i.b{background:#2196f3}.cd.y .fdots i,.cd.on .fdots i,.hm.hi .fdots i{box-shadow:0 0 0 1px #fff}.fleg{display:flex;flex-wrap:wrap;row-gap:4px;gap:16px;justify-content:center;margin:12px 0 0;font-size:12px}.fleg span{display:flex;align-items:center;gap:5px}.osec{margin:18px 0 0;font-size:17px}#calsheet{z-index:9}.cpick .cd:disabled{opacity:.3}input[type=date]{cursor:pointer}.cpick .mnav b{text-align:center}.cpick .cal{margin-top:6px}.cpick .cd{aspect-ratio:auto;min-height:48px;background:var(--card);color:var(--ink);padding:4px 0}
+.trg{display:flex;gap:10px;margin:8px 0}.trg label{flex:1;font-size:13px;font-weight:700;color:var(--mut)}.trg input{display:block;width:100%;margin-top:4px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 10px;font-size:16px;min-height:44px}.fdots{display:flex;justify-content:center;gap:3px;height:6px;margin-top:2px}.fdots i,.fleg i{display:inline-block;width:6px;height:6px;border-radius:50%}i.o{background:#f59e0b}i.p{background:#9b51e0}i.g{background:#19a35b}i.b{background:#2196f3}.cd.y .fdots i,.cd.on .fdots i,.hm.hi .fdots i{box-shadow:0 0 0 1px #fff}.fleg{display:flex;flex-wrap:wrap;row-gap:4px;gap:16px;justify-content:center;margin:12px 0 0;font-size:12px}.fleg span{display:flex;align-items:center;gap:5px}.osec{margin:18px 0 0;font-size:17px}#calsheet{z-index:9}.cpick .cd:disabled{opacity:.3}input[type=date]{cursor:pointer}.cpick .mnav b{text-align:center}.cpick .cal{margin-top:6px}.cpick .cd{aspect-ratio:auto;min-height:48px;background:var(--card);color:var(--ink);padding:4px 0}
 .cpick .cd.out{opacity:0}.cpick .cd.on{background:var(--sun);color:#fff}.cpick .cd.td{outline:2px solid var(--ink);outline-offset:1px}.cpick .hj{font-size:11px}
 .cpick .yr{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px;font-weight:800}.cpick .yr button{min-width:44px;min-height:36px;border-radius:10px;background:var(--card);color:var(--ink);font-weight:800}
 .ring{position:relative;width:76px;height:76px;flex:none}
@@ -391,6 +391,11 @@ Previous day|اليوم السابق
 Next day|اليوم التالي
 Appearance|المظهر
 Appearance and language|المظهر واللغة
+Custom|مخصص
+From|من
+To|إلى
+Download for Google Sheets (.csv)|تنزيل لجداول Google ‏(.csv)
+No habits in these dates.|لا توجد عادات في هذه التواريخ.
 Paused on this day. Resume the habit to change it.|العادة متوقفة في هذا اليوم. استأنفها لتعديله.
 Options|الخيارات
 ⚙ Options|⚙ الخيارات
@@ -1170,13 +1175,13 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.45.5';
+const APP_VERSION='0.46.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
 
 const S={lists:{},items:{},days:{},habits:{},tasks:{},cats:{},challenges:{}};
-let hGroup='active',hcSel=null,catF='all',tblN=14,cRange='30',cGroup='day',cHabit='all',C=null,range='30',detail=null,detMonth=null,chartData=null;const ro=window.ResizeObserver?new ResizeObserver(()=>{drawChart();drawCatChart()}):{observe(){},disconnect(){}};
+let hGroup='active',hcSel=null,catF='all',tblN=14,tblFrom='',tblTo='',cRange='30',cGroup='day',cHabit='all',C=null,range='30',detail=null,detMonth=null,chartData=null;const ro=window.ResizeObserver?new ResizeObserver(()=>{drawChart();drawCatChart()}):{observe(){},disconnect(){}};
 let db=null,mode='loading',ready=false,migrated=false,view='today',sel=todayK(),filter='all',curList=null,editing=null,delArm=false,listArm=false,someOpen=false;
 const q={},fresh=new Set();
 
@@ -1764,20 +1769,23 @@ function vStats(){
   h+=catChartHtml(hs);
   h+=monthCal(hs);
   // progress table: rows = days, columns = habits
-  {const tStart=key(addD(t,-(tblN-1))),hs0=hs;{const hs=hs0.filter(x=>!finished(x)||(x.stop||endKey(x))>=tStart).sort((a,b)=>isPaused(a)-isPaused(b));/* paused habits go last */
-  if(hs.length){const N=tblN,tot=hs.map(()=>[0,0]);let rows='';
-    for(let i=0;i<N;i++){const d=addD(t,-i),k=key(d);let dn=0,du=0,cells='';
+  {const custom=tblN===0;if(custom){if(!tblTo||tblTo>tk)tblTo=tk;if(!tblFrom)tblFrom=key(addD(t,-29));if(tblFrom>tblTo)tblFrom=tblTo;if(dd(parse(tblFrom),parse(tblTo))>365)tblFrom=key(addD(parse(tblTo),-365))}
+  const tEnd=custom?parse(tblTo):t,tStart=custom?tblFrom:key(addD(t,-(tblN-1))),N=custom?dd(parse(tblFrom),tEnd)+1:tblN,yk=key(addD(t,-1)),hs0=hs;{const hs=hs0.filter(x=>x.start<=key(tEnd)&&(!finished(x)||(x.stop||endKey(x))>=tStart)).sort((a,b)=>isPaused(a)-isPaused(b));/* paused habits go last */
+  {const tot=hs.map(()=>[0,0]);let rows='';
+    for(let i=0;i<N;i++){const d=addD(tEnd,-i),k=key(d);let dn=0,du=0,cells='';
       hs.forEach((x,j)=>{const col=esc(listOf(x).color),before=k<x.start,fx=isFlex(x),oc=!before&&(fx?!isOff(x,k)||complete(x,k):occurs(x,d)),sp=oc&&skipped(x,k),c=count(x.id,k),tg=target(x),ok=c>=tg;
         let cls,txt='';
-        if(pzDay(x,k)){cls='pz';txt='⏸'}else if(!oc)cls='na';else if(sp){cls='sk';txt='❄'}else if(ok){cls='y';txt=tg>1?String(c):'✓'}else if(c>0){cls='pa';txt=c+'/'+tg}else if(forgivenDay(x,k)){cls='gv';txt='❄'}else cls=fx?'fx':i===0?'td':'no';
-        if(oc&&!sp&&(!fx||ok)&&!(i===0&&!ok)){du++;tot[j][1]++;if(ok){dn++;tot[j][0]++}}
+        if(pzDay(x,k)){cls='pz';txt='⏸'}else if(!oc)cls='na';else if(sp){cls='sk';txt='❄'}else if(ok){cls='y';txt=tg>1?String(c):'✓'}else if(c>0){cls='pa';txt=c+'/'+tg}else if(forgivenDay(x,k)){cls='gv';txt='❄'}else cls=fx?'fx':k===tk?'td':'no';
+        if(oc&&!sp&&(!fx||ok)&&!(k===tk&&!ok)){du++;tot[j][1]++;if(ok){dn++;tot[j][0]++}}
         cells+=`<td><button class="pc ${cls}" style="--c:${col}" data-act="ptog" data-id="${esc(x.id)}" data-k="${k}"${oc&&!locked(x,k)?'':' disabled'} aria-label="${esc(x.title)}, ${esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}))}${ok?', done':cls==='pz'?', paused':''}">${txt}</button></td>`});
-      rows+=`<tr${i===0?' class="tdr"':''}><th scope="row"><b>${i===0?'Today':i===1?'Yesterday':esc(d.toLocaleDateString(window.HLOC,{weekday:'short'}))}</b><small>${esc(fmt(k,{day:'numeric',month:'short'}))}</small></th>${cells}<td class="pp">${du?Math.round(dn/du*100)+'%':'–'}</td></tr>`}
-    h+=`<h2>Progress table</h2><div class="seg rng" role="group" aria-label="Days in table">${[7,14,30].map(v=>`<button type="button" aria-pressed="${tblN===v}" data-act="tbln" data-v="${v}">${v} days</button>`).join('')}</div>
+      rows+=`<tr data-k="${k}"${k===tk?' class="tdr"':''}><th scope="row"><b>${k===tk?'Today':k===yk?'Yesterday':esc(d.toLocaleDateString(window.HLOC,{weekday:'short'}))}</b><small>${esc(fmt(k,{day:'numeric',month:'short',...(k.slice(0,4)!==tk.slice(0,4)?{year:'2-digit'}:{})}))}</small></th>${cells}<td class="pp">${du?Math.round(dn/du*100)+'%':'–'}</td></tr>`}
+    h+=`<h2>Progress table</h2><div class="seg rng" role="group" aria-label="Days in table">${[7,14,30].map(v=>`<button type="button" aria-pressed="${tblN===v}" data-act="tbln" data-v="${v}">${v} days</button>`).join('')}<button type="button" aria-pressed="${custom}" data-act="tbln" data-v="0">Custom</button></div>
+    ${custom?`<div class="trg"><label>From<input type="date" id="tblFrom" value="${tblFrom}" max="${tblTo}"></label><label>To<input type="date" id="tblTo" value="${tblTo}" min="${tblFrom}" max="${tk}"></label></div>`:''}
+    ${hs.length?`
     <div class="ptw"><table class="ptab"><thead><tr><th scope="col">Day</th>${hs.map(x=>`<th scope="col" title="${esc(x.title)}"><span class="dot" style="--c:${esc(listOf(x).color)}"></span>${esc(x.title)}</th>`).join('')}<th scope="col">Day %</th></tr></thead>
     <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${tot.map(([a,b])=>`<td>${b?Math.round(a/b*100)+'%':'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>
     <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lz"></i>⏸ paused</span><span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span><span style="margin-left:auto">Tap a cell to tick, untick or freeze</span></p>
-    <button class="btn soft" style="width:100%;margin-top:10px" data-act="ptcopy">Copy table for Google Sheets</button>`}
+    <button class="btn soft" style="width:100%;margin-top:10px" data-act="ptcopy">Copy table for Google Sheets</button><button class="btn soft" style="width:100%;margin-top:8px" data-act="ptfile">Download for Google Sheets (.csv)</button>`:'<p class="ins">No habits in these dates.</p>'}`}
   }}
   // patterns
   const wd=[1,2,3,4,5,6,0].map(x=>({l:WN[x],v:avg(ser.filter(s=>parse(s.k).getDay()===x).map(s=>s.v))}));
@@ -2314,6 +2322,7 @@ document.addEventListener('click',ev=>{
   else if(a==='mslist')msOpen();
   else if(a==='mshd'){closeMenu();detail=id;detMonth=null;view='habit';render();scrollTo(0,0)}
   else if(a==='achall'){achAll=!achAll;render()}
+  else if(a==='ptfile')saveTableFile();
   else if(a==='ptcopy'){const tb=$('.ptab');if(!tb)return;const clean=c=>{const bt=c.querySelector('button');let t=(bt?bt.textContent:c.textContent).replace(/\s+/g,' ').trim();
       if(bt&&!t){t=bt.classList.contains('no')?'missed':''}if(c.tagName==='TH'&&c.querySelector('small')){t=c.querySelector('small').textContent.trim()}return t};
     const rows=[...tb.rows].map(tr=>[...tr.cells].map(clean).join('\t')).join('\n');
@@ -2542,6 +2551,18 @@ const SETOK={accent:v=>/^#[0-9a-f]{6}$/i.test(v),theme:v=>v==='light'||v==='dark
 function isObjText(v){if(v.length>20000)return false;try{const o=JSON.parse(v);return !!o&&typeof o==='object'}catch(e){return false}}
 const dataText=()=>{saveView();return JSON.stringify({app:'daily-habits',version:APP_VERSION,lists:S.lists,items:S.items,days:S.days,cats:S.cats,challenges:S.challenges,settings:settingsNow()},null,2)};
 function dataName(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `daily-habits_${key(d)}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}_${Math.random().toString(36).slice(2,6)}.json`}
+/* the table on screen as a spreadsheet file (opens in Google Sheets) */
+function tableCsv(){const tb=$('.ptab');if(!tb)return '';const cell=(c,tr)=>{if(c.tagName==='TH'&&tr.dataset.k)return tr.dataset.k;const bt=c.querySelector('button');let t=(bt||c).textContent.replace(/\s+/g,' ').trim();
+    if(bt&&!t&&bt.classList.contains('no'))t='missed';if(/^[=+\-@]/.test(t)&&t.length>1)t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+  return '\ufeff'+[...tb.rows].map(tr=>[...tr.cells].map(c=>cell(c,tr)).join(',')).join('\r\n')}
+async function saveTableFile(){const text=tableCsv();if(!text)return;const ks=[...document.querySelectorAll('.ptab tr[data-k]')].map(r=>r.dataset.k).sort(),name=`daily-habits-progress_${ks[0]}_to_${ks[ks.length-1]}.csv`;
+  try{
+    const n=native();if(n){const r=await n.saveFile({name,data:text});toast('Saved: '+r.path);return}
+    const c=window.claude;if(c&&c.use){const d=await c.use('downloads');if(!d){toast("Downloads aren't available here. Use Copy table");return}await d.save({filename:name,data:text});toast('File saved: '+name);return}
+    const u=URL.createObjectURL(new Blob([text],{type:'text/csv'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('File saved: '+name);
+  }catch(err){toast('The file was not saved')}
+}
+document.addEventListener('change',ev=>{const i=ev.target.id;if((i!=='tblFrom'&&i!=='tblTo')||!ev.target.value)return;if(i==='tblFrom')tblFrom=ev.target.value;else tblTo=ev.target.value;saveView();render()});
 async function saveDataFile(){
   const name=dataName(),text=dataText();
   try{
@@ -2579,9 +2600,9 @@ document.addEventListener('visibilitychange',()=>{saveView();if(ready&&!editing&
 function goLocal(){if(mode!=='loading')return;mode='local';loadLocal();ready=true;clearTimeout(timer);migrate();ensureFast();restoreView();render()}
 /* remember the screen, filters and choices for next time */
 const VK='habits-view';let restored=false;
-function saveView(){if(!restored)return;try{localStorage.setItem(VK,JSON.stringify({view,filter,catF,curList,curCat,detail,hGroup,hcSel,tblN,cRange,cGroup,cHabit,range,wkMode,srMode,openD,someOpen}))}catch(e){}}
+function saveView(){if(!restored)return;try{localStorage.setItem(VK,JSON.stringify({view,filter,catF,curList,curCat,detail,hGroup,hcSel,tblN,tblFrom,tblTo,cRange,cGroup,cHabit,range,wkMode,srMode,openD,someOpen}))}catch(e){}}
 function restoreView(){if(restored)return;restored=true;try{const v=JSON.parse(localStorage.getItem(VK)||'null');if(!v)return;
-  ({view=view,filter=filter,catF=catF,curList=curList,curCat=curCat,detail=detail,hGroup=hGroup,hcSel=hcSel,tblN=tblN,cRange=cRange,cGroup=cGroup,cHabit=cHabit,range=range,wkMode=wkMode,srMode=srMode,someOpen=someOpen}=v);Object.assign(openD,v.openD||{});
+  ({view=view,filter=filter,catF=catF,curList=curList,curCat=curCat,detail=detail,hGroup=hGroup,hcSel=hcSel,tblN=tblN,tblFrom=tblFrom,tblTo=tblTo,cRange=cRange,cGroup=cGroup,cHabit=cHabit,range=range,wkMode=wkMode,srMode=srMode,someOpen=someOpen}=v);Object.assign(openD,v.openD||{});
   if(filter!=='all'&&!S.lists[filter])filter='all';if(catF!=='all'&&catF!=='none'&&!cats().some(c=>c.id===catF))catF='all'}catch(e){}}
 window.addEventListener('pagehide',saveView);
 const timer=setTimeout(goLocal,10000);
