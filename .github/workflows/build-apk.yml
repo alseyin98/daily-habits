@@ -89,7 +89,10 @@ jobs:
           "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep SHA-256
 
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk "daily-habits-v${VERSION}.apk"
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk "daily-habits-v${VERSION}.apk"
+          # same file under a fixed name, so releases/latest/download/ali-m.apk always gives the newest
+          cp "daily-habits-v${VERSION}.apk" ali-m.apk
 
       - name: Keep the APK as a build file
         uses: actions/upload-artifact@v4
@@ -103,7 +106,7 @@ jobs:
         run: |
           TAG="v${VERSION}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "daily-habits-v${VERSION}.apk" --clobber
+            gh release upload "$TAG" "daily-habits-v${VERSION}.apk" ali-m.apk --clobber
           else
-            gh release create "$TAG" "daily-habits-v${VERSION}.apk" --title "Daily habits $TAG" --notes "Android build of Daily habits $TAG. Install the .apk on your phone (allow installing from unknown sources)."
+            gh release create "$TAG" "daily-habits-v${VERSION}.apk" ali-m.apk --title "Daily habits $TAG" --notes "Android build of Daily habits $TAG. Install the .apk on your phone (allow installing from unknown sources)."
           fi
