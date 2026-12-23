@@ -15,7 +15,7 @@ function patch(file, find, replace) {
 }
 
 patch(path.join(pkg, 'MainActivity.java'), 'super.onCreate(savedInstanceState);',
-  'registerPlugin(DailyNativePlugin.class);\n        super.onCreate(savedInstanceState);');
+  'registerPlugin(DailyNativePlugin.class);\n        registerPlugin(DailyLocationPlugin.class);\n        super.onCreate(savedInstanceState);');
 
 patch(path.join(main, 'AndroidManifest.xml'), '</application>', `    <receiver android:name=".HabitsWidget" android:exported="false" android:label="@string/app_name">
             <intent-filter>
