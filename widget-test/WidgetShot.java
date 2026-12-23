@@ -40,17 +40,17 @@ public class WidgetShot {
                 .executeShellCommand("appwidget grantbind --package com.ali.dailyhabits --user 0").close();
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
         StringBuilder items = new StringBuilder();
-        for (int i = 0; i < 60; i++) {
+        for (int i = 0; i < 8; i++) {
             if (i > 0) items.append(',');
             items.append("{\"id\":\"i").append(i).append("\",\"h\":").append(i % 3 != 0)
                     .append(",\"t\":\"قراءة صفحتين من الكتاب وتمارين الصباح الطويلة جداً ").append(i)
-                    .append("\",\"d\":").append(i % 4 == 3).append(",\"s\":").append(i).append(",\"c\":\"")
+                    .append("\",\"m\":").append(i == 4 || i == 5).append(",\"p\":").append(i == 6).append(",\"d\":").append(i % 4 == 3).append(",\"s\":").append(i).append(",\"c\":\"")
                     .append(i % 5 == 0 ? "" : "#19a35b").append("\"}");
         }
         StringBuilder goals = new StringBuilder();
         for (int i = 0; i < 1; i++) goals.append(i > 0 ? "," : "").append("{\"t\":\"تحدي ").append(i).append("\",\"day\":5,\"done\":4,\"len\":30}");
         String data = "{\"days\":{\"" + today + "\":[" + items + "]},\"ch\":{\"" + today + "\":[" + goals + "]}}";
-        context.getSharedPreferences("daily_widget", Context.MODE_PRIVATE).edit().putString("showDone", today).commit();
+        context.getSharedPreferences("daily_widget", Context.MODE_PRIVATE).edit().putString("showMissed", today).putString("showPaused", today).commit();
 
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             Thread.sleep(15000); // let the app finish its own first widget update
@@ -64,7 +64,7 @@ public class WidgetShot {
                 FrameLayout root = new FrameLayout(activity);
                 root.setBackgroundColor(0xff6b7a90);
                 Class<?>[] kinds = {PrayerWidget.class, CombinedWidget.class};
-                int[] tops = {40, 200}, heights = {135, 520};
+                int[] tops = {40, 200}, heights = {135, 690};
                 for (int w = 0; w < 2; w++) {
                     int id = host.allocateAppWidgetId();
                     boolean bound = manager.bindAppWidgetIdIfAllowed(id, new ComponentName(activity, kinds[w]));

@@ -21,10 +21,8 @@ public class HabitsWidgetService extends RemoteViewsService {
 
     private static final class Factory implements RemoteViewsFactory {
         private final Context context;
-        /** null marks the "Completed" header */
+        /** a row is an item or a folding header: {"head": pref, "title": text} */
         private final List<JSONObject> rows = new ArrayList<>();
-        private int doneCount;
-        private boolean open;
         private String day = "";
 
         Factory(Context context) {
@@ -35,21 +33,35 @@ public class HabitsWidgetService extends RemoteViewsService {
         public void onCreate() {
         }
 
+        /** Same order as the app: to do, completed, missed, paused. */
         @Override
         public void onDataSetChanged() {
             List<JSONObject> done = new ArrayList<>();
+            List<JSONObject> missed = new ArrayList<>();
+            List<JSONObject> paused = new ArrayList<>();
             rows.clear();
             day = HabitsWidget.today();
             for (JSONObject item : HabitsWidget.items(context)) {
-                if (item.optBoolean("d")) done.add(item);
+                if (item.optBoolean("p")) paused.add(item);
+                else if (item.optBoolean("d")) done.add(item);
+                else if (item.optBoolean("m")) missed.add(item);
                 else rows.add(item);
             }
-            doneCount = done.size();
-            open = HabitsWidget.showDone(context);
-            if (doneCount > 0) {
-                rows.add(null);
-                if (open) rows.addAll(done);
+            section("showDone", "Completed", done);
+            section("showMissed", "Missed", missed);
+            section("showPaused", "\u23f8 Paused", paused);
+        }
+
+        private void section(String pref, String name, List<JSONObject> list) {
+            if (list.isEmpty()) return;
+            boolean open = HabitsWidget.shows(context, pref);
+            try {
+                rows.add(new JSONObject().put("head", pref)
+                        .put("title", (open ? "\u25be " : "\u25b8 ") + name + " \u00b7 " + list.size()));
+            } catch (Exception ignored) {
+                return;
             }
+            if (open) rows.addAll(list);
         }
 
         @Override
@@ -66,10 +78,10 @@ public class HabitsWidgetService extends RemoteViewsService {
         public RemoteViews getViewAt(int position) {
             if (position < 0 || position >= rows.size()) return null;
             JSONObject item = rows.get(position);
-            if (item == null) {
+            if (item.has("head")) {
                 RemoteViews header = new RemoteViews(context.getPackageName(), R.layout.widget_section);
-                header.setTextViewText(R.id.section_title, (open ? "\u25be " : "\u25b8 ") + "Completed \u00b7 " + doneCount);
-                header.setOnClickFillInIntent(R.id.section_root, new Intent().putExtra("fold", true));
+                header.setTextViewText(R.id.section_title, item.optString("title"));
+                header.setOnClickFillInIntent(R.id.section_root, new Intent().putExtra("fold", item.optString("head")));
                 return header;
             }
             boolean done = item.optBoolean("d");
@@ -91,13 +103,34 @@ public class HabitsWidgetService extends RemoteViewsService {
             row.setContentDescription(R.id.row_mark, (done ? "Undo " : "Mark done ") + item.optString("t"));
             row.setTextViewText(R.id.row_title, item.optString("t"));
             int streak = item.optInt("s");
-            row.setTextViewText(R.id.row_streak, habit && streak > 0 ? "\uD83D\uDD25 " + streak : "");
+            boolean paused = item.optBoolean("p");
+            boolean missed = !done && !paused && item.optBoolean("m");
+            row.setTextViewText(R.id.row_streak, paused ? "\u23f8" : habit && streak > 0 ? "\uD83D\uDD25 " + streak : "");
             row.setTextColor(R.id.row_streak, color);
-            // only the circle ticks: a tap on the name does nothing
-            row.setOnClickFillInIntent(R.id.row_mark, new Intent()
-                    .putExtra("id", item.optString("id"))
-                    .putExtra("k", day)
-                    .putExtra("v", !done));
+            if (missed) row.setInt(mark, "setColorFilter", 0xFFD93A3A);
+            if (paused) row.setInt(mark, "setColorFilter", 0xFF9A98A8);
+            if (!done) {
+                // the cross marks it missed; on a missed row the arrow puts it back
+                row.setViewVisibility(R.id.row_miss, paused ? View.GONE : View.VISIBLE);
+                row.setTextViewText(R.id.row_miss, missed ? "\u21ba" : "\u2715");
+                row.setContentDescription(R.id.row_miss, (missed ? "Back to To do " : "Mark as missed ") + item.optString("t"));
+                row.setOnClickFillInIntent(R.id.row_miss, new Intent()
+                        .putExtra("id", item.optString("id"))
+                        .putExtra("k", day)
+                        .putExtra("v", false)
+                        .putExtra("m", !missed));
+            }
+            // only the buttons act: a tap on the name does nothing. A paused habit can't be ticked.
+            if (!paused) {
+                Intent tick = new Intent()
+                        .putExtra("id", item.optString("id"))
+                        .putExtra("k", day)
+                        .putExtra("v", !done);
+                if (!done) tick.putExtra("m", false);
+                row.setOnClickFillInIntent(R.id.row_mark, tick);
+            } else {
+                row.setOnClickFillInIntent(R.id.row_mark, new Intent());
+            }
             return row;
         }
 

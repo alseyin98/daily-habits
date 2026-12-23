@@ -10,7 +10,7 @@
         android:background="@drawable/widget_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingEnd="14dp">
+        android:paddingEnd="4dp">
         <FrameLayout
             android:id="@+id/row_mark"
             android:layout_width="56dp"
@@ -53,5 +53,13 @@
             android:paddingStart="8dp"
             android:textSize="16sp"
             android:textStyle="bold" />
+        <TextView
+            android:id="@+id/row_miss"
+            android:layout_width="40dp"
+            android:layout_height="54dp"
+            android:layout_marginStart="6dp"
+            android:gravity="center"
+            android:textColor="@color/widget_muted"
+            android:textSize="17sp" />
     </LinearLayout>
 </FrameLayout>

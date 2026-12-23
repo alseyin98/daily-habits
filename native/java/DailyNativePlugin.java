@@ -129,7 +129,7 @@ public class DailyNativePlugin extends Plugin {
                 for (int j = 0; j < read.length(); j++) {
                     JSONObject r = read.getJSONObject(j);
                     applied |= r.optString("id").equals(p.optString("id")) && r.optString("k").equals(p.optString("k"))
-                            && r.optBoolean("v") == p.optBoolean("v");
+                            && r.optBoolean("v") == p.optBoolean("v") && r.optString("m").equals(p.optString("m"));
                 }
                 if (!applied) left.put(p);
             }
