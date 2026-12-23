@@ -1,0 +1,18 @@
+== 1-start-off
+  mCurrentFocus=Window{e9dad91 u0 com.ali.dailyhabits/com.ali.dailyhabits.MainActivity}
+location_mode=0
+== 2-turned-on
+  mCurrentFocus=Window{e9dad91 u0 com.ali.dailyhabits/com.ali.dailyhabits.MainActivity}
+location_mode=3
+== 3-today
+  mCurrentFocus=Window{e9dad91 u0 com.ali.dailyhabits/com.ali.dailyhabits.MainActivity}
+location_mode=3
+== 4-plus-open
+  mCurrentFocus=Window{e9dad91 u0 com.ali.dailyhabits/com.ali.dailyhabits.MainActivity}
+location_mode=3
+== 5-after-back
+  mCurrentFocus=Window{1b06306 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+location_mode=3
+== 6-after-back2
+  mCurrentFocus=Window{1b06306 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+location_mode=3
