@@ -1,0 +1,19 @@
+== 1-asked
+  mCurrentFocus=Window{6ca8d00 u0 com.ali.dailyhabits/com.ali.dailyhabits.MainActivity}
+location_mode=0
+== 2-plus-open
+  mCurrentFocus=Window{6ca8d00 u0 com.ali.dailyhabits/com.ali.dailyhabits.MainActivity}
+location_mode=0
+  mInputShown=false
+== 3-back1
+  mCurrentFocus=Window{9abec64 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+location_mode=0
+== 4-back2
+  mCurrentFocus=Window{9abec64 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+location_mode=0
+== 5-back3
+  mCurrentFocus=Window{9abec64 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+location_mode=0
+== 6-back4
+  mCurrentFocus=Window{9abec64 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+location_mode=0
