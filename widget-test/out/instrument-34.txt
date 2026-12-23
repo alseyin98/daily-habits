@@ -1,7 +1,7 @@
 
 com.ali.dailyhabits.WidgetShot:.
 
-Time: 29.794
+Time: 29.384
 
 OK (1 test)
 
