@@ -1197,7 +1197,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.51.0';
+const APP_VERSION='0.52.0';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2693,14 +2693,17 @@ function widgetData(){
   const t=parse(todayK()),all=allItems(),days={},ch={};
   const chs=chList().filter(c=>!c.dismissed).map(c=>({c,e:chEval(c)})).filter(o=>o.e.state==='active'&&o.e.started);
   for(let i=0;i<14;i++){const d=addD(t,i),k=key(d);
-    const its=all.filter(x=>occurs(x,d)&&!skipped(x,k)&&!markedMiss(x,k));
+    const its=all.filter(x=>occurs(x,d)&&!skipped(x,k)&&!pausedOn(x,k));
     if(!i)its.push(...all.filter(x=>!isH(x)&&!x.start&&!x.done&&x.due&&dd(t,parse(x.due))<=3));
-    days[k]=its.map(x=>({id:x.id,h:isH(x),t:x.title,d:complete(x,k),s:oneOff(x)?0:streak(x),c:listOf(x).color}));
+    days[k]=its.map(x=>({id:x.id,h:isH(x),t:x.title,d:complete(x,k),m:markedMiss(x,k),s:oneOff(x)?0:streak(x),c:listOf(x).color}));
+    days[k].push(...all.filter(x=>pausedOn(x,k)).map(x=>({id:x.id,h:true,t:x.title,p:true,s:0,c:listOf(x).color})));
     ch[k]=chs.filter(o=>o.e.dayN+i<=o.e.len).map(o=>({t:o.c.title||'Challenge',day:o.e.dayN+i,done:o.e.done,len:o.e.len}))}
   return JSON.stringify({days,ch});
 }
 function applyWidget(list){for(const p of list){const raw=S.items[p.id];if(!raw)continue;const it={...raw,id:p.id};memo={};
-  if(complete(it,p.k)===!!p.v)continue;if(it.start&&skipped(it,p.k))setSkip(p.id,p.k,false);toggle(p.id,p.k,'tog')}}
+  if(complete(it,p.k)!==!!p.v){if(it.start&&skipped(it,p.k))setSkip(p.id,p.k,false);toggle(p.id,p.k,'tog');memo={}}
+  /* the widget's cross and arrow */
+  if('m' in p&&it.start&&!locked(it,p.k)&&!!(S.days[p.k]&&S.days[p.k].m&&S.days[p.k].m[p.id])!==!!p.m)setMiss(p.id,p.k,!!p.m)}}
 async function syncWidget(){const n=native();if(!n||!ready||wBusy)return;wBusy=true;
   try{let ack='[]';if(n.getPending){const r=await n.getPending();const list=JSON.parse((r&&r.data)||'[]');if(list.length){ack=r.data;applyWidget(list);render()}}
     memo={};const data=widgetData();if(data!==wLast||ack!=='[]'){wLast=data;await n.updateWidget({data,ack})}

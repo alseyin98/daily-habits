@@ -72,6 +72,7 @@ public class HabitsWidget extends AppWidgetProvider {
                 if (p != null && day.equals(p.optString("k")) && item.optString("id").equals(p.optString("id"))) {
                     try {
                         item.put("d", p.optBoolean("v"));
+                        if (p.has("m")) item.put("m", p.optBoolean("m"));
                     } catch (Exception ignored) {
                         // keep the stored state
                     }
@@ -82,8 +83,9 @@ public class HabitsWidget extends AppWidgetProvider {
         return out;
     }
 
-    static boolean showDone(Context context) {
-        return today().equals(prefs(context).getString("showDone", ""));
+    /** Whether a folding section was opened today. */
+    static boolean shows(Context context, String section) {
+        return today().equals(prefs(context).getString(section, ""));
     }
 
     @Override
@@ -93,8 +95,9 @@ public class HabitsWidget extends AppWidgetProvider {
             return;
         }
         synchronized (HabitsWidget.class) {
-            if (intent.getBooleanExtra("fold", false)) {
-                prefs(context).edit().putString("showDone", showDone(context) ? "" : today()).apply();
+            String fold = intent.getStringExtra("fold");
+            if (fold != null) {
+                prefs(context).edit().putString(fold, shows(context, fold) ? "" : today()).apply();
             } else {
                 String id = intent.getStringExtra("id");
                 if (id == null || id.isEmpty()) return;
@@ -106,7 +109,9 @@ public class HabitsWidget extends AppWidgetProvider {
                         JSONObject p = old.getJSONObject(i);
                         if (!(id.equals(p.optString("id")) && p.optString("k").equals(day))) next.put(p);
                     }
-                    next.put(new JSONObject().put("id", id).put("k", day).put("v", intent.getBooleanExtra("v", true)));
+                    JSONObject tap = new JSONObject().put("id", id).put("k", day).put("v", intent.getBooleanExtra("v", true));
+                    if (intent.hasExtra("m")) tap.put("m", intent.getBooleanExtra("m", false));
+                    next.put(tap);
                     prefs(context).edit().putString("pending", next.toString()).apply();
                 } catch (Exception ignored) {
                     return;
@@ -144,8 +149,11 @@ public class HabitsWidget extends AppWidgetProvider {
         String message = "Open the app to refresh";
         if (todays(context, "days") != null) {
             List<JSONObject> list = items(context);
-            for (JSONObject item : list) if (item.optBoolean("d")) done++;
-            total = list.size();
+            for (JSONObject item : list) {
+                if (item.optBoolean("p")) continue;
+                total++;
+                if (item.optBoolean("d")) done++;
+            }
             message = "Nothing for today \uD83C\uDF3F";
         }
         views.setTextViewText(R.id.widget_title, total > 0 && done == total ? "All done \uD83C\uDF89" : "Today");
