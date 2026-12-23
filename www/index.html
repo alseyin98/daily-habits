@@ -1198,7 +1198,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.52.5';
+const APP_VERSION='0.52.6';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2594,7 +2594,9 @@ let prDenied=false;
 const nativeLoc=()=>{const c=window.Capacitor;return (c&&c.Plugins&&c.Plugins.DailyLocation)||null};
 function prLocate(manual){if(prBusy)return;
   const fail=msg=>{prBusy=false;prMsg=msg||L2("Couldn't get your location. Turn on GPS and allow location.",'تعذّر تحديد موقعك. شغّل الـGPS واسمح بالوصول للموقع.');if(manual)toast(prMsg);if(view==='prayer')render()};
-  const got=(lat,lng)=>{prBusy=false;prDenied=false;prMsg='';try{localStorage.setItem(PR_KEY,JSON.stringify({lat:+lat.toFixed(4),lng:+lng.toFixed(4)}))}catch(e){}if(manual)toast(L2('Location updated','تم تحديث الموقع'));prSent='';if(view==='prayer'||view==='pmonth')render();else syncPrayerWidget()};
+  const got=(lat,lng)=>{prBusy=false;prDenied=false;const had=prMsg;prMsg='';
+    /* update only when needed: under about 2 km the times are the same */
+    const was=prLoc();if(!manual&&!was.def&&Math.hypot(lat-was.lat,(lng-was.lng)*Math.cos(lat*Math.PI/180))<0.02){if(had&&view==='prayer')render();return}try{localStorage.setItem(PR_KEY,JSON.stringify({lat:+lat.toFixed(4),lng:+lng.toFixed(4)}))}catch(e){}if(manual)toast(L2('Location updated','تم تحديث الموقع'));prSent='';if(view==='prayer'||view==='pmonth')render();else syncPrayerWidget()};
   const n=nativeLoc();
   if(n){prBusy=true;n.get().then(r=>{if(r&&typeof r.lat==='number')return got(r.lat,r.lng);
       if(r&&r.off)return fail(L2("Location is switched off on your phone. Turn it on to update the prayer times.",'الموقع مطفأ في هاتفك. شغّله ليتم تحديث أوقات الصلاة.'));
