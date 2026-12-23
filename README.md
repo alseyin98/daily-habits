@@ -1,29 +1,41 @@
-# Daily habits (Android)
+# Ali'm: daily habits, tasks and prayer times (Android)
 
-Personal habits and tasks tracker, packaged as an Android app with Capacitor.
+Personal habits and tasks tracker with prayer times, packaged as an Android app with Capacitor.
 
-- `www/index.html` is the whole app (same file as the web prototype).
-- Every push to `main` builds a new APK on GitHub (see **Actions**) and attaches it to a **Release** named after the version in `package.json`.
+## Download
+
+**[Download the latest APK](https://github.com/alseyin98/daily-habits/releases/latest/download/ali-m.apk)** (this link always gives the newest version)
+
+Older versions are on the [Releases](https://github.com/alseyin98/daily-habits/releases) page.
+
+## Features
+- **Habits and tasks:** lists, categories, repeats, streaks, milestones, challenges, pause and freeze, missed list, daily notes
+- **Stats:** overview, charts, progress table (copy or save for Google Sheets), streaks, per-habit pages
+- **Prayer times:** next-prayer clock, today's times and a monthly table, Gregorian and Hijri calendar, Sunnah fasting days
+- **Location:** updates the prayer times while the app is open. The app never opens or changes the phone's location setting
+- **Home screen widgets:** habits, prayer times, and a combined one
+- English and Arabic, light and dark, app colour choice
+- No reminders or notifications yet
+
+## Prayer time methods
+Times are calculated on the phone. Inside Turkey: Diyanet. Elsewhere the method follows the phone's time zone (for example Umm al-Qura, Egyptian Survey Authority, ISNA, Karachi), otherwise Muslim World League. The method in use is shown under the times. Times can differ by a few minutes from your mosque.
 
 ## Install on the phone
-1. Open this repo's **Releases** page on the phone and download `daily-habits-vX.Y.Z.apk`.
-2. Open the file. If Android asks, allow installing apps from this source.
-3. These are test builds, each signed with a new key: **download your data file first**, uninstall the old app, install the new one, then import the file.
+1. Download the APK with the link above and open it. If Android asks, allow installing apps from this source.
+2. To update an installed copy: **download your data file first**, uninstall the old app, install the new one, then import the file and add the widgets again.
+
+Each build is currently signed with a new key, which is why updating needs an uninstall. Adding a fixed keystore as the repository secret `SIGNING_KEYSTORE` (base64, alias `androiddebugkey`, password `android`) removes that step. Keep a private copy and never commit it.
 
 ## Backup and moving data
-**Stats → Download data file (.json)** saves a uniquely named backup (on the phone: in Downloads). To bring it back, or to move data from the web app: **Stats → Import old data → Choose a file**.
+**Stats → Habits → Backup → Download data file (.json)** saves a uniquely named backup (on the phone: in Downloads). The Android app also keeps an automatic daily backup there (last 7). To bring data back, or to move it from the web app: **Import old data → Choose a file**.
 
-## Home screen widget
-Shows today's habits and streaks; tap it to open the app. Add it from **Stats → Add widget to home screen**, or long-press the home screen → Widgets → Ali'm. The native code is in `native/` and is added at build time by `native/setup.js`.
+## Widgets
+Add them with the buttons in the app (habits: **Stats**; prayer and combined: **Prayers**), or long-press the home screen → Widgets → Ali'm.
 
-## New version
-1. Replace `www/index.html` with the new app file.
-2. Change `"version"` in `package.json` (MAJOR.MINOR.PATCH, see the changelog).
-3. Push to `main`; the APK appears under Releases a few minutes later.
+## For development
+- `www/index.html` is the whole app (same file as the web version).
+- `native/` holds the Android code, added at build time by `native/setup.js`.
+- New version: update `www/index.html`, bump `"version"` in `package.json` (MAJOR.MINOR.PATCH), push to `main`. GitHub Actions builds the APK and attaches it to a release a few minutes later.
 
 ## License
 MIT, see [LICENSE](LICENSE).
-
-## Updating without losing data
-
-The APK is signed with a fixed key held in the repository secret `SIGNING_KEYSTORE` (base64 of a keystore with alias `androiddebugkey`, password `android`). Keep a private copy of that key and never commit it. Without the secret, each build gets a new key and Android requires uninstalling first.
