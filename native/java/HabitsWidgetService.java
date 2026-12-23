@@ -3,6 +3,7 @@ package com.ali.dailyhabits;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
@@ -113,6 +114,7 @@ public class HabitsWidgetService extends RemoteViewsService {
                 // the cross marks it missed; on a missed row the arrow puts it back
                 row.setViewVisibility(R.id.row_miss, paused ? View.GONE : View.VISIBLE);
                 row.setTextViewText(R.id.row_miss, missed ? "\u21ba" : "\u2715");
+                row.setTextViewTextSize(R.id.row_miss, TypedValue.COMPLEX_UNIT_SP, missed ? 24 : 17);
                 row.setContentDescription(R.id.row_miss, (missed ? "Back to To do " : "Mark as missed ") + item.optString("t"));
                 row.setOnClickFillInIntent(R.id.row_miss, new Intent()
                         .putExtra("id", item.optString("id"))
