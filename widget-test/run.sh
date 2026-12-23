@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Temporary: what happens with location off / on when the app opens.
+# Temporary: instant update when location is switched on, and the Back button.
 set -x
 mkdir -p widget-test/out
 exec > >(tee widget-test/out/run-$API.txt) 2>&1
@@ -25,11 +25,12 @@ for n in re.findall(r'<node [^>]*>',x):
 : > widget-test/out/focus.txt
 "$A" shell cmd location set-location-enabled false
 "$A" shell am start -n $P/.MainActivity; sleep 25
-tap 'permission_allow_foreground_only_button'; sleep 20; shot 1-asked
-tap 'Not now'; sleep 4; tap 'text="Today"'; sleep 4; tap 'New habit or task'; sleep 6; shot 2-plus-open
-"$A" shell input keyevent 4; sleep 3; "$A" shell dumpsys input_method | grep -m1 mInputShown >> widget-test/out/focus.txt; shot 3-back1
-"$A" shell input keyevent 4; sleep 3; shot 4-back2
-"$A" shell input keyevent 4; sleep 3; shot 5-back3
-"$A" shell input keyevent 4; sleep 3; shot 6-back4
+tap 'permission_allow_foreground_only_button'; sleep 20; shot 1-start-off
+"$A" shell cmd location set-location-enabled true; sleep 2
+for i in 1 2 3; do "$A" emu geo fix 36.29 33.51; sleep 2; done; sleep 25; shot 2-turned-on
+"$A" shell input tap 166 2262; sleep 6; shot 3-today
+tap 'New habit or task'; sleep 8; shot 4-plus-open
+"$A" shell input keyevent 4; sleep 5; "$A" shell input keyevent 4; sleep 1; shot 5-after-back
+sleep 4; "$A" shell input keyevent 4; sleep 5; shot 6-after-back2
 timeout 30 "$A" emu kill; pkill -9 -f qemu-system
 exit 0

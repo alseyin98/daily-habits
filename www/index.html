@@ -2335,7 +2335,6 @@ document.addEventListener('click',ev=>{
   else if(a==='prmonth'){pmY=0;view='pmonth';render();scrollTo(0,0)}
   else if(a==='prpin'){const n=native();if(n&&n.pinPrayerWidget){const all=b.dataset.v==='all';if(all)syncWidget();prSent='';syncPrayerWidget();(all?n.pinCombinedWidget():n.pinPrayerWidget()).then(r=>{if(!r||!r.ok)toast(L2('Add it from your home screen: long-press, then Widgets.','أضفه من الشاشة الرئيسية: اضغط مطوّلاً ثم الأدوات.'))})}}
   else if(a==='pmcol')prToggleCol(b.dataset.v);
-  else if(a==='locset'){closeMenu();const n=nativeLoc();if(n&&n.openSettings)n.openSettings().catch(()=>{})}
   else if(a==='prback'){view='prayer';render();scrollTo(0,0)}
   else if(a==='pmgo'){const d=new Date(pmY,pmM+(+b.dataset.v),1,12);pmY=d.getFullYear();pmM=d.getMonth();render()}
   else if(a==='view'){view=b.dataset.v;reorder=false;listArm=false;endArm=null;render();scrollTo(0,0)}
@@ -2557,11 +2556,14 @@ const fastPress=()=>{const c=fastCfg();document.querySelectorAll('[data-fs]').fo
 $('#accBtn').addEventListener('click',()=>fastPress());
 $('#csheet').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;e.stopPropagation();setFast(b.dataset.fs,b.dataset.v==='1');fastPress()});
 
-/* ---------- prayer times: worked out on the phone with the Diyanet (Turkey) method ---------- */
+/* ---------- prayer times: worked out on the phone. Diyanet inside Turkey, Muslim World League elsewhere ---------- */
 const PR_DEF={lat:41.0192,lng:28.9497,def:1},PR_KEY='habits-loc';
 function prLoc(){try{const o=JSON.parse(localStorage.getItem(PR_KEY)||'null');if(o&&isFinite(o.lat)&&isFinite(o.lng))return o}catch(e){}return PR_DEF}
 function sunPos(jd){const r=Math.PI/180,n=jd-2451545,g=(357.529+.98560028*n)*r,q=280.459+.98564736*n,L=(q+1.915*Math.sin(g)+.020*Math.sin(2*g))*r,e=(23.439-.00000036*n)*r;
   let ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/r/15;let eq=q/15-((ra%24)+24)%24;eq=((eq+12)%24+24)%24-12;return {dec:Math.asin(Math.sin(e)*Math.sin(L)),eq}}
+/* rough outline of Turkey (lat,lng), closest along the Syrian border */
+const PR_TR=[[41.98,28.03],[41.72,26.36],[40.93,26.33],[40.02,26.0],[38.6,26.2],[37.0,27.2],[36.1,29.6],[35.95,32.8],[36.55,35.4],[35.8,35.85],[35.92,36.0],[35.98,36.35],[36.22,36.38],[36.24,36.68],[36.65,36.55],[36.66,37.45],[36.84,38.05],[36.91,38.35],[36.71,38.7],[36.705,38.95],[36.69,39.2],[36.83,40.05],[37.1,40.75],[37.06,41.2],[37.11,42.2],[37.33,42.36],[37.1,42.8],[37.3,44.8],[39.4,44.4],[39.7,44.82],[40.0,43.65],[41.1,43.45],[41.52,41.55],[42.1,35.0],[41.75,31.4],[41.3,29.2]];
+function inTurkey(lat,lng){let inside=false;for(let i=0,j=PR_TR.length-1;i<PR_TR.length;j=i++){const [a,b]=PR_TR[i],[c,d]=PR_TR[j];if((a>lat)!==(c>lat)&&lng<(d-b)*(lat-a)/(c-a)+b)inside=!inside}return inside}
 /* times of one Gregorian day as Date objects (null where the sun never gets there) */
 function prTimes(k,loc){const [y,m,d]=k.split('-').map(Number),base=Date.UTC(y,m-1,d),jd=base/864e5+2440587.5,r=Math.PI/180,lat=loc.lat*r;
   const at=(guess,alt,side)=>{let h=guess;for(let i=0;i<3;i++){const s=sunPos(jd+h/24),noon=12-loc.lng/15-s.eq;if(!side){h=noon;continue}
@@ -2573,7 +2575,9 @@ function prTimes(k,loc){const [y,m,d]=k.split('-').map(Number),base=Date.UTC(y,m
   if(isNaN(fajr)||rise-fajr>night*18/60)fajr=rise-night*18/60;
   if(isNaN(isha)||isha-set>night*17/60)isha=set+night*17/60;
   const T=(h,off)=>isNaN(h)?null:new Date(Math.round((base+h*36e5+(off||0)*6e4)/6e4)*6e4);
-  return {fajr:T(fajr),shuruq:T(rise,-7),dhuhr:T(at(g,0,0),5),asr:T(at(g+3,'asr',1),4),maghrib:T(set,7),isha:T(isha)}}
+  /* Diyanet adds safety minutes; outside Turkey the plain astronomical times are used */
+  const tr=inTurkey(loc.lat,loc.lng);
+  return {fajr:T(fajr),shuruq:T(rise,tr?-7:0),dhuhr:T(at(g,0,0),tr?5:0),asr:T(at(g+3,'asr',1),tr?4:0),maghrib:T(set,tr?7:0),isha:T(isha)}}
 const L2=(en,ar)=>window.HAR?ar:en;
 const PR_N={fajr:['Fajr','الفجر'],shuruq:['Shuruq','الشروق'],duha:['Duha','الضحى'],dhuhr:['Dhuhr','الظهر'],asr:['Asr','العصر'],maghrib:['Maghrib','المغرب'],isha:['Isha','العشاء'],qiyam:['Qiyam','القيام']};
 const prName=n=>L2(...PR_N[n]);
@@ -2600,7 +2604,7 @@ function prLocate(manual){if(prBusy)return;
     const was=prLoc();if(!manual&&!was.def&&Math.hypot(lat-was.lat,(lng-was.lng)*Math.cos(lat*Math.PI/180))<0.02){if(had&&view==='prayer')render();return}try{localStorage.setItem(PR_KEY,JSON.stringify({lat:+lat.toFixed(4),lng:+lng.toFixed(4)}))}catch(e){}if(manual)toast(L2('Location updated','تم تحديث الموقع'));prSent='';if(view==='prayer'||view==='pmonth')render();else syncPrayerWidget()};
   const n=nativeLoc();
   if(n){prBusy=true;n.get().then(r=>{if(r&&typeof r.lat==='number')return got(r.lat,r.lng);
-      if(r&&r.off){askLocation();return fail(L2("Location is switched off on your phone. Turn it on to update the prayer times.",'الموقع مطفأ في هاتفك. شغّله ليتم تحديث أوقات الصلاة.'))}
+      if(r&&r.off)return fail(L2("Location is switched off on your phone. Turn it on to update the prayer times.",'الموقع مطفأ في هاتفك. شغّله ليتم تحديث أوقات الصلاة.'));
       if(r&&r.denied){prDenied=true;return fail(L2("Location isn't allowed. Allow it for this app in the phone's settings.",'الوصول للموقع غير مسموح. اسمح به للتطبيق من إعدادات الهاتف.'))}
       fail(L2('No location yet. Tap the place name to try again.','لم يُحدَّد الموقع بعد. اضغط على اسم المكان للمحاولة مجدداً.'))}).catch(()=>fail());return}
   if(!navigator.geolocation)return fail();prBusy=true;
@@ -2616,7 +2620,7 @@ function vPrayer(){if(!prAsked){prAsked=true;setTimeout(()=>prLocate(false),0)}
     <ul class="prlist">${['fajr','shuruq','duha','dhuhr','asr','maghrib','isha'].map(row).join('')}<li class="qy"><span>${prName('qiyam')}</span><b>${hm(t.qiyam,1)}</b></li></ul>
     ${prMsg?`<p class="hint">${esc(prMsg)}</p>`:''}${loc.def?`<button type="button" class="btn soft" style="width:100%" data-act="prgps">${L2('Use my location (GPS)','استخدم موقعي (GPS)')}</button>`:''}
     ${native()?`<button type="button" class="btn soft" style="width:100%;margin-top:8px" data-act="prpin">${L2('Add prayer widget to home screen','أضف ويدجت الصلاة إلى الشاشة الرئيسية')}</button><button type="button" class="btn soft" style="width:100%;margin-top:8px" data-act="prpin" data-v="all">${L2('Add prayers + today widget','أضف الويدجت المدمج (الصلاة والمهام)')}</button>`:''}
-    <p class="hint">${L2('Worked out with the Diyanet (Turkey) method. Times can differ by a few minutes from your mosque.','محسوبة بطريقة رئاسة الشؤون الدينية التركية (ديانت). قد تختلف بضع دقائق عن مسجدك.')}</p></div>`}
+    <p class="hint">${inTurkey(loc.lat,loc.lng)?L2('Worked out with the Diyanet (Turkey) method. Times can differ by a few minutes from your mosque.','محسوبة بطريقة رئاسة الشؤون الدينية التركية (ديانت). قد تختلف بضع دقائق عن مسجدك.'):L2('Worked out with the Muslim World League method. Times can differ by a few minutes from your mosque.','محسوبة بطريقة رابطة العالم الإسلامي. قد تختلف بضع دقائق عن مسجدك.')}</p></div>`}
 function vPrayerMonth(){const tk=todayK();if(!pmY){const d=parse(tk);pmY=d.getFullYear();pmM=d.getMonth()}
   const loc=prLoc(),first=new Date(pmY,pmM,1,12),n=new Date(pmY,pmM+1,0).getDate(),on=prCols(),cols=['fajr','shuruq','duha','dhuhr','asr','maghrib','isha','qiyam'].filter(c=>!PC_OPT.includes(c)||on.includes(c));let rows='';
   for(let i=1;i<=n;i++){const k=key(new Date(pmY,pmM,i,12)),t=prDay(k,loc),h=hijri(k),wd=parse(k).getDay();
@@ -2633,12 +2637,6 @@ function syncPrayerWidget(){const n=native();if(!n||!n.updatePrayer)return;const
   const sig=[todayK(),loc.lat,loc.lng,window.HAR?1:0].join();if(sig===prSent)return;prSent=sig;const days=[];
   for(let i=0;i<60;i++){const d=addD(parse(todayK()),i),k=key(d),t=prDay(k,loc);days.push({k,d:d.toLocaleDateString(window.HLOC,{weekday:'short',day:'numeric',month:'long'}),h:hjText(k).replace(/ \d{4}$/,''),t:cols.map(c=>t[c]?+t[c]:0)})}
   n.updatePrayer({data:JSON.stringify({place:prPlace(loc),names:cols.map(prName),days})}).catch(()=>{prSent=''})}
-/* first time only: the location switch is off, so ask; nothing opens without a yes */
-const ASK_KEY='habits-locask';
-function askLocation(){try{if(localStorage.getItem(ASK_KEY))return}catch(e){return}
-  if(document.querySelector('.sheet.on,#cele.on'))return;try{localStorage.setItem(ASK_KEY,'1')}catch(e){}
-  $('#menu').innerHTML=`<div data-notr><h3>${L2('Location is off','الموقع مطفأ')}</h3><p style="margin:0 0 14px;color:var(--mut)">${L2('Turn it on to get the prayer times for where you are.','شغّله لتظهر أوقات الصلاة حسب مكانك.')}</p><button type="button" class="btn sun" style="width:100%" data-act="locset">${L2('Open location settings','افتح إعدادات الموقع')}</button><button type="button" class="btn soft" style="width:100%;margin-top:8px" data-act="m-close">${L2('Not now','ليس الآن')}</button></div>`;
-  M={id:null,imp:1};$('#msheet').classList.add('on')}
 /* the phone's Back button: one step at a time. false = nothing left, leave the app */
 window.hBack=()=>{const on=s=>$(s).classList.contains('on');
   if(on('#cele')){$('#cele').classList.remove('on');return true}
@@ -2650,6 +2648,8 @@ window.hBack=()=>{const on=s=>$(s).classList.contains('on');
   if(view==='prayer')return false;
   const up=document.querySelector('[data-act=prback],.ghost[data-act=view]');if(up){up.click();return true}
   view='prayer';listArm=false;endArm=null;render();scrollTo(0,0);return true};
+/* location switched on (or off) while the app is open: read again at once */
+{const n=nativeLoc();if(n&&n.addListener)n.addListener('changed',()=>setTimeout(()=>{if(document.visibilityState==='visible'&&prFresh())prLocate(false)},1500))}
 /* refresh when we may: never re-ask after a refusal; a browser only if it was allowed before */
 const prFresh=()=>nativeLoc()?!prDenied:!prLoc().def;
 setInterval(()=>{if(document.visibilityState==='visible'&&prFresh())prLocate(false)},3e5);

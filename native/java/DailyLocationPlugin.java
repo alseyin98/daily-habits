@@ -1,8 +1,10 @@
 package com.ali.dailyhabits;
 
 import android.Manifest;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
@@ -10,7 +12,6 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.Settings;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -25,7 +26,7 @@ import java.util.List;
 
 /**
  * The phone's location for the prayer times, read through Android itself.
- * It never changes the location switch. It opens its settings page only when asked to by a tap.
+ * It only reads: it never opens or changes the location switch.
  * Answers {lat,lng}, or {denied:true}, {off:true} (location switched off) or {none:true} (no fix yet).
  */
 @CapacitorPlugin(name = "DailyLocation", permissions = {
@@ -49,14 +50,25 @@ public class DailyLocationPlugin extends Plugin {
         else reply(call, "denied");
     }
 
-    /** Opens the phone's location page. Only called when the person taps the button that says so. */
-    @PluginMethod
-    public void openSettings(PluginCall call) {
+    /** Tells the page as soon as the person switches location on, so the times update at once. */
+    private final BroadcastReceiver switched = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            notifyListeners("changed", new JSObject());
+        }
+    };
+
+    @Override
+    public void load() {
+        getContext().registerReceiver(switched, new IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION));
+    }
+
+    @Override
+    protected void handleOnDestroy() {
         try {
-            getContext().startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            call.resolve();
-        } catch (Exception e) {
-            call.reject("No location settings");
+            getContext().unregisterReceiver(switched);
+        } catch (Exception ignored) {
+            // already gone
         }
     }
 
