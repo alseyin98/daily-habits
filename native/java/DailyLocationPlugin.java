@@ -1,7 +1,10 @@
 package com.ali.dailyhabits;
 
 import android.Manifest;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
@@ -45,6 +48,28 @@ public class DailyLocationPlugin extends Plugin {
         // "approximate only" is enough for prayer times
         if (allowed()) find(call);
         else reply(call, "denied");
+    }
+
+    /** Tells the page as soon as the person switches location on, so the times update at once. */
+    private final BroadcastReceiver switched = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            notifyListeners("changed", new JSObject());
+        }
+    };
+
+    @Override
+    public void load() {
+        getContext().registerReceiver(switched, new IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION));
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        try {
+            getContext().unregisterReceiver(switched);
+        } catch (Exception ignored) {
+            // already gone
+        }
     }
 
     private boolean allowed() {

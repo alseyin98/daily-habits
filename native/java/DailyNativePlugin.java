@@ -13,6 +13,8 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 
+import androidx.activity.OnBackPressedCallback;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -31,6 +33,20 @@ import java.util.Arrays;
 /** Saves the backup file and feeds the home screen widget. No extra permissions. */
 @CapacitorPlugin(name = "DailyNative")
 public class DailyNativePlugin extends Plugin {
+
+    /** Back closes what is open in the page, then returns to the first screen, and only then leaves the app. */
+    @Override
+    public void load() {
+        getActivity().runOnUiThread(() -> getActivity().getOnBackPressedDispatcher().addCallback(getActivity(),
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        getBridge().getWebView().evaluateJavascript("!!(window.hBack&&window.hBack())", handled -> {
+                            if (!"true".equals(handled)) getActivity().moveTaskToBack(true);
+                        });
+                    }
+                }));
+    }
 
     @PluginMethod
     public void saveFile(PluginCall call) {
