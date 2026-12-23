@@ -24,11 +24,12 @@ for n in re.findall(r'<node [^>]*>',x):
 " "$1"); [ -n "$XY" ] && "$A" shell input tap $XY; }
 : > widget-test/out/focus.txt
 "$A" shell cmd location set-location-enabled false
-"$A" shell am start -n $P/.MainActivity; sleep 25; shot 1-off-first-open
-tap 'permission_allow_foreground_only_button'; sleep 20; shot 2-off-after-allow
-"$A" shell am force-stop $P; "$A" shell am start -n $P/.MainActivity; sleep 25; shot 3-off-reopen
-"$A" shell am force-stop $P; "$A" shell cmd location set-location-enabled true
-"$A" emu geo fix 32.8597 39.9334
-"$A" shell am start -n $P/.MainActivity; sleep 5; for i in 1 2 3 4 5 6; do "$A" emu geo fix 32.8597 39.9334; sleep 5; done; shot 4-on-reopen
+"$A" shell am start -n $P/.MainActivity; sleep 25
+tap 'permission_allow_foreground_only_button'; sleep 20; shot 1-asked
+tap 'Not now'; sleep 4; tap 'text="Today"'; sleep 4; tap 'New habit or task'; sleep 6; shot 2-plus-open
+"$A" shell input keyevent 4; sleep 3; "$A" shell dumpsys input_method | grep -m1 mInputShown >> widget-test/out/focus.txt; shot 3-back1
+"$A" shell input keyevent 4; sleep 3; shot 4-back2
+"$A" shell input keyevent 4; sleep 3; shot 5-back3
+"$A" shell input keyevent 4; sleep 3; shot 6-back4
 timeout 30 "$A" emu kill; pkill -9 -f qemu-system
 exit 0
