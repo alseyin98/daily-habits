@@ -14,7 +14,7 @@ Personal habits and tasks tracker, packaged as an Android app with Capacitor.
 **Stats → Download data file (.json)** saves a uniquely named backup (on the phone: in Downloads). To bring it back, or to move data from the web app: **Stats → Import old data → Choose a file**.
 
 ## Home screen widget
-Shows today's habits and streaks; tap it to open the app. Add it from **Stats → Add widget to home screen**, or long-press the home screen → Widgets → Daily habits. The native code is in `native/` and is added at build time by `native/setup.js`.
+Shows today's habits and streaks; tap it to open the app. Add it from **Stats → Add widget to home screen**, or long-press the home screen → Widgets → Ali'm. The native code is in `native/` and is added at build time by `native/setup.js`.
 
 ## New version
 1. Replace `www/index.html` with the new app file.

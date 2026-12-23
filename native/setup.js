@@ -41,4 +41,12 @@ patch(path.join(main, 'AndroidManifest.xml'), '</application>', `    <receiver a
 patch(path.join(main, 'AndroidManifest.xml'), '<application', `<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <application`);
+/* the name shown under the icon and on the habits widget (Android needs the apostrophe escaped) */
+const strings = path.join(main, 'res/values/strings.xml');
+for (const id of ['app_name', 'title_activity_main']) {
+  const before = fs.readFileSync(strings, 'utf8');
+  const after = before.replace(new RegExp(`(<string name="${id}">)[^<]*(</string>)`), (m, a, b) => a + "Ali\\'m" + b);
+  if (after === before) throw new Error(`setup.js: ${id} not found in strings.xml`);
+  fs.writeFileSync(strings, after);
+}
 console.log('Native code added');

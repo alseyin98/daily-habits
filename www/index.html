@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daily habits App Apk</title>
+<title>Ali'm</title>
 <meta name="claude:search" content="A personal habits and tasks app prototype organised into lists. Each habit or task has a title, details, an optional time and a repeat rule; tasks can have no date or a deadline, and habits have streak milestones (1, 3, 7, 14 days and up), badges, a 60-day habit journey and celebrations. Phone-first layout with an orange header, progress ring and bottom tabs, similar to TickTick, Streaks or Google Tasks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -863,7 +863,7 @@ Your first badge comes with your first day done.|أول وسام يأتي مع �
 Show fewer|عرض أقل
 Home screen widget|ودجت الشاشة الرئيسية
 Add widget to home screen|إضافة الودجت للشاشة
-Long-press the home screen, choose Widgets, then Daily habits|اضغط مطولاً على الشاشة واختر الأدوات ثم Daily habits
+Long-press the home screen, choose Widgets, then Ali'm|اضغط مطولاً على الشاشة واختر الأدوات ثم Ali'm
 Backup|النسخ الاحتياطي
 Saved automatically once a day to Downloads. The last 7 are kept.|تُحفظ نسخة تلقائياً مرة يومياً في التنزيلات، وتبقى آخر 7 نسخ.
 Last one:|آخرها:
@@ -1198,7 +1198,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.52.1';
+const APP_VERSION='0.52.2';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2438,7 +2438,7 @@ document.addEventListener('click',ev=>{
   else if(a==='e-d-keep'||a==='e-d-all'){const id0=editing.id;closeEd();deleteItem(id0,a==='e-d-all')}
   else if(a==='export'){try{navigator.clipboard.writeText(dataText()).then(()=>toast('Copied to clipboard'),()=>toast('Copy was blocked'))}catch(err){toast('Copy was blocked')}}
   else if(a==='exportf')saveDataFile();
-  else if(a==='pinw'){const n=native();n&&n.pinWidget({}).then(r=>{if(!r.ok)toast('Long-press the home screen, choose Widgets, then Daily habits')})}
+  else if(a==='pinw'){const n=native();n&&n.pinWidget({}).then(r=>{if(!r.ok)toast("Long-press the home screen, choose Widgets, then Ali'm")})}
 });
 function menuAct(a,b){
   if(!M)return;const id=M.id,it=S.items[id];
