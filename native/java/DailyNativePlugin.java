@@ -48,6 +48,23 @@ public class DailyNativePlugin extends Plugin {
                 }));
     }
 
+    /** Opens a download link of this app's own releases in the phone's browser. */
+    @PluginMethod
+    public void openUpdate(PluginCall call) {
+        String url = call.getString("url");
+        if (url == null || !url.startsWith("https://github.com/alseyin98/daily-habits/releases/")) {
+            call.reject("not an update link");
+            return;
+        }
+        try {
+            getContext().startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
     @PluginMethod
     public void saveFile(PluginCall call) {
         String name = call.getString("name");
