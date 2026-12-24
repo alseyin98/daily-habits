@@ -23,9 +23,10 @@ Times are calculated on the phone. Inside Turkey: Diyanet. Elsewhere the method 
 
 ## Install on the phone
 1. Download the APK with the link above and open it. If Android asks, allow installing apps from this source.
-2. To update an installed copy: **download your data file first**, uninstall the old app, install the new one, then import the file and add the widgets again.
+2. Updates from 0.54.0 on install over the old app and keep your data: tap **Update** in the app, then confirm the install.
+3. Moving from a build made before the fixed key (once only): **download your data file**, uninstall, install the new one, import the file and add the widgets again.
 
-Each build is currently signed with a new key, which is why updating needs an uninstall. Adding a fixed keystore as the repository secret `SIGNING_KEYSTORE` (base64, alias `androiddebugkey`, password `android`) removes that step. Keep a private copy and never commit it.
+The APK is signed with a fixed key held in the repository secret `SIGNING_KEYSTORE`. Keep a private copy of that key and never commit it.
 
 ## Backup and moving data
 **Stats → Habits → Backup → Download data file (.json)** saves a uniquely named backup (on the phone: in Downloads). The Android app also keeps an automatic daily backup there (last 7). To bring data back, or to move it from the web app: **Import old data → Choose a file**.
