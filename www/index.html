@@ -330,7 +330,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .swg.pick24{max-width:340px;gap:8px;margin:8px 0 6px}
 </style>
 <div class="sheet cpick" id="calsheet" role="dialog" aria-label="Calendar"><div class="panel" id="calpanel"></div></div>
-<div class="sheet" id="csheet" role="dialog" aria-label="Options"><div class="panel"><h3>Options</h3><h4 class="osec">Fasting</h4><div class="lb">Create the fasting habit automatically</div><div class="seg"><button type="button" data-fs="auto" data-v="1">Yes</button><button type="button" data-fs="auto" data-v="0">No</button></div><div class="lb">Monday and Thursday</div><div class="seg"><button type="button" data-fs="mt" data-v="1">Yes</button><button type="button" data-fs="mt" data-v="0">No</button></div><div class="lb">White days (13, 14, 15)</div><div class="seg"><button type="button" data-fs="bd" data-v="1">Yes</button><button type="button" data-fs="bd" data-v="0">No</button></div><div class="lb">Dots on calendars</div><div class="seg"><button type="button" data-fs="dots" data-v="1">Show</button><button type="button" data-fs="dots" data-v="0">Hide</button></div><p class="hint">No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.</p><h4 class="osec">Appearance</h4><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
+<div class="sheet" id="csheet" role="dialog" aria-label="Options"><div class="panel"><h3>Options</h3><h4 class="osec">Fasting</h4><div class="lb">Create the fasting habit automatically</div><div class="seg"><button type="button" data-fs="auto" data-v="1">Yes</button><button type="button" data-fs="auto" data-v="0">No</button></div><div class="lb">Monday and Thursday</div><div class="seg"><button type="button" data-fs="mt" data-v="1">Yes</button><button type="button" data-fs="mt" data-v="0">No</button></div><div class="lb">White days (13, 14, 15)</div><div class="seg"><button type="button" data-fs="bd" data-v="1">Yes</button><button type="button" data-fs="bd" data-v="0">No</button></div><div class="lb">Dots on calendars</div><div class="seg"><button type="button" data-fs="dots" data-v="1">Show</button><button type="button" data-fs="dots" data-v="0">Hide</button></div><p class="hint">No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.</p><h4 class="osec">Appearance</h4><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><h4 class="osec">Updates</h4><div id="updSec" data-notr></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
 <script>
 (()=>{const K='habits-accent',P=[['#ff6a3d','Orange'],['#f57c00','Amber'],['#e0a400','Gold'],['#d9541e','Rust'],['#d43c3c','Red'],['#c2185b','Raspberry'],['#e5427a','Pink'],['#ad1457','Berry'],['#9c27b0','Violet'],['#a24bf0','Purple'],['#5e35b1','Grape'],['#6a4cff','Indigo'],['#3d7bff','Blue'],['#1e88e5','Sky'],['#0288d1','Ocean'],['#0f9d9a','Teal'],['#00897b','Sea'],['#19a35b','Green'],['#43a047','Leaf'],['#7cb342','Lime'],['#8d6e63','Mocha'],['#6d4c41','Brown'],['#546e7a','Slate'],['#37474f','Charcoal']];
 window.HPAL=P;
@@ -1198,7 +1198,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.54.0';
+const APP_VERSION='0.55.0',APP_DATE='2026-12-24';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1405,28 +1405,51 @@ window.hRender=()=>render();
 function keepScroll(){const sel='#main .ptw, #main .chips, #main .scroll',keyOf=(e,i)=>e.className+'|'+(e.getAttribute('aria-label')||'')+'|'+i;
   const seen={},saved={};document.querySelectorAll(sel).forEach(e=>{const b=e.className+'|'+(e.getAttribute('aria-label')||'');seen[b]=(seen[b]||0)+1;if(e.scrollLeft)saved[keyOf(e,seen[b])]=e.scrollLeft});
   return ()=>{const s2={};document.querySelectorAll(sel).forEach(e=>{const b=e.className+'|'+(e.getAttribute('aria-label')||'');s2[b]=(s2[b]||0)+1;const v=saved[keyOf(e,s2[b])];if(v)e.scrollLeft=v})}}
-/* ---------- new version notice (Android app only): asks GitHub for the latest release ---------- */
-const UPD_URL='https://github.com/alseyin98/daily-habits/releases/latest/download/ali-m.apk';
-let updVer='',updAsked=0;
+/* ---------- new versions (Android app only): a notice, and an Updates section in Options ---------- */
+const UPD_URL='https://github.com/alseyin98/daily-habits/releases/latest/download/ali-m.apk',SKIP_KEY='habits-updskip';
+let updVer='',updAsked=0,updLater=false,updState='';
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);return false};
-async function checkUpdate(){
-  const n=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.DailyNative;
-  if(!n||!n.openUpdate||Date.now()-updAsked<6e5)return;
-  updAsked=Date.now();
-  try{const r=await fetch('https://api.github.com/repos/alseyin98/daily-habits/releases/latest',{cache:'no-store'});if(!r.ok)return;
+const updNative=()=>{const n=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.DailyNative;return n&&n.openUpdate?n:null};
+const updSkip=()=>{try{return localStorage.getItem(SKIP_KEY)||''}catch(e){return ''}};
+const getUpdate=()=>{const n=updNative();if(n)n.openUpdate({url:UPD_URL}).catch(()=>{})};
+async function checkUpdate(byHand){
+  if(!updNative()||(!byHand&&Date.now()-updAsked<6e5))return;
+  updAsked=Date.now();if(byHand){updState='busy';updSection()}
+  try{const r=await fetch('https://api.github.com/repos/alseyin98/daily-habits/releases/latest',{cache:'no-store'});if(!r.ok)throw 0;
     const v=String((await r.json()).tag_name||'').replace(/^v/,'');
-    if(/^\d+\.\d+\.\d+$/.test(v)&&newer(v,APP_VERSION)&&v!==updVer){updVer=v;showUpdate()}
-  }catch(e){updAsked=0}
+    if(!/^\d+\.\d+\.\d+$/.test(v))throw 0;
+    updVer=newer(v,APP_VERSION)?v:'';updState='ok';
+  }catch(e){updAsked=0;updState=byHand?'fail':updState}
+  showUpdate();updSection();
 }
+/* the notice over the page: not after Later (until the app is opened again), nor after "Don't show again" (until a newer version) */
 function showUpdate(){
   let el=document.getElementById('upd');
-  if(!updVer)return;
+  if(!updVer||updLater||updSkip()===updVer){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='upd';el.className='wrap';const m=$('#main');m.parentNode.insertBefore(el,m)}
-  const ar=window.HAR;
-  el.innerHTML=`<div class="box" style="margin:10px 0"><p style="margin:0 0 8px"><b>${ar?'يوجد تحديث جديد':'A new version is ready'} · ${updVer}</b></p><button type="button" class="btn sun" id="updBtn">${ar?'تحديث':'Update'}</button><p class="hint" style="margin:8px 0 0">${ar?'إذا رفض الهاتف التثبيت: نزّل ملف البيانات، احذف التطبيق، ثم ثبّت الجديد.':'If the phone refuses to install it: save your data file, uninstall the app, then install the new one.'}</p></div>`;
-  el.querySelector('#updBtn').onclick=()=>window.Capacitor.Plugins.DailyNative.openUpdate({url:UPD_URL}).catch(()=>{});
+  el.innerHTML=`<div class="box" style="margin:10px 0"><p style="margin:0 0 8px"><b>${L2('A new version is ready','يوجد تحديث جديد')} · ${updVer}</b></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn sun" id="updBtn">${L2('Update','تحديث')}</button><button type="button" class="btn soft" id="updLaterBtn">${L2('Later','لاحقاً')}</button><button type="button" class="btn soft" id="updNever">${L2("Don't show again",'لا تُظهره مرة أخرى')}</button></div><p class="hint" style="margin:8px 0 0">${L2('You can always find the update in Today → ⚙ Options → Updates.','تجد التحديث دائماً في: اليوم ← ⚙ الخيارات ← التحديثات.')}</p></div>`;
+  el.querySelector('#updBtn').onclick=getUpdate;
+  el.querySelector('#updLaterBtn').onclick=()=>{updLater=true;el.remove()};
+  el.querySelector('#updNever').onclick=()=>{try{localStorage.setItem(SKIP_KEY,updVer)}catch(e){}el.remove()};
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+function updSection(){
+  const el=document.getElementById('updSec');if(!el)return;
+  const when=new Intl.DateTimeFormat(window.HAR?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date(APP_DATE+'T12:00'));
+  let h=`<p style="margin:4px 0"><b>Ali'm</b></p><p class="hint" style="margin:0 0 8px">${L2('Version','الإصدار')} ${APP_VERSION} · ${L2('last updated','آخر تحديث')} ${when}</p>`;
+  if(updNative()){
+    if(updVer)h+=`<p style="margin:0 0 8px">${L2('A new version is available','تتوفر نسخة جديدة')}: <b>${updVer}</b></p><button type="button" class="btn sun" id="updGet">${L2('Update','تحديث')}</button><p class="hint">${L2('If the phone refuses to install it: save your data file, uninstall the app, then install the new one.','إذا رفض الهاتف التثبيت: نزّل ملف البيانات، احذف التطبيق، ثم ثبّت الجديد.')}</p>`;
+    else{
+      if(updState==='ok')h+=`<p style="margin:0 0 8px">${L2('You have the latest version','لديك آخر نسخة')}: ${APP_VERSION}</p>`;
+      if(updState==='fail')h+=`<p style="margin:0 0 8px">${L2('Could not check. Make sure you are online.','تعذّر التحقق. تأكد من الاتصال بالإنترنت.')}</p>`;
+      h+=`<button type="button" class="btn soft" id="updCheck" ${updState==='busy'?'disabled':''}>${updState==='busy'?L2('Checking…','جارٍ التحقق…'):L2('Check for an update','التحقق من وجود تحديث')}</button>`}
+  }
+  el.innerHTML=h;
+  const g=el.querySelector('#updGet'),c=el.querySelector('#updCheck');
+  if(g)g.onclick=e=>{e.stopPropagation();getUpdate()};
+  if(c)c.onclick=e=>{e.stopPropagation();checkUpdate(true)};
+}
+$('#accBtn').addEventListener('click',()=>{updSection();checkUpdate()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updLater=false;showUpdate();checkUpdate()}});
 setTimeout(checkUpdate,2000);
 function render(){
   memo={};

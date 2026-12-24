@@ -15,7 +15,7 @@ Older versions are on the [Releases](https://github.com/alseyin98/daily-habits/r
 - **Location:** updates the prayer times while the app is open. The app never opens or changes the phone's location setting
 - **Home screen widgets:** habits, prayer times, and a combined one
 - English and Arabic, light and dark, app colour choice
-- Update notice: on opening, the app asks GitHub for the latest release and shows an **Update** button when there is a newer one
+- Update notice: on opening, the app asks GitHub for the latest release and shows an **Update** button when there is a newer one (with Later and Don't show again); it is also under Options → Updates
 - No reminders or notifications yet
 
 ## Prayer time methods
