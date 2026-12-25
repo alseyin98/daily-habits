@@ -29,8 +29,8 @@ public class PrayerWidget extends AppWidgetProvider {
     private static final int[] TIMES = {R.id.pw_t0, R.id.pw_t1, R.id.pw_t2, R.id.pw_t3, R.id.pw_t4, R.id.pw_t5, R.id.pw_t6, R.id.pw_t7};
     /** The same times on a filled pill, shown for the next prayer. Home screens refuse a run-time background. */
     private static final int[] MARKS = {R.id.pw_m0, R.id.pw_m1, R.id.pw_m2, R.id.pw_m3, R.id.pw_m4, R.id.pw_m5, R.id.pw_m6, R.id.pw_m7};
-    /** Columns that count as "next prayer": not Duha and not Qiyam. */
-    private static final int[] PRAYERS = {0, 1, 3, 4, 5, 6};
+    /** Columns that count as "next prayer": all but Qiyam. */
+    private static final int[] PRAYERS = {0, 1, 2, 3, 4, 5, 6};
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] widgets) {
