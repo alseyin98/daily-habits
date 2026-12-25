@@ -37,8 +37,10 @@ jobs:
       - name: Create the Android project
         run: npx cap add android
 
-      - name: Add the widget and backup-file code
-        run: node native/setup.js
+      - name: Add the widget and backup-file code, and drop permissions the app does not need
+        run: |
+          node native/setup.js
+          mkdir -p android/app/src/release && cp native/release/AndroidManifest.xml android/app/src/release/
 
       - name: Set app version from package.json
         run: |
@@ -55,19 +57,28 @@ jobs:
         run: |
           if [ -z "$SIGNING_KEYSTORE" ]; then
             echo "::warning::SIGNING_KEYSTORE secret is not set: this APK has a one-off key and cannot update an installed app."
-            exit 0
+            keytool -genkeypair -keystore "$RUNNER_TEMP/signing.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=One-off build"
+          else
+            echo "$SIGNING_KEYSTORE" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/signing.keystore"
           fi
-          echo "$SIGNING_KEYSTORE" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/signing.keystore"
           keytool -list -keystore "$RUNNER_TEMP/signing.keystore" -storepass android -alias androiddebugkey
           cat >> android/app/build.gradle <<EOF
 
           android {
               signingConfigs {
-                  debug {
+                  fixed {
                       storeFile file('$RUNNER_TEMP/signing.keystore')
                       storePassword 'android'
                       keyAlias 'androiddebugkey'
                       keyPassword 'android'
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.fixed
+                      // shrinking removes a class the update plugin needs, and the app stops at launch
+                      minifyEnabled false
+                      shrinkResources false
                   }
               }
           }
@@ -77,7 +88,7 @@ jobs:
         working-directory: android
         run: |
           for attempt in 1 2 3; do
-            ./gradlew assembleDebug --no-daemon && exit 0
+            ./gradlew assembleRelease --no-daemon && exit 0
             echo "Build attempt $attempt failed (often a temporary download limit). Retrying in 60 s..."
             sleep 60
           done
@@ -86,13 +97,20 @@ jobs:
       - name: Show which key signed the APK
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep SHA-256
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep SHA-256
 
       - name: Name the APK
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk "daily-habits-v${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "daily-habits-v${VERSION}.apk"
           # same file under a fixed name, so releases/latest/download/ali-m.apk always gives the newest
           cp "daily-habits-v${VERSION}.apk" ali-m.apk
+
+      # The pages alone, for the quick update inside the app (no reinstall)
+      - name: Pack the pages
+        run: |
+          (cd www && zip -qr -X ../web.zip .)
+          sha256sum web.zip
+          echo "MIN_NATIVE=$(node -p "require('./package.json').minNative")" >> $GITHUB_ENV
 
       - name: Keep the APK as a build file
         uses: actions/upload-artifact@v4
@@ -106,7 +124,20 @@ jobs:
         run: |
           TAG="v${VERSION}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "daily-habits-v${VERSION}.apk" ali-m.apk --clobber
+            gh release upload "$TAG" "daily-habits-v${VERSION}.apk" ali-m.apk web.zip --clobber
           else
-            gh release create "$TAG" "daily-habits-v${VERSION}.apk" ali-m.apk --title "Daily habits $TAG" --notes "Android build of Daily habits $TAG. Install the .apk on your phone (allow installing from unknown sources)."
+            gh release create "$TAG" "daily-habits-v${VERSION}.apk" ali-m.apk web.zip --title "Daily habits $TAG" --notes "Android build of Daily habits $TAG. Install the .apk on your phone (allow installing from unknown sources).
+
+          minNative: ${MIN_NATIVE}"
           fi
+
+      # The app asks the GitHub API first. That has an hourly limit per internet address,
+      # so the same facts are also kept in a one-file branch named "live".
+      - name: Write the second source for the update check
+        run: |
+          mkdir "$RUNNER_TEMP/live" && cd "$RUNNER_TEMP/live"
+          SUM=$(sha256sum "$GITHUB_WORKSPACE/web.zip" | cut -d' ' -f1)
+          echo "{\"v\":\"$VERSION\",\"min\":\"$MIN_NATIVE\",\"sum\":\"$SUM\"}" > latest.json
+          git init -q -b live && git add latest.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Latest version: $VERSION"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live

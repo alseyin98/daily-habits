@@ -1199,7 +1199,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.57.1',APP_DATE='2026-12-25';
+const APP_VERSION='0.58.0',APP_DATE='2026-12-25';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1406,48 +1406,109 @@ window.hRender=()=>render();
 function keepScroll(){const sel='#main .ptw, #main .chips, #main .scroll',keyOf=(e,i)=>e.className+'|'+(e.getAttribute('aria-label')||'')+'|'+i;
   const seen={},saved={};document.querySelectorAll(sel).forEach(e=>{const b=e.className+'|'+(e.getAttribute('aria-label')||'');seen[b]=(seen[b]||0)+1;if(e.scrollLeft)saved[keyOf(e,seen[b])]=e.scrollLeft});
   return ()=>{const s2={};document.querySelectorAll(sel).forEach(e=>{const b=e.className+'|'+(e.getAttribute('aria-label')||'');s2[b]=(s2[b]||0)+1;const v=saved[keyOf(e,s2[b])];if(v)e.scrollLeft=v})}}
-/* ---------- new versions (Android app only): a notice, and an Updates section in Options ---------- */
-const UPD_URL='https://github.com/alseyin98/daily-habits/releases/latest/download/ali-m.apk',SKIP_KEY='habits-updskip';
-let updVer='',updAsked=0,updLater=false,updState='';
+/* ---------- new versions (Android app only): a notice, and an Updates section in Options ----------
+   Quick update: only the pages in www/ are replaced, always from this app's own releases, checked by SHA-256.
+   When the app itself changed (minNative), the APK is offered instead. Never without a tap. */
+const UPD_REPO='alseyin98/daily-habits',UPD_URL=`https://github.com/${UPD_REPO}/releases/latest/download/ali-m.apk`,SKIP_KEY='habits-updskip',
+  UPD_INFO='habits-updlive',UPD_TRY='habits-updtry',UPD_PREV='habits-updprev';
+let updVer='',updAsked=0,updLater=false,updState='',updQuick=false,updBusy='',updErr='',updPrev=null,updReady=false;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);return false};
 const updNative=()=>{const n=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.DailyNative;return n&&n.openUpdate?n:null};
-const updSkip=()=>{try{return localStorage.getItem(SKIP_KEY)||''}catch(e){return ''}};
-const getUpdate=()=>{const n=updNative();if(n)n.openUpdate({url:UPD_URL}).catch(()=>{})};
-async function checkUpdate(byHand){
-  if(!updNative()||(!byHand&&Date.now()-updAsked<6e5))return;
-  updAsked=Date.now();if(byHand){updState='busy';updSection()}
-  try{const r=await fetch('https://api.github.com/repos/alseyin98/daily-habits/releases/latest',{cache:'no-store'});if(!r.ok)throw 0;
-    const v=String((await r.json()).tag_name||'').replace(/^v/,'');
-    if(!/^\d+\.\d+\.\d+$/.test(v))throw 0;
-    updVer=newer(v,APP_VERSION)?v:'';updState='ok';
-  }catch(e){updAsked=0;updState=byHand?'fail':updState}
-  showUpdate();updSection();
+const updPlug=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater||null;
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsPut=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsJson=k=>{try{return JSON.parse(lsGet(k))||null}catch(e){return null}};
+const updSkip=()=>lsGet(SKIP_KEY);
+/* the last quick update to this version did not start, and the app went back by itself */
+const updFailed=()=>!!updVer&&lsGet(UPD_TRY)===updVer;
+async function getJson(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+  try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
+/* latest version, the oldest APK that can take its pages, and their checksum */
+async function updLatest(){
+  try{const j=await getJson(`https://api.github.com/repos/${UPD_REPO}/releases/latest`);
+    if(!(j.assets||[]).some(x=>x.name==='ali-m.apk'))throw 0;
+    const w=j.assets.find(x=>x.name==='web.zip'),m=/minNative: (\d+\.\d+\.\d+)/.exec(j.body||''),h=/^sha256:([0-9a-f]{64})$/.exec(w&&w.digest||'');
+    return {v:String(j.tag_name||'').replace(/^v/,''),min:m&&m[1],sum:h&&h[1]}}
+  catch(e){/* second source: the GitHub API has an hourly limit */
+    return await getJson(`https://raw.githubusercontent.com/${UPD_REPO}/live/latest.json`)}
 }
+/* can the installed APK take the new pages without a reinstall? */
+async function updCanQuick(){const c=updPlug(),i=lsJson(UPD_INFO);
+  if(!c||!updVer||!i||i.v!==updVer||updFailed()||!/^\d+\.\d+\.\d+$/.test(i.min||'')||!/^[0-9a-f]{64}$/.test(i.sum||''))return false;
+  try{const r=await c.current();return !newer(i.min,r.native)}catch(e){return false}}
+async function checkUpdate(byHand){
+  if(!updNative()||updBusy||(!byHand&&Date.now()-updAsked<6e5))return;
+  updAsked=Date.now();if(byHand){updState='busy';updSection()}
+  try{const j=await updLatest(),v=String(j.v||'');
+    if(!/^\d+\.\d+\.\d+$/.test(v))throw 0;
+    updVer=newer(v,APP_VERSION)?v:'';updState='ok';updErr='';
+    lsPut(UPD_INFO,JSON.stringify(j));updQuick=await updCanQuick();
+  }catch(e){updAsked=0;updState=byHand?'fail':updState}
+  await updFindPrev();showUpdate();updSection();
+}
+const getApk=()=>{const n=updNative();if(n)n.openUpdate({url:UPD_URL}).catch(()=>{})};
+/* the Update button: a copy of the data first, then the new pages in place (or the APK) */
+async function getUpdate(){
+  if(!updQuick){getApk();return}
+  if(updBusy)return;const c=updPlug(),v=updVer,i=lsJson(UPD_INFO);let h;
+  const say=t=>{updBusy=t;showUpdate();updSection()};
+  updErr='';say(L2('Saving a backup…','جارٍ حفظ نسخة احتياطية…'));
+  try{await updNative().saveFile({name:`daily-habits-before-update_${todayK()}_${Date.now()}.json`,data:dataText()})}
+  catch(e){updErr=L2('The backup could not be saved, so nothing was changed.','تعذّر حفظ النسخة الاحتياطية، فلم يتغير شيء.');say('');return}
+  try{
+    say(L2('Downloading…','جارٍ التنزيل…'));
+    if(c.addListener)h=c.addListener('updaterEvent',e=>{if(updBusy&&e&&e.type==='download'&&e.data)say(L2('Downloading…','جارٍ التنزيل…')+' '+Math.round(e.data.percent)+'%')});
+    const have=(await c.list()).bundles.find(b=>b.version===v&&(b.status==='success'||b.status==='pending'));
+    const b=have||await c.download({url:`https://github.com/${UPD_REPO}/releases/download/v${v}/web.zip`,version:v,checksum:i.sum});
+    const now=await c.current();
+    lsPut(UPD_PREV,JSON.stringify({id:now.bundle.id,v:APP_VERSION}));lsPut(UPD_TRY,v);
+    await c.set({id:b.id});
+  }catch(e){lsPut(UPD_TRY,'');
+    updErr=navigator.onLine===false?L2('No internet connection.','لا يوجد اتصال بالإنترنت.'):L2('The update did not work. Nothing was changed.','لم ينجح التحديث، ولم يتغير شيء.');say('')}
+  finally{Promise.resolve(h).then(x=>x&&x.remove&&x.remove()).catch(()=>{})}
+}
+/* the manual way back to the version before the last quick update */
+async function updFindPrev(){const c=updPlug(),q=lsJson(UPD_PREV);updPrev=null;if(!c||!q||q.v===APP_VERSION)return;
+  try{const now=await c.current(),all=(await c.list()).bundles;
+    if(now.bundle.id!==q.id&&(q.id==='builtin'||all.some(b=>b.id===q.id&&b.status==='success')))updPrev=q}catch(e){}}
+async function updGoBack(){const c=updPlug(),q=updPrev;if(!c||!q||updBusy)return;
+  lsPut(SKIP_KEY,APP_VERSION);lsPut(UPD_PREV,'');lsPut(UPD_TRY,'');
+  try{if(q.id==='builtin')await c.reset();else await c.set({id:q.id})}catch(e){toast(L2('Could not go back','تعذّر الرجوع'))}}
+/* tell the updater that these pages work; without this it returns to the previous ones by itself */
+async function updStarted(){updReady=true;const c=updPlug();if(!c)return;
+  try{await c.notifyAppReady();if(lsGet(UPD_TRY)===APP_VERSION)lsPut(UPD_TRY,'');
+    const now=await c.current(),q=lsJson(UPD_PREV),i=lsJson(UPD_INFO);
+    for(const b of (await c.list()).bundles)if(b.id!=='builtin'&&b.id!==now.bundle.id&&!(q&&q.id===b.id)&&!(i&&b.version===i.v&&newer(i.v,APP_VERSION))&&b.status!=='downloading')await c.delete({id:b.id}).catch(()=>{});
+    await updFindPrev();updSection()}catch(e){}}
+const updNote=()=>updErr||(updFailed()?L2('The quick update did not start, so the app went back to your version. You can download the whole app.','لم يعمل التحديث السريع، فعاد التطبيق إلى نسختك. يمكنك تنزيل التطبيق كاملاً.'):
+  updQuick?L2('Quick update inside the app, no install.','تحديث سريع داخل التطبيق، بلا تثبيت.'):L2('The whole app is downloaded, then the phone asks you to install it.','يُنزَّل التطبيق كاملاً، ثم يطلب الهاتف تأكيد التثبيت.'));
 /* the notice over the page: not after Later (until the app is opened again), nor after "Don't show again" (until a newer version) */
 function showUpdate(){
   let el=document.getElementById('upd');
   if(!updVer||updLater||updSkip()===updVer){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='upd';el.className='wrap';const m=$('#main');m.parentNode.insertBefore(el,m)}
-  el.innerHTML=`<div class="box" style="margin:10px 0"><p style="margin:0 0 8px"><b>${L2('A new version is ready','يوجد تحديث جديد')} · ${updVer}</b></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn sun" id="updBtn">${L2('Update','تحديث')}</button><button type="button" class="btn soft" id="updLaterBtn">${L2('Later','لاحقاً')}</button><button type="button" class="btn soft" id="updNever">${L2("Don't show again",'لا تُظهره مرة أخرى')}</button></div><p class="hint" style="margin:8px 0 0">${L2('You can always find the update in Today → ⚙ Options → Updates.','تجد التحديث دائماً في: اليوم ← ⚙ الخيارات ← التحديثات.')}</p></div>`;
+  el.innerHTML=`<div class="box" style="margin:10px 0"><p style="margin:0 0 4px"><b>${L2('A new version is ready','يوجد تحديث جديد')} · ${updVer}</b></p><p class="hint" id="updNote" style="margin:0 0 8px">${updNote()}</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn sun" id="updBtn" ${updBusy?'disabled':''}>${updBusy||L2('Update','تحديث')}</button>${updBusy?'':`<button type="button" class="btn soft" id="updLaterBtn">${L2('Later','لاحقاً')}</button><button type="button" class="btn soft" id="updNever">${L2("Don't show again",'لا تُظهره مرة أخرى')}</button>`}</div>${updBusy?'':`<p class="hint" style="margin:8px 0 0">${L2('You can always find the update in Today → ⚙ Options → Updates.','تجد التحديث دائماً في: اليوم ← ⚙ الخيارات ← التحديثات.')}</p>`}</div>`;
   el.querySelector('#updBtn').onclick=getUpdate;
-  el.querySelector('#updLaterBtn').onclick=()=>{updLater=true;el.remove()};
-  el.querySelector('#updNever').onclick=()=>{try{localStorage.setItem(SKIP_KEY,updVer)}catch(e){}el.remove()};
+  const l=el.querySelector('#updLaterBtn'),n=el.querySelector('#updNever');
+  if(l)l.onclick=()=>{updLater=true;el.remove()};
+  if(n)n.onclick=()=>{lsPut(SKIP_KEY,updVer);el.remove()};
 }
 function updSection(){
   const el=document.getElementById('updSec');if(!el)return;
   const when=new Intl.DateTimeFormat(window.HAR?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date(APP_DATE+'T12:00'));
   let h=`<p style="margin:4px 0"><b>Ali'm</b></p><p class="hint" style="margin:0 0 8px">${L2('Version','الإصدار')} ${APP_VERSION} · ${L2('last updated','آخر تحديث')} ${when}</p>`;
   if(updNative()){
-    if(updVer)h+=`<p style="margin:0 0 8px">${L2('A new version is available','تتوفر نسخة جديدة')}: <b>${updVer}</b></p><button type="button" class="btn sun" id="updGet">${L2('Update','تحديث')}</button><p class="hint">${L2('If the phone refuses to install it: save your data file, uninstall the app, then install the new one.','إذا رفض الهاتف التثبيت: نزّل ملف البيانات، احذف التطبيق، ثم ثبّت الجديد.')}</p>`;
+    if(updVer)h+=`<p style="margin:0 0 4px">${L2('A new version is available','تتوفر نسخة جديدة')}: <b>${updVer}</b></p><p class="hint" style="margin:0 0 8px">${updNote()}</p><button type="button" class="btn sun" id="updGet" ${updBusy?'disabled':''}>${updBusy||L2('Update','تحديث')}</button>`;
     else{
       if(updState==='ok')h+=`<p style="margin:0 0 8px">${L2('You have the latest version','لديك آخر نسخة')}: ${APP_VERSION}</p>`;
       if(updState==='fail')h+=`<p style="margin:0 0 8px">${L2('Could not check. Make sure you are online.','تعذّر التحقق. تأكد من الاتصال بالإنترنت.')}</p>`;
       h+=`<button type="button" class="btn soft" id="updCheck" ${updState==='busy'?'disabled':''}>${updState==='busy'?L2('Checking…','جارٍ التحقق…'):L2('Check for an update','التحقق من وجود تحديث')}</button>`}
+    if(updPrev&&!updBusy)h+=`<p style="margin:10px 0 0"><button type="button" class="btn soft" id="updBack">${L2('Go back to the previous version','الرجوع إلى النسخة السابقة')} (${updPrev.v})</button></p>`;
   }
   el.innerHTML=h;
-  const g=el.querySelector('#updGet'),c=el.querySelector('#updCheck');
+  const g=el.querySelector('#updGet'),c=el.querySelector('#updCheck'),k=el.querySelector('#updBack');
   if(g)g.onclick=e=>{e.stopPropagation();getUpdate()};
   if(c)c.onclick=e=>{e.stopPropagation();checkUpdate(true)};
+  if(k)k.onclick=e=>{e.stopPropagation();updGoBack()};
 }
 $('#accBtn').addEventListener('click',()=>{updSection();checkUpdate()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updLater=false;showUpdate();checkUpdate()}});
@@ -1476,6 +1537,7 @@ function render(){
   syncPrayerWidget();
   autoBackup();
   saveView();
+  if(ready&&!updReady)updStarted();
   ro.disconnect();const cv=$('#chart');if(cv){drawChart();ro.observe(cv)}const cc=$('#cchart');if(cc){drawCatChart();ro.observe(cc)}
 }
 /* day N of total, for repeats that end on a date or after N times */

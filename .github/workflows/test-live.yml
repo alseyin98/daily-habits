@@ -1,0 +1,86 @@
+name: Test quick update
+on:
+  push:
+    branches: [live-update-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build three APKs and three page bundles
+        run: |
+          set -e
+          yes | "$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)" --licenses >/dev/null || true
+          npm ci
+          # test builds read test pre-releases, never the real ones
+          F=www/index.html
+          sed -i 's#/releases/latest`#/releases/tags/test-${localStorage.tt||"0.58.8"}`#' $F
+          sed -i 's#/releases/download/v${v}/#/releases/download/test-${v}/#' $F
+          sed -i 's#https://api.github.com/repos/#https://api.github.com/${localStorage.noapi?"none":"repos"}/#' $F
+          sed -i 's#/live/latest.json#/live-json-test/${localStorage.tt||"0.58.8"}.json#' $F
+          sed -i "s#String(j.tag_name||'')#String(j.tag_name||'').replace(/^(v|test-)/,'')#; s#const v=String(j.v||'');#const v=String(j.v||'').replace(/^test-/,'');#" $F
+          sed -i 's#checksum:i.sum#checksum:localStorage.badsum?"0".repeat(64):i.sum#' $F
+          for p in 'releases/tags/test-' 'releases/download/test-' '"none":"repos"' 'live-json-test/' "replace(/^(v|test-)/" 'localStorage.badsum'; do grep -cF "$p" $F; done
+          V() { sed -i "s/const APP_VERSION='[0-9.]*'/const APP_VERSION='$1'/" $F; }
+          Z() { mkdir -p $1; (cd www && zip -qr -X ../$1/web.zip .); }
+          cp -r www www.orig
+          npx cap add android; node native/setup.js
+          mkdir -p android/app/src/release && cp native/release/AndroidManifest.xml android/app/src/release/
+          # a throwaway key, and the test needs to look inside the WebView
+          sed -i 's/"allowMixedContent": *false/"allowMixedContent": false, "webContentsDebuggingEnabled": true/' capacitor.config.json android/app/src/main/assets/capacitor.config.json
+          keytool -genkeypair -keystore "$RUNNER_TEMP/t.keystore" -storepass android -keypass android -alias t -keyalg RSA -validity 100 -dname CN=test
+          printf "\nandroid {\n signingConfigs { fixed { storeFile file('$RUNNER_TEMP/t.keystore'); storePassword 'android'; keyAlias 't'; keyPassword 'android' } }\n buildTypes {\n  release { signingConfig signingConfigs.fixed; minifyEnabled false; shrinkResources false }\n  debug { signingConfig signingConfigs.fixed }\n }\n}\n" >> android/app/build.gradle
+          build() { # version code, version name, variant, output
+            V $2; npx cap copy android >/dev/null
+            sed -i "s/versionCode [0-9]*$/versionCode $1/; s/versionName \"[^\"]*\"/versionName \"$2\"/" android/app/build.gradle
+            (cd android && ./gradlew assemble${3^} --no-daemon -q); cp android/app/build/outputs/apk/$3/app-$3.apk $4; }
+          build 99 0.57.9 debug debug.apk
+          build 100 0.58.0 release old.apk
+          V 0.58.8; Z b8
+          V 0.58.10; Z b10
+          V 0.58.9; sed -i 's/c.notifyAppReady()/c.brokenOnPurpose()/' $F; grep -c brokenOnPurpose $F; Z b9
+          rm -rf www; cp -r www.orig www
+          build 101 0.58.11 release new.apk
+          mkdir js
+          for n in 8:0.58.0 9:0.58.0 10:0.59.0; do
+            x=${n%%:*}; t=test-0.58.$x; gh release delete $t --yes --cleanup-tag 2>/dev/null || true
+            cp old.apk b$x/ali-m.apk
+            gh release create $t b$x/web.zip b$x/ali-m.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "$t (automatic test)" --notes "minNative: ${n##*:}"
+            echo "{\"v\":\"0.58.$x\",\"min\":\"${n##*:}\",\"sum\":\"$(sha256sum b$x/web.zip | cut -d' ' -f1)\"}" > js/0.58.$x.json
+          done
+          cd js && cat *.json && git init -q -b live-json-test && git add . && git -c user.name=test -c user.email=test@example.com commit -qm test
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" live-json-test
+      - name: What the APK asks for
+        run: |
+          A=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1); ls -l old.apk
+          "$A" dump badging old.apk | grep -E "uses-permission|debuggable|targetSdk" | sed 's/^/ASKS /'
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          script: node test/live.mjs
+      - name: Remove the test pre-releases and the test branch
+        if: always()
+        run: |
+          for n in 8 9 10; do gh release delete test-0.58.$n --yes --cleanup-tag || true; done
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" :live-json-test || true
+      - name: Put the screenshots on a temporary branch
+        if: always()
+        run: |
+          cd shots && git init -q -b live-shots && git add . && git -c user.name=test -c user.email=test@example.com commit -qm shots
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" live-shots
