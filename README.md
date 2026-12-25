@@ -15,7 +15,7 @@ Older versions are on the [Releases](https://github.com/alseyin98/daily-habits/r
 - **Location:** updates the prayer times while the app is open. The app never opens or changes the phone's location setting
 - **Home screen widgets:** habits, prayer times, and a combined one
 - English and Arabic, light and dark, app colour choice
-- Update notice: on opening, the app asks GitHub for the latest release and shows an **Update** button when there is a newer one (with Later and Don't show again); it is also under Options → Updates
+- Updates: on opening, the app asks GitHub for the latest release. When only the pages changed, **Update** replaces them inside the app (no install; the data is backed up first and the download is checked). When the app itself changed, it offers the APK. Never without a tap (also Later, Don't show again, Options → Updates, and a way back to the previous version)
 - No reminders or notifications yet
 
 ## Prayer time methods
@@ -23,7 +23,7 @@ Times are calculated on the phone. Inside Turkey: Diyanet. Elsewhere the method 
 
 ## Install on the phone
 1. Download the APK with the link above and open it. If Android asks, allow installing apps from this source.
-2. Updates from 0.54.0 on install over the old app and keep your data: tap **Update** in the app, then confirm the install.
+2. Updates from 0.54.0 on install over the old app and keep your data. **0.58.0 must be installed by hand once** (tap **Update** in the app, then confirm the install); later page-only updates need no install.
 3. Moving from a build made before the fixed key (once only): **download your data file**, uninstall, install the new one, import the file and add the widgets again.
 
 The APK is signed with a fixed key held in the repository secret `SIGNING_KEYSTORE`. Keep a private copy of that key and never commit it.
@@ -38,6 +38,7 @@ Add them with the buttons in the app (habits: **Stats**; prayer and combined: **
 - `www/index.html` is the whole app (same file as the web version).
 - `native/` holds the Android code, added at build time by `native/setup.js`.
 - New version: update `www/index.html`, bump `"version"` in `package.json` (MAJOR.MINOR.PATCH), push to `main`. GitHub Actions builds the APK and attaches it to a release a few minutes later.
+- Every release also carries `web.zip` (the `www` pages) for the quick update. `minNative` in `package.json` is the oldest APK that can take it: leave it when only `www/` changed; **raise it to the new version when anything outside `www/` changes** (plugins, permissions, icon, widgets) **or when the data the widgets read changes**. Test: push to the branch `live-update-test`.
 
 ## License
 MIT, see [LICENSE](LICENSE).
