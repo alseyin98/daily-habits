@@ -9,7 +9,7 @@ Personal habits and tasks tracker with prayer times, packaged as an Android app 
 Older versions are on the [Releases](https://github.com/alseyin98/daily-habits/releases) page.
 
 ## Features
-- **Habits and tasks:** lists, categories, repeats, streaks, milestones, challenges, pause and freeze, missed list, daily notes
+- **Habits and tasks:** lists, categories, repeats, streaks, milestones, challenges, pause and freeze, missed list, daily notes (freezing and forgiving are **off by default**: Options → Streaks)
 - **Stats:** overview, charts, progress table (copy or save for Google Sheets), streaks, per-habit pages
 - **Prayer times:** next-prayer clock, today's times and a monthly table, Gregorian and Hijri calendar, Sunnah fasting days
 - **Location:** updates the prayer times while the app is open. The app never opens or changes the phone's location setting

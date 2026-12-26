@@ -330,7 +330,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .swg.pick24{max-width:340px;gap:8px;margin:8px 0 6px}
 </style>
 <div class="sheet cpick" id="calsheet" role="dialog" aria-label="Calendar"><div class="panel" id="calpanel"></div></div>
-<div class="sheet" id="csheet" role="dialog" aria-label="Options"><div class="panel"><h3>Options</h3><h4 class="osec">Fasting</h4><div class="lb">Create the fasting habit automatically</div><div class="seg"><button type="button" data-fs="auto" data-v="1">Yes</button><button type="button" data-fs="auto" data-v="0">No</button></div><div class="lb">Monday and Thursday</div><div class="seg"><button type="button" data-fs="mt" data-v="1">Yes</button><button type="button" data-fs="mt" data-v="0">No</button></div><div class="lb">White days (13, 14, 15)</div><div class="seg"><button type="button" data-fs="bd" data-v="1">Yes</button><button type="button" data-fs="bd" data-v="0">No</button></div><div class="lb">Dots on calendars</div><div class="seg"><button type="button" data-fs="dots" data-v="1">Show</button><button type="button" data-fs="dots" data-v="0">Hide</button></div><p class="hint">No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.</p><h4 class="osec">Appearance</h4><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><h4 class="osec">Updates</h4><div id="updSec" data-notr></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
+<div class="sheet" id="csheet" role="dialog" aria-label="Options"><div class="panel"><h3>Options</h3><h4 class="osec">Fasting</h4><div class="lb">Create the fasting habit automatically</div><div class="seg"><button type="button" data-fs="auto" data-v="1">Yes</button><button type="button" data-fs="auto" data-v="0">No</button></div><div class="lb">Monday and Thursday</div><div class="seg"><button type="button" data-fs="mt" data-v="1">Yes</button><button type="button" data-fs="mt" data-v="0">No</button></div><div class="lb">White days (13, 14, 15)</div><div class="seg"><button type="button" data-fs="bd" data-v="1">Yes</button><button type="button" data-fs="bd" data-v="0">No</button></div><div class="lb">Dots on calendars</div><div class="seg"><button type="button" data-fs="dots" data-v="1">Show</button><button type="button" data-fs="dots" data-v="0">Hide</button></div><p class="hint">No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.</p><h4 class="osec">Streaks</h4><div class="lb">Allow freezing and forgiving missed days</div><div class="seg"><button type="button" data-frz="1">Yes</button><button type="button" data-frz="0">No</button></div><h4 class="osec">Appearance</h4><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><h4 class="osec">Updates</h4><div id="updSec" data-notr></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
 <script>
 (()=>{const K='habits-accent',P=[['#ff6a3d','Orange'],['#f57c00','Amber'],['#e0a400','Gold'],['#d9541e','Rust'],['#d43c3c','Red'],['#c2185b','Raspberry'],['#e5427a','Pink'],['#ad1457','Berry'],['#9c27b0','Violet'],['#a24bf0','Purple'],['#5e35b1','Grape'],['#6a4cff','Indigo'],['#3d7bff','Blue'],['#1e88e5','Sky'],['#0288d1','Ocean'],['#0f9d9a','Teal'],['#00897b','Sea'],['#19a35b','Green'],['#43a047','Leaf'],['#7cb342','Lime'],['#8d6e63','Mocha'],['#6d4c41','Brown'],['#546e7a','Slate'],['#37474f','Charcoal']];
 window.HPAL=P;
@@ -966,6 +966,11 @@ Line chart of habit completion|رسم خطي لإنجاز العادات
 Day %|نسبة اليوم
 Total|المجموع
 partly|جزئياً
+Tap a cell to tick or untick|اضغط خانة للتسجيل أو الإلغاء
+Tap a day to fix it|اضغط يوماً لتعديله
+Allow freezing and forgiving missed days|السماح بتجميد الأيام ومسامحة الفائتة
+Any missed day ends it.|أي يوم فائت ينهيه.
+no missed days allowed|لا أيام فائتة مسموحة
 Tap a cell to tick, untick or freeze|اضغط خانة للتسجيل أو الإلغاء أو التجميد
 Days in table|أيام الجدول
 Current streak|السلسلة الحالية
@@ -1199,7 +1204,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.58.0',APP_DATE='2026-12-25';
+const APP_VERSION='0.59.0',APP_DATE='2026-12-26';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1312,7 +1317,9 @@ const isH=it=>it.kind==='habit';
 const count=(id,k)=>(S.days[k]&&S.days[k].h&&S.days[k].h[id])||0;
 const target=it=>isH(it)?Math.max(1,+it.target||1):1;
 const complete=(it,k)=>it.start?count(it.id,k)>=target(it):!!it.done;
-const skipped=(it,k)=>!!(S.days[k]&&S.days[k].s&&S.days[k].s[it.id])&&!complete(it,k);/* a day you did always counts */
+/* Freezing and forgiving are one option, off unless switched on. Off: habits have no excused days; saved freezes are kept and count again when it is on. */
+function frzOn(){try{return localStorage.getItem('habits-frz')==='1'}catch(e){return false}}
+const skipped=(it,k)=>!!(S.days[k]&&S.days[k].s&&S.days[k].s[it.id])&&!complete(it,k)&&(frzOn()||(S.items[it.id]||it).kind!=='habit');/* a day you did always counts */
 /* marked "missed" by hand during the day; doing it clears the meaning */
 const markedMiss=(it,k)=>!!(k&&S.days[k]&&S.days[k].m&&S.days[k].m[it.id])&&!complete(it,k);
 function setMiss(id,k,on){const day={...(S.days[k]||{}),m:{...((S.days[k]||{}).m||{})}};if(on)day.m[id]=1;else delete day.m[id];write('days',k,day)}
@@ -1324,7 +1331,7 @@ const MAXFZ=3;/* freezes allowed per calendar week (Mon–Sun) */
 const BUDGET_FROM='2026-12-22';
 const weekKey=k=>key(monday(parse(k)));
 function weekSkips(it,k){const m=monday(parse(k));let n=0;for(let i=0;i<7;i++)if(skipped(it,key(addD(m,i))))n++;return n}
-const forgive=it=>isH(it)&&it.forgive!==false;
+const forgive=it=>frzOn()&&isH(it)&&it.forgive!==false;
 /* one walk from the first day: current and best streak, badge dates, and which misses were forgiven */
 function runs(it){
   const m0='rn'+it.id;if(m0 in memo)return memo[m0];
@@ -1924,7 +1931,7 @@ function vStats(){
     ${hs.length?`
     <div class="ptw"><table class="ptab"><thead><tr><th scope="col">Day</th>${hs.map(x=>`<th scope="col" title="${esc(x.title)}"><span class="dot" style="--c:${esc(listOf(x).color)}"></span>${esc(x.title)}</th>`).join('')}<th scope="col">Day %</th></tr></thead>
     <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${tot.map(([a,b])=>`<td>${b?Math.round(a/b*100)+'%':'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>
-    <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lz"></i>⏸ paused</span><span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span><span style="margin-left:auto">Tap a cell to tick, untick or freeze</span></p>
+    <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lz"></i>⏸ paused</span>${frzOn()?'<span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span>':''}<span style="margin-left:auto">${frzOn()?'Tap a cell to tick, untick or freeze':'Tap a cell to tick or untick'}</span></p>
     <button class="btn soft" style="width:100%;margin-top:10px" data-act="ptexp">Export to Google Sheets</button>`:'<p class="ins">No habits in these dates.</p>'}`}
   }}
   // patterns
@@ -1984,7 +1991,7 @@ function vHabit(){
   <div class="big four"><div><b>${sk}</b><span>${u} streak</span></div><div><b>${bs}</b><span>best streak</span></div><div><b>${pc(habitRate(x,30))}</b><span>last 30 days</span></div><div><b>${tot}</b><span>days done</span></div></div>
   <h2>Calendar</h2><div class="card2" style="--c:${esc(l.color)}"><div class="mnav"><button data-act="mon" data-v="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}${hjSpan(m)}</b><button data-act="mon" data-v="1" aria-label="Next month">›</button></div>
   <div class="cal">${[1,2,3,4,5,6,0].map(i=>WL[i]).map(d=>`<span>${d}</span>`).join('')}${cal}</div>
-  <p class="leg"><span><i class="ly"></i>done</span><span><i class="ln"></i>missed</span><span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span><span><i class="lz"></i>⏸ paused</span><span style="margin-left:auto">Tap a day to fix or freeze it</span></p></div>
+  <p class="leg"><span><i class="ly"></i>done</span><span><i class="ln"></i>missed</span>${frzOn()?'<span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span>':''}<span><i class="lz"></i>⏸ paused</span><span style="margin-left:auto">${frzOn()?'Tap a day to fix or freeze it':'Tap a day to fix it'}</span></p></div>
   ${(()=>{const ns=Object.keys(S.days).filter(k=>noteOf(x.id,k)).sort().reverse().slice(0,30);return ns.length?`<h2>Notes</h2><div class="card2">${ns.map(k=>`<div class="upr"><span><b>${esc(fmt(k,{weekday:'short',day:'numeric',month:'short'}))}</b> · <span data-notr style="overflow-wrap:anywhere">${esc(noteOf(x.id,k))}</span></span></div>`).join('')}</div>`:''})()}
   <h2>Last 12 weeks</h2><div class="card2"><div class="wkb" style="--c:${esc(l.color)}">${wk.map(w=>`<div title="${esc(w.l)}: ${pc(w.v)}"><i style="height:${w.v<0?0:Math.max(3,Math.round(w.v*100))}%"></i></div>`).join('')}</div><p class="leg"><span>${esc(wk[0].l)}</span><span style="margin-left:auto">this week</span></p></div>
   ${isFlex(x)?'':`<h2>By weekday, last 90 days</h2><div class="card2">${bars(wdays.map(w=>({...w,c:l.color})))}</div>`}
@@ -2123,7 +2130,7 @@ function drawEditor(){
   ${!H&&!nd?`<div class="lb">If I miss it</div><div class="seg">${[['carry','Carry over until done'],['let','Let it go']].map(([v,t])=>`<button type="button" aria-pressed="${e.missed===v}" data-act="missed" data-v="${v}">${t}</button>`).join('')}</div>`:''}
   ${H?`<label>Daily goal</label><div class="two"><input type="number" id="eTg" min="1" max="999" value="${esc(e.target||1)}" aria-label="Goal amount"><input type="text" id="eGU" value="${esc(e.unit)}" placeholder="unit, e.g. glasses (optional)" aria-label="Goal unit"></div><p class="hint">Start small. After 2 steady weeks the app suggests raising it.</p>
   ${(r.unit!=='none'&&(r.end==='after'||r.end==='on'))?`<label class="tick"><input type="checkbox" id="eAsk"${e.noExtAsk?'':' checked'}><span>Ask me to extend when it ends<small>Shows the "Keep going?" choices when you tick the last day. "Let it finish" turns this off.</small></span></label>`:''}
-  <label class="tick"><input type="checkbox" id="eFg"${e.forgive!==false?' checked':''}><span>Forgiving streak<small>${r.unit==='flex'?"One missed week won't break it. Two in a row will.":"One missed day won't break it and uses 1 of your 3 excused days each week. Two in a row will break it."}</small></span></label>`:''}
+  <label class="tick"${frzOn()?'':' style="display:none"'}><input type="checkbox" id="eFg"${e.forgive!==false?' checked':''}><span>Forgiving streak<small>${r.unit==='flex'?"One missed week won't break it. Two in a row will.":"One missed day won't break it and uses 1 of your 3 excused days each week. Two in a row will break it."}</small></span></label>`:''}
   ${e.id&&delArm?delChoices('e-d').replace('${KIND}',H?'habit':'task'):''}
   <div class="acts">${e.id&&!delArm?`<button type="button" class="del" data-act="idel">Delete</button>`:''}<button type="button" class="btn soft" data-act="close">Cancel</button><button class="btn sun">Save</button></div>`;
 }
@@ -2177,7 +2184,7 @@ function drawMenu(){
   if(!S.items[M.id]){closeMenu();return}
   const it={...S.items[M.id],id:M.id},k=M.k,o=oneOff(it),t=todayK(),items=[];
   items.push(['m-edit','Edit']);
-  if(k&&!o&&!complete(it,k)&&!locked(it,k))items.push(['m-skip',isH(it)?(skipped(it,k)?'Unfreeze this day':'❄ Freeze this day'):(skipped(it,k)?'Undo skip':'Skip this day'),k===t?'today':fmt(k,{day:'numeric',month:'short'})]);
+  if(k&&!o&&!complete(it,k)&&!locked(it,k)&&(frzOn()||!isH(it)))items.push(['m-skip',isH(it)?(skipped(it,k)?'Unfreeze this day':'❄ Freeze this day'):(skipped(it,k)?'Undo skip':'Skip this day'),k===t?'today':fmt(k,{day:'numeric',month:'short'})]);
   if(k===t&&it.start&&!complete(it,k)&&!locked(it,k)&&!skipped(it,k))items.push(markedMiss(it,k)?['m-unmiss','↺ Back to To do','today']:['m-miss','✕ Mark as missed','today']);
   if(o&&!isH(it)){if(it.start!==t)items.push(['m-today','Move to today']);items.push(['m-tom','Move to tomorrow']);if(it.start)items.push(['m-some','Move to someday','no date'])}
   items.push(['m-note','📝 Daily note',noteOf(it.id,k||t)?'written':'']);
@@ -2317,8 +2324,8 @@ function dayAction(id,k){const it={...S.items[id],id};if(!S.items[id])return;con
   $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3><p style="margin:0 0 12px;color:var(--mut);font-size:14px">${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))} · ${fr?'❄ frozen':n?`${n}/${tg} done`:'missed'}</p>
     <div class="delc" style="border-color:var(--line);background:var(--card)">
     <button type="button" class="btn sun" data-act="fz-done">Mark as done${tg>1?` (${tg}/${tg})`:''}</button>
-    <button type="button" class="btn soft" data-act="${fr?'fz-un':'fz-on'}">${fr?'Unfreeze (count it as missed)':'❄ Freeze this day'}</button>
-    <small>A frozen day keeps your streak alive but doesn't add to it. Freezes and forgiven misses share ${MAXFZ} excused days per week (Mon–Sun). <b>${freezesLeft(it,k)} of ${MAXFZ} left this week.</b></small></div>
+    ${frzOn()?`<button type="button" class="btn soft" data-act="${fr?'fz-un':'fz-on'}">${fr?'Unfreeze (count it as missed)':'❄ Freeze this day'}</button>
+    <small>A frozen day keeps your streak alive but doesn't add to it. Freezes and forgiven misses share ${MAXFZ} excused days per week (Mon–Sun). <b>${freezesLeft(it,k)} of ${MAXFZ} left this week.</b></small>`:''}</div>
     <div style="margin-top:12px"><label class="lb" for="mNote">Daily note</label>${noteBox(noteOf(id,k))}<button class="btn soft" style="width:100%;margin-top:8px" data-act="fz-note">Save note only</button></div>
     <button class="btn soft" style="width:100%;margin-top:12px" data-act="m-close">Cancel</button>`;
   $('#msheet').classList.add('on');M={id:null,imp:1}}
@@ -2352,7 +2359,7 @@ function chEval(c){
     if(st==='frozen'){gap++;if(c.rule==='streak'&&gap>MAXGAP){state='lost';failK=k;break}continue}
     /* missed */
     used++;wkM[wk]=(wkM[wk]||0)+1;gap++;
-    if(c.rule==='streak'){if(++plain>=2||gap>MAXGAP||(k>=BUDGET_FROM&&(wkF[wk]=(wkF[wk]||0)+1)>MAXFZ)){state='lost';failK=k;break}}
+    if(c.rule==='streak'){if(!frzOn()||++plain>=2||gap>MAXGAP||(k>=BUDGET_FROM&&(wkF[wk]=(wkF[wk]||0)+1)>MAXFZ)){state='lost';failK=k;break}}
     else if(c.rule==='total'){if(used>n){state='lost';failK=k;break}}
     else if(c.rule==='weekly'){if(wkM[wk]>n){state='lost';failK=k;break}}}
   const endK=key(addD(s0,len-1));
@@ -2361,7 +2368,7 @@ function chEval(c){
   const wkNow=key(monday(t));
   let left='';if(state==='active'){if(c.rule==='total')left=`${Math.max(0,n-used)} of ${n} missed days left`;
     else if(c.rule==='weekly')left=`this week: ${wkM[wkNow]||0} of ${n} missed days used`;
-    else left=plain?'1 more miss in a row ends it':`streak rules · ${Math.max(0,MAXFZ-(wkF[wkNow]||0))} excused days left this week`}
+    else left=!frzOn()?'no missed days allowed':plain?'1 more miss in a row ends it':`streak rules · ${Math.max(0,MAXFZ-(wkF[wkNow]||0))} excused days left this week`}
   return memo[m0]={state,failK,days,len,dayN,endK,done:cnt('done'),missed:cnt('missed'),frozen:cnt('frozen'),left,started:dd(s0,t)>=0}}
 const chLadder=len=>[...new Set([...LADDER.filter(m=>m<len),len])];
 function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S.items[id],id}:null).filter(Boolean),tk=todayK();
@@ -2393,7 +2400,7 @@ function chDraw(){const c=CH,hs=allItems().filter(x=>isH(x)&&!oneOff(x)&&!finish
   <label class="lb" for="chL">Length (days)</label><div class="inl"><input type="number" id="chL" min="1" max="365" value="${esc(c.len)}" class="fin2" style="width:90px;flex:none"><div class="seg">${[7,21,30,40,60].map(v=>`<button type="button" data-act="chlen" data-v="${v}" aria-pressed="${+c.len===v}">${v}</button>`).join('')}</div></div>
   <label class="lb" for="chS">Starts</label><input type="date" id="chS" value="${esc(c.start)}" class="fin2">
   <div class="lb">Missed days rule</div><div class="seg" style="flex-direction:column;align-items:stretch">${Object.entries(RULES).map(([v,l])=>`<button type="button" data-act="chrule" data-v="${v}" aria-pressed="${c.rule===v}" style="text-align:left">${l}</button>`).join('')}</div>
-  ${c.rule==='streak'?`<p class="hint">Frozen days and forgiven misses share ${MAXFZ} excused days per week, 2 plain misses in a row end it, and so do more than ${MAXGAP} not-done days in a row.</p>`
+  ${c.rule==='streak'&&!frzOn()?'<p class="hint">Any missed day ends it.</p>':c.rule==='streak'?`<p class="hint">Frozen days and forgiven misses share ${MAXFZ} excused days per week, 2 plain misses in a row end it, and so do more than ${MAXGAP} not-done days in a row.</p>`
     :`<label class="lb" for="chN">${c.rule==='total'?'Missed days allowed for the whole challenge':'Missed days allowed per week (Mon–Sun)'}</label><input type="number" id="chN" min="0" max="365" value="${esc(c.n)}" class="fin2" style="width:90px"><p class="hint">Frozen days don't count as missed (max ${MAXFZ} per week; more count as missed).</p>`}
   <p id="chE" role="alert" style="color:var(--red);font-weight:700;font-size:14px;margin:8px 0 0"></p>
   ${c.id&&c.arm?`<div class="delc"><p>Delete this challenge?</p><small>Only the challenge is removed. Its habits and their history stay.</small><button type="button" class="btn red" data-act="chdel2">Delete challenge</button><button type="button" class="ghost" data-act="chdel0">Cancel</button></div>`:''}
@@ -2664,6 +2671,9 @@ function ensureFast(restart){
 function setFast(k,v,quiet){const c=fastCfg();write('cats',FCFG,{...(S.cats[FCFG]||{}),hidden:true,auto:c.auto,mt:c.mt,bd:c.bd,[k]:v},1);if(!quiet){ensureFast(k==='auto'&&v);memo={};render()}}
 const fastPress=()=>{const c=fastCfg();document.querySelectorAll('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===c[b.dataset.fs]))};
 $('#accBtn').addEventListener('click',()=>fastPress());
+const frzPress=()=>document.querySelectorAll('[data-frz]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.frz==='1')===frzOn()));
+$('#accBtn').addEventListener('click',frzPress);
+$('#csheet').addEventListener('click',e=>{const b=e.target.closest('[data-frz]');if(!b)return;e.stopPropagation();try{localStorage.setItem('habits-frz',b.dataset.frz)}catch(x){}memo={};frzPress();render()});
 $('#csheet').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;e.stopPropagation();setFast(b.dataset.fs,b.dataset.v==='1');fastPress()});
 
 /* ---------- prayer times: worked out on the phone. Diyanet inside Turkey, elsewhere the method of the country (from the phone's time zone) ---------- */
@@ -2811,9 +2821,9 @@ new MutationObserver(calLock).observe(document.body,{childList:true,subtree:true
 /* ---------- data file ---------- */
 const native=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.DailyNative||null;
 /* appearance and saved choices travel with the backup too */
-const SETKEYS={accent:'habits-accent',theme:'habits-theme',lang:'habits-lang',ui:'habits-ui',view:'habits-view',hijri:'habits-hijri',loc:'habits-loc',pcols:'habits-pcols'};
+const SETKEYS={accent:'habits-accent',theme:'habits-theme',lang:'habits-lang',ui:'habits-ui',view:'habits-view',hijri:'habits-hijri',loc:'habits-loc',pcols:'habits-pcols',frz:'habits-frz'};
 function settingsNow(){const o={};for(const[n,k]of Object.entries(SETKEYS)){try{const v=localStorage.getItem(k);if(v)o[n]=v}catch(e){}}return o}
-const SETOK={accent:v=>/^#[0-9a-f]{6}$/i.test(v),theme:v=>v==='light'||v==='dark',lang:v=>v==='ar',hijri:v=>v==='off',loc:v=>isObjText(v),pcols:v=>isObjText(v),ui:v=>isObjText(v),view:v=>isObjText(v)};
+const SETOK={frz:v=>v==='0'||v==='1',accent:v=>/^#[0-9a-f]{6}$/i.test(v),theme:v=>v==='light'||v==='dark',lang:v=>v==='ar',hijri:v=>v==='off',loc:v=>isObjText(v),pcols:v=>isObjText(v),ui:v=>isObjText(v),view:v=>isObjText(v)};
 function isObjText(v){if(v.length>20000)return false;try{const o=JSON.parse(v);return !!o&&typeof o==='object'}catch(e){return false}}
 const dataText=()=>{saveView();return JSON.stringify({app:'daily-habits',version:APP_VERSION,lists:S.lists,items:S.items,days:S.days,cats:S.cats,challenges:S.challenges,settings:settingsNow()},null,2)};
 function dataName(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `daily-habits_${key(d)}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}_${Math.random().toString(36).slice(2,6)}.json`}
