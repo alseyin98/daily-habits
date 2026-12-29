@@ -777,6 +777,10 @@ Challenge started. Good luck!|بدأ التحدي. بالتوفيق!
 Moved out of Today. It stays in your history|أُزيل من صفحة اليوم ويبقى في سجلك
 New attempt started today|بدأت محاولة جديدة اليوم
 Try again|حاول مجدداً
+From today, from zero|من اليوم، من الصفر
+From tomorrow, from zero|من الغد، من الصفر
+Extended from the start of your streak|مُددت من بداية السلسلة
+New attempt starts tomorrow|المحاولة الجديدة تبدأ غداً
 Success|ناجح
 Previous challenges|التحديات السابقة
 Failed|فاشل
@@ -1138,6 +1142,8 @@ const X=[
 [/^Paused from (.+)$/,(m,d)=>`عُلّقت من ${d}`],
 [/^Will resume (.+)$/,(m,d)=>`ستُستأنف ${d}`],
 [/^This habit starts on (.+)$/,(m,d)=>`هذه العادة تبدأ ${d}`],
+[/^(\d+) from streak start · (\d+) to go$/,(m,n,r)=>`${n} من بداية السلسلة · باقي ${r}`],
+[/^(\d+) days from streak start · (\d+) to go$/,(m,n,r)=>`${n} يوماً من بداية السلسلة · باقي ${r}`],
 [/^Extended to (\d+) times$/,(m,n)=>`مُددت إلى ${n} مرة`],
 [/^Extended until (.+)$/,(m,d)=>`مُددت حتى ${d}`],
 [/^Moved to (.+)$/,(m,l)=>`نُقلت إلى ${l}`],
@@ -1210,7 +1216,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.60.1',APP_DATE='2026-12-29';
+const APP_VERSION='0.61.0',APP_DATE='2026-12-29';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1307,7 +1313,7 @@ function repeatText(it){
     default:return fmt(it.start,{weekday:'short',day:'numeric',month:'short'});
   }
   if(r.end==='on'&&r.until)t+=', until '+fmt(r.until);
-  if(r.end==='after')t+=`, ${r.count||1} times`;
+  if(r.end==='after')t+=`, ${timesOf(it)} times`;
   return t;
 }
 
@@ -1561,8 +1567,32 @@ function endKey(it){
   else if(r.end==='after'){const cap=Math.max(1,+r.count||1);let n=0;for(let d=parse(it.start),i=0;i<6000;i++,d=addD(d,1))if(baseMatch(it,d)&&++n>=cap){out=key(d);break}}
   return memo[m0]=out;
 }
+/* "extend from the streak start": span.cut = scheduled days before the new period, span.from = its first day */
+const cutOf=it=>(it.span&&it.span.cut)||0;
+const fromOf=it=>(it.span&&it.span.from)||it.start;
+const timesOf=it=>Math.max(1,(+(it.repeat||{}).count||1)-cutOf(it));
+function streakPlan(it){
+  const r=it.repeat||{};
+  if(!isH(it)||!it.start||it.stop||openPause(it)||oneOff(it)||isFlex(it)||!(r.end==='after'||(r.end==='on'&&r.until)))return null;
+  const t=todayK(),dp=dayProg(it,endKey(it));if(!dp)return null;
+  const N=dp.total,st=streak(it),rem=N-st;if(rem<=0)return null;
+  const from=complete(it,t)?key(addD(parse(t),1)):t;
+  let last=null;for(let d=parse(from),n=0,i=0;i<6000;i++,d=addD(d,1))if(baseMatch(it,d)&&++n>=rem){last=key(d);break}
+  if(!last||last<=endKey(it))return null;
+  let total=0;for(let d=parse(it.start),i=0,e=parse(last);i<6000&&d<=e;i++,d=addD(d,1))if(baseMatch(it,d))total++;
+  let first=from;for(let d=parse(t),n=0,i=0;n<st&&i<6000&&d>=parse(it.start);i++,d=addD(d,-1)){const k=key(d);if(occurs(it,d)&&complete(it,k)){n++;first=k}}
+  return {N,st,rem,from,last,total,first};
+}
+function applyStreak(id){
+  const raw=S.items[id];if(!raw)return false;memo={};const it={...raw,id},p=streakPlan(it);if(!p)return false;
+  const r=raw.repeat,gap=key(addD(parse(endKey(it)),1)),till=key(addD(parse(p.from),-1));
+  /* days since it finished are not misses */
+  const pauses=gap<=till?[...(raw.pauses||[]),[gap,till]]:raw.pauses;
+  write('items',id,{...raw,...(pauses?{pauses}:{}),noExtAsk:false,span:{cut:p.total-p.N,from:p.first},repeat:{...r,...(r.end==='after'?{count:p.total}:{until:p.last})}});
+  toast('Extended from the start of your streak');return true}
+const streakBtn=(it,act)=>{const p=streakPlan(it);return p?`<button class="btn sun" data-act="${act}" data-id="${esc(it.id)}" style="width:100%;margin-bottom:8px">${p.N} from streak start · ${p.rem} to go</button>`:''};
 function finished(it){if(!isH(it))return false;if(it.stop)return true;const e=endKey(it);if(!e)return false;const t=todayK();return e<t||(e===t&&complete(it,t))}
-const finLabel=it=>{if(it.stop)return `<b class="fin">Ended · ${totalDone(it)} days done</b>`;const dp=dayProg(it,todayK()),e=endKey(it);const n=Object.keys(S.days).filter(k=>k>=it.start&&k<=e&&complete(it,k)&&baseMatch(it,parse(k))).length;return `<b class="fin">Finished · ${n}/${dp?dp.total:'?'} done</b>`};
+const finLabel=it=>{if(it.stop)return `<b class="fin">Ended · ${totalDone(it)} days done</b>`;const dp=dayProg(it,todayK()),e=endKey(it);const n=Object.keys(S.days).filter(k=>k>=fromOf(it)&&k<=e&&complete(it,k)&&baseMatch(it,parse(k))).length;return `<b class="fin">Finished · ${n}/${dp?dp.total:'?'} done</b>`};
 function dayProg(it,k){
   if(oneOff(it)&&!isH(it)&&it.due){/* one-off task with a deadline: day X of the days from its start to the deadline */
     const t=todayK(),kk=k&&k>t?k:t,from=it.start||(it.created?key(new Date(it.created)):t),s0=parse(from<=it.due?from:it.due);
@@ -1572,7 +1602,7 @@ function dayProg(it,k){
   const s=parse(it.start);if(inf){const kd=parse(k||todayK());if(kd<s)return memo[m0]=null;let idx=0;for(let d=s,i=0;d<=kd&&i<6000;d=addD(d,1),i++)if(baseMatch(it,d))idx++;return memo[m0]={idx,total:'∞'}}
   const cap=r.end==='after'?Math.max(1,+r.count||1):Infinity,stop=r.end==='on'?parse(r.until):null,kd=parse(k||todayK());
   let n=0,idx=0;for(let d=s,i=0;i<4000;d=addD(d,1),i++){if(stop&&d>stop)break;if(n>=cap)break;if(baseMatch(it,d)){n++;if(d<=kd)idx=n}if(!stop&&n>=cap)break}
-  return memo[m0]=kd<s?null:{idx,total:n};
+  const c=cutOf(it);return memo[m0]=kd<s?null:{idx:Math.max(0,idx-c),total:Math.max(1,n-c)};
 }
 function row(it,opts={}){
   if(reorder&&!opts.over){return rrow(it.id,it.title,[it.time?esc(it.time):'',catsOf(it).map(tag).join(' '),esc(repeatText(it))].filter(Boolean).join(' · '),listOf(it).color,'item')}
@@ -2076,15 +2106,15 @@ function drawChart(){
 
 /* ---------- celebration ---------- */
 function extChoices(it){const r=it.repeat||{};
-  if(r.end==='after'){const c=Math.max(1,+r.count||1);return [['+7',c+7],['+30',c+30],['×2 ('+c*2+')',c*2]]}
+  if(r.end==='after'){const c=timesOf(it);return [['+7',c+7],['+30',c+30],['×2 ('+c*2+')',c*2]]}
   if(r.end==='on'&&r.until)return [['+7 days',key(addD(parse(r.until),7))],['+30 days',key(addD(parse(r.until),30))],['+90 days',key(addD(parse(r.until),90))]];return []}
-function doneOf(it){const e=endKey(it);return Object.keys(S.days).filter(k=>k>=it.start&&k<=e&&complete(it,k)&&baseMatch(it,parse(k))).length}
+function doneOf(it){const e=endKey(it);return Object.keys(S.days).filter(k=>k>=fromOf(it)&&k<=e&&complete(it,k)&&baseMatch(it,parse(k))).length}
 function celebrateFinish(it){const dp=dayProg(it,endKey(it)),tot=dp?dp.total:0,dn=doneOf(it);
   celebrate(it,`${tot}<small>of ${tot} days</small>`,`You finished all ${tot} days of "${it.title}"! ${dn}/${tot} done. Keep going?`,
-   `<div class="cext">${extChoices(it).map(([l,v])=>`<button class="btn sun" data-act="cext" data-id="${esc(it.id)}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>
+   `${streakBtn(it,'cstreak')}<div class="cext">${extChoices(it).map(([l,v])=>`<button class="btn sun" data-act="cext" data-id="${esc(it.id)}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>
     <div class="cext"><button class="btn soft" data-act="xopen" data-id="${esc(it.id)}">Custom…</button><button class="btn soft" data-act="cfin" data-id="${esc(it.id)}">Let it finish</button></div>`)}
 function applyExt(id,v){const it=S.items[id];if(!it)return;const r=it.repeat||{};
-  if(r.end==='after')write('items',id,{...it,noExtAsk:false,repeat:{...r,count:+v}});else write('items',id,{...it,noExtAsk:false,repeat:{...r,until:v}});
+  if(r.end==='after')write('items',id,{...it,noExtAsk:false,repeat:{...r,count:+v+cutOf(it)}});else write('items',id,{...it,noExtAsk:false,repeat:{...r,until:v}});
   toast(r.end==='after'?'Extended to '+v+' times':'Extended until '+fmt(v,{day:'numeric',month:'short'}))}
 function celebrate(it,big,txt,acts){
   const c=it.color||listOf(it).color;$('#cele').style.setProperty('--c',c);
@@ -2100,7 +2130,7 @@ function openEditor(id,kind,list){
   const k0=kind||'habit',defStart=sel<todayK()?todayK():sel;
   const def={kind:k0,cats:catF!=='all'&&catF!=='none'?[catF]:[],newCat:false,title:'',details:'',anchor:'',list:list||(filter!=='all'?filter:(lists()[0]||{}).id||''),time:'',remind:'none',start:defStart,due:'',missed:'carry',forgive:true,repeat:{unit:k0==='habit'?'day':'none',every:1,days:[],per:3,end:'never',until:'',count:13},target:1,unit:''};
   const base=id?{...def,...S.items[id],id}:def,r=base.repeat||{};
-  editing={...base,nodate:!base.start,start:base.start||defStart,repeat:{unit:r.unit||'none',every:r.every||1,days:[...(r.days||[])],per:r.per||3,end:r.end||'never',until:r.until||'',count:r.count||13}};
+  editing={...base,nodate:!base.start,start:base.start||defStart,repeat:{unit:r.unit||'none',every:r.every||1,days:[...(r.days||[])],per:r.per||3,end:r.end||'never',until:r.until||'',count:r.end==='after'&&base.span?Math.max(1,(+r.count||1)-base.span.cut):r.count||13}};
   if(!editing.repeat.days.length)editing.repeat.days=[parse(editing.start).getDay()];
   editing.cats=id?catIds(S.items[id]||{}):[...(editing.cats||[])];delArm=false;drawEditor();$('#sheet').classList.add('on');if(!id)setTimeout(()=>$('#eTitle')&&$('#eTitle').focus(),50);
 }
@@ -2175,6 +2205,7 @@ function saveItem(){
   const ec=(e.cats||[]).filter(c=>cats().some(x=>x.id===c));const o={kind:e.kind,cats:ec,cat:ec[0]||'',title:e.title.trim(),details:e.details.trim(),anchor:H?(e.anchor||'').trim():'',list,time:nd?'':(e.time||''),remind:!nd&&e.time?e.remind:'none',
     start:nd?'':e.start,repeat:rep,due:H?'':(e.due||''),missed:H?'let':e.missed,forgive:H?e.forgive!==false:false,
     target:H?Math.max(1,+e.target||1):1,unit:H?(e.unit||''):'',created:e.created||new Date().toISOString(),order:e.order??Date.now()};
+  const was0=e.id&&S.items[e.id];if(was0&&was0.span&&was0.start===o.start&&was0.repeat.unit===rep.unit&&rep.end!=='never'){o.span=was0.span;if(rep.end==='after')rep.count=Math.max(1,+rep.count||1)+o.span.cut}
   if(e.sugAt)o.sugAt=e.sugAt;if(!H&&e.done&&nd)o.done=true;if(H&&e.noExtAsk)o.noExtAsk=true;if(H&&e.pauses)o.pauses=e.pauses;if(H&&e.stop)o.stop=e.stop;
   const was=e.id&&S.items[e.id];if(was&&was.repeat&&was.repeat.unit==='sunnah'){o.kind=was.kind;o.repeat=was.repeat;o.start=was.start;for(const f of ['autoOff','mtFrom','bdFrom'])if(was[f])o[f]=was[f]}
   write('items',e.id||uid(),o);closeEd();toast(e.id?'Saved':(H?'Habit added':'Task added'));
@@ -2195,7 +2226,7 @@ function drawMenu(){
   if(o&&!isH(it)){if(it.start!==t)items.push(['m-today','Move to today']);items.push(['m-tom','Move to tomorrow']);if(it.start)items.push(['m-some','Move to someday','no date'])}
   items.push(['m-note','📝 Daily note',noteOf(it.id,k||t)?'written':'']);
   items.push(['m-dup','Duplicate']);
-  {const r=it.repeat||{};if(!o&&!it.stop&&(r.end==='after'||(r.end==='on'&&r.until)))items.push(['m-ext','Extend',finished(it)?'finished':r.end==='after'?(r.count||1)+' times':'until '+fmt(r.until,{day:'numeric',month:'short'})])}
+  {const r=it.repeat||{};if(!o&&!it.stop&&(r.end==='after'||(r.end==='on'&&r.until)))items.push(['m-ext','Extend',finished(it)?'finished':r.end==='after'?timesOf(it)+' times':'until '+fmt(r.until,{day:'numeric',month:'short'})])}
   if(isH(it)&&!o){if(it.stop)items.push(['m-restart','▶ Restart habit','ended']);
     else{if(openPause(it))items.push([isPaused(it)?'m-rfrom':'m-resume',isPaused(it)?'▶ Resume habit':'✕ Cancel the planned pause',openPause(it)[1]&&isPaused(it)?'resumes '+resumeOn(openPause(it)):(isPaused(it)?'paused since ':'from ')+fmt(openPause(it)[0],{day:'numeric',month:'short'})]);
       else items.push(['m-pfrom','⏸ Pause habit','no misses while paused']);
@@ -2235,10 +2266,10 @@ function pausePanel(it){return `<div class="ext"><label class="lb" for="mPD">Pau
     <div class="seg">${[['Today',todayK()],['First day',it.start]].filter(([,v])=>v>=it.start).map(([l,v])=>`<button type="button" aria-pressed="${v===(it.start>todayK()?it.start:todayK())}" data-act="m-pq" data-v="${esc(v)}">${l}</button>`).join('')}</div>
     <p class="hint">Past or future date. Days you already ticked stay done.</p><button class="btn sun" data-act="m-pgo" style="width:100%;margin-top:10px">⏸ Pause</button></div>`}
 function extPanel(it){const r=it.repeat||{};
-  if(r.end==='after'){const c=Math.max(1,+r.count||1);return `<div class="ext"><label class="lb" for="mExtN">Total number of times</label><div class="inl"><input type="number" id="mExtN" min="${c+1}" max="9999" value="${c*2}"><span>was ${c}</span></div>
+  if(r.end==='after'){const c=timesOf(it);return `<div class="ext">${streakBtn(it,'m-streak')}<label class="lb" for="mExtN">Total number of times</label><div class="inl"><input type="number" id="mExtN" min="${c+1}" max="9999" value="${c*2}"><span>was ${c}</span></div>
     <div class="seg">${[['+7',c+7],['+30',c+30],['×2',c*2]].map(([l,v])=>`<button type="button" data-act="m-extq" data-v="${v}">${l}</button>`).join('')}</div><button class="btn sun" data-act="m-exts" style="width:100%;margin-top:10px">Extend to <span id="mExtL">${c*2}</span> times</button></div>`}
   const u=r.until,nx=key(addD(parse(u),30));
-  return `<div class="ext"><label class="lb" for="mExtD">New end date</label><div class="inl"><input type="date" id="mExtD" min="${key(addD(parse(u),1))}" value="${nx}"><span>was ${esc(fmt(u,{day:'numeric',month:'short'}))}</span></div>
+  return `<div class="ext">${streakBtn(it,'m-streak')}<label class="lb" for="mExtD">New end date</label><div class="inl"><input type="date" id="mExtD" min="${key(addD(parse(u),1))}" value="${nx}"><span>was ${esc(fmt(u,{day:'numeric',month:'short'}))}</span></div>
     <div class="seg">${[['+7 days',7],['+30 days',30],['+90 days',90]].map(([l,v])=>`<button type="button" data-act="m-extq" data-v="${key(addD(parse(u),v))}">${l}</button>`).join('')}</div><button class="btn sun" data-act="m-exts" style="width:100%;margin-top:10px">Extend</button></div>`}
 
 /* ---------- category editor ---------- */
@@ -2378,6 +2409,17 @@ function chEval(c){
     else if(c.rule==='weekly')left=`this week: ${wkM[wkNow]||0} of ${n} missed days used`;
     else left=!frzOn()?'no missed days allowed':plain?'1 more miss in a row ends it':`streak rules · ${Math.max(0,MAXFZ-(wkF[wkNow]||0))} excused days left this week`}
   return memo[m0]={state,failK,days,len,dayN,endK,done:cnt('done'),missed:cnt('missed'),frozen:cnt('frozen'),left,started:dd(s0,t)>=0}}
+/* the two ways to run a finished challenge again: keep the current streak, or start from zero */
+function chAgain(c){
+  const tk=todayK(),next=key(addD(parse(tk),1)),today=chDay(c,parse(tk));
+  const said=today==='missed'&&(c.habits||[]).some(id=>S.items[id]&&markedMiss({...S.items[id],id},tk));
+  let st=0,from=null;
+  for(let d=parse(tk),i=0;i<800&&key(d)>=c.start;i++,d=addD(d,-1)){const k=key(d),x=k===tk?today:chDay(c,d);
+    if(x==='done'){st++;from=k}else if(x==='missed'&&(k!==tk||said))break}
+  const len=Math.max(1,+c.len||1),zero=said||(today==='done'&&st>0&&chEval(c).state==='won')?next:tk;
+  const keep=st>0&&st<len&&chEval({...c,id:c.id+'~',start:from}).state==='active'?{from,left:len-st}:null;
+  return {keep,zero,len}}
+const chAgainBtns=c=>{const a=chAgain(c),id=esc(c.id);return (a.keep?`<button class="btn sun" data-act="chagain" data-id="${id}" data-v="keep">${a.len} days from streak start · ${a.keep.left} to go</button>`:'')+`<button class="btn ${a.keep?'soft':'sun'}" data-act="chagain" data-id="${id}" data-v="zero">${a.zero===todayK()?'From today, from zero':'From tomorrow, from zero'}</button>`};
 const chLadder=len=>[...new Set([...LADDER.filter(m=>m<len),len])];
 function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S.items[id],id}:null).filter(Boolean),tk=todayK();
   const strip=e.days.map(x=>`<i class="cs ${x.st}" title="${esc(fmt(x.k,{weekday:'short',day:'numeric',month:'short'}))}: ${x.st}"></i>`).join('');
@@ -2392,7 +2434,7 @@ function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S
   return `<div class="chc ${e.state}"><div class="chh">${pie}<span class="cht">${esc(c.title||'Challenge')}<small class="chcount">${e.done} done · ${e.frozen} frozen · ${e.missed} missed</small></span><span class="chnum${e.done?'':' zero'}"><b>${e.done}<i>/${nx&&e.state==='active'?nx:e.len}</i></b><small>${e.done===1?'day':'days'} done</small></span><button class="dots" data-act="chedit" data-id="${esc(c.id)}" aria-label="Edit challenge">${DOTS}</button></div>${head}${bd}
     <div class="chstrip" style="grid-template-columns:repeat(${Math.min(e.len,30)},minmax(0,1fr))">${strip}</div>
     <div class="chhab">${hs.map(x=>`<span class="${complete(x,tk)?'ok':''}" style="--c:${esc(listOf(x).color)}">${complete(x,tk)?'✓ ':''}${esc(x.title)}</span>`).join('')||'<span>No habits left in this challenge</span>'}</div>
-    ${e.state==='active'?'':`<div class="acts" style="margin-top:8px">${e.state==='lost'?`<button class="btn sun" data-act="chagain" data-id="${esc(c.id)}">Try again</button>`:''}<button class="btn soft" data-act="chhide" data-id="${esc(c.id)}">Dismiss</button></div>`}</div>`}
+    ${e.state==='active'?'':`<div class="acts" style="margin-top:8px;flex-direction:column;align-items:stretch">${chAgainBtns(c)}<button class="btn soft" data-act="chhide" data-id="${esc(c.id)}">Dismiss</button></div>`}</div>`}
 /* every finished attempt, dismissed or not; lives in Stats → Habits */
 function chPast(){const l=chList().map(c=>({c,e:chEval(c)})).filter(o=>o.e.state!=='active').sort((a,b)=>(b.e.failK||b.e.endK).localeCompare(a.e.failK||a.e.endK));
   if(!l.length)return '';const won=l.filter(o=>o.e.state==='won').length,day=k=>esc(fmt(k,{day:'numeric',month:'short',year:'numeric'}));
@@ -2430,7 +2472,9 @@ function chAct(a,b){const id=b.dataset.id;
     const o={title:CH.title.trim(),habits:CH.habits.filter(h=>S.items[h]),len:CH.len,start:CH.start||todayK(),rule:CH.rule,n:CH.rule==='streak'?0:CH.n,created:CH.created||new Date().toISOString()};
     write('challenges',CH.id||uid(),o);closeMenu();toast(CH.id?'Challenge saved':'Challenge started. Good luck!')}
   else if(a==='chhide'){write('challenges',id,{...S.challenges[id],dismissed:true});toast('Moved out of Today. It stays in your history')}
-  else if(a==='chagain'){const c=S.challenges[id];write('challenges',id,{...c,dismissed:true},1);write('challenges',uid(),{...c,dismissed:false,start:todayK(),created:new Date().toISOString(),tryOf:id});toast('New attempt started today')}}
+  else if(a==='chagain'){memo={};const c=S.challenges[id],p=chAgain({...c,id}),keep=b.dataset.v==='keep'&&p.keep,start=keep?p.keep.from:p.zero;
+    write('challenges',id,{...c,dismissed:true},1);write('challenges',uid(),{...c,dismissed:false,start,created:new Date().toISOString(),tryOf:id});
+    toast(keep?'Extended from the start of your streak':start===todayK()?'New attempt started today':'New attempt starts tomorrow')}}
 
 /* ---------- events ---------- */
 function toggle(id,k,a){
@@ -2537,6 +2581,7 @@ document.addEventListener('click',ev=>{
   else if(a==='later'){write('items',id,{...S.items[id],sugAt:todayK()})}
   else if(a==='cclose')$('#cele').classList.remove('on');
   else if(a==='cext'){$('#cele').classList.remove('on');applyExt(id,b.dataset.v)}
+  else if(a==='cstreak'){$('#cele').classList.remove('on');applyStreak(id);render()}
   else if(a==='cfin'){$('#cele').classList.remove('on');write('items',id,{...S.items[id],noExtAsk:true});toast('Finished. You can still extend it any time from ⋯')}
   else if(a==='xopen'){ev.preventDefault();ev.stopPropagation();$('#cele').classList.remove('on');openMenu(id,'');M.ext=true;drawMenu()}
   else if(a==='menu')openMenu(id,b.dataset.k);
@@ -2594,8 +2639,9 @@ function menuAct(a,b){
   else if(a==='m-lists'){M.lists=!M.lists;drawMenu()}
   else if(a==='m-ext'){M.ext=!M.ext;drawMenu()}
   else if(a==='m-extq'){const n=$('#mExtN'),dd0=$('#mExtD');if(n){n.value=b.dataset.v;const l=$('#mExtL');if(l)l.textContent=b.dataset.v}else if(dd0)dd0.value=b.dataset.v}
+  else if(a==='m-streak'){if(applyStreak(id))closeMenu()}
   else if(a==='m-exts'){const r=it.repeat||{},n=$('#mExtN'),dt=$('#mExtD');
-    if(n){const v=Math.round(+n.value||0);if(v<=(+r.count||1)){toast('Pick a number bigger than '+(r.count||1));return}write('items',id,{...it,noExtAsk:false,repeat:{...r,count:v}});closeMenu();toast('Extended to '+v+' times')}
+    if(n){const v=Math.round(+n.value||0);if(v<=timesOf(it)){toast('Pick a number bigger than '+timesOf(it));return}write('items',id,{...it,noExtAsk:false,repeat:{...r,count:v+cutOf(it)}});closeMenu();toast('Extended to '+v+' times')}
     else if(dt){if(!dt.value||dt.value<=r.until){toast('Pick a date after the current end');return}write('items',id,{...it,noExtAsk:false,repeat:{...r,until:dt.value}});closeMenu();toast('Extended until '+fmt(dt.value,{day:'numeric',month:'short'}))}}
   else if(a==='m-cats'){M.cats=!M.cats;drawMenu()}
   else if(a==='m-cv'){const c=b.dataset.c;let l=catIds(it);if(!c)l=[];else l=l.includes(c)?l.filter(x=>x!==c):[...l,c];write('items',id,{...it,cats:l,cat:l[0]||''});M.cats=true;drawMenu()}
