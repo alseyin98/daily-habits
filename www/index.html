@@ -187,6 +187,9 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .chc.won{border-left-color:var(--go)}.chc.lost{border-left-color:var(--red)}
 .chh{display:flex;align-items:center;gap:8px}.cht{flex:1;font-weight:800;font-size:17px;overflow-wrap:anywhere}
 .chsub{font-size:14px;color:var(--mut);font-weight:600;margin:2px 0 8px}.chsub b{color:var(--ink)}
+.chpasth{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--mut);font:inherit;font-weight:800;padding:8px 2px;cursor:pointer}.chpasth b{font-size:13px}.chpasth b.w{color:var(--go)}.chpasth b.f{color:var(--red)}
+.chp{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--go) 10%,var(--card));border-inline-start:5px solid var(--go);border-radius:10px;padding:8px 12px;margin-bottom:6px}.chp.lost{background:color-mix(in srgb,var(--red) 9%,var(--card));border-inline-start-color:var(--red)}
+.chp>span{min-width:0;overflow-wrap:anywhere}.chp small{display:block;color:var(--mut)}.chp em{font-style:normal;font-weight:800;color:var(--go)}.chp.lost em{color:var(--red)}.chpt{font-weight:800}.chpi{flex:none;width:26px;text-align:center;font-size:18px}.chp.lost .chpi{color:var(--red)}
 .chres{font-weight:800;margin:2px 0 8px}.chres.won{color:var(--go)}.chres.lost{color:var(--red)}
 .chstrip{display:grid;gap:3px;margin-bottom:8px}.cs{height:12px;border-radius:3px;background:var(--line)}
 .cs.done{background:var(--go)}.cs.missed{background:var(--red)}.cs.frozen{background:#3d7bff}.cs.rest{background:transparent;border:1px dashed var(--line)}.cs.today{outline:2px solid var(--sun);outline-offset:1px}.cs.future{opacity:.45}
@@ -774,6 +777,9 @@ Challenge started. Good luck!|بدأ التحدي. بالتوفيق!
 Moved out of Today. It stays in your history|أُزيل من صفحة اليوم ويبقى في سجلك
 New attempt started today|بدأت محاولة جديدة اليوم
 Try again|حاول مجدداً
+Success|ناجح
+Previous challenges|التحديات السابقة
+Failed|فاشل
 No habits left in this challenge|لم تبقَ عادات في هذا التحدي
 challenge completed|اكتمل التحدي
 challenge days done|أيام منجزة من التحدي
@@ -1204,7 +1210,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.59.1',APP_DATE='2026-12-29';
+const APP_VERSION='0.60.0',APP_DATE='2026-12-29';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2387,9 +2393,13 @@ function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S
     <div class="chstrip" style="grid-template-columns:repeat(${Math.min(e.len,30)},minmax(0,1fr))">${strip}</div>
     <div class="chhab">${hs.map(x=>`<span class="${complete(x,tk)?'ok':''}" style="--c:${esc(listOf(x).color)}">${complete(x,tk)?'✓ ':''}${esc(x.title)}</span>`).join('')||'<span>No habits left in this challenge</span>'}</div>
     ${e.state==='active'?'':`<div class="acts" style="margin-top:8px">${e.state==='lost'?`<button class="btn sun" data-act="chagain" data-id="${esc(c.id)}">Try again</button>`:''}<button class="btn soft" data-act="chhide" data-id="${esc(c.id)}">Dismiss</button></div>`}</div>`}
+/* every finished attempt, dismissed or not; folded until tapped */
+function chPast(){const l=chList().map(c=>({c,e:chEval(c)})).filter(o=>o.e.state!=='active').sort((a,b)=>(b.e.failK||b.e.endK).localeCompare(a.e.failK||a.e.endK));
+  if(!l.length)return '';const open=!!UI.fold.chpast,won=l.filter(o=>o.e.state==='won').length,day=k=>esc(fmt(k,{day:'numeric',month:'short',year:'numeric'}));
+  return `<button type="button" class="chpasth" data-act="fold" data-id="chpast" aria-expanded="${open}"><span>${open?'▾':'▸'}</span><span>Previous challenges</span><b class="w">🏆 ${won}</b><b class="f">✕ ${l.length-won}</b></button>${open?l.map(({c,e})=>`<div class="chp ${e.state}"><b class="chpi" aria-hidden="true">${e.state==='won'?'🏆':'✕'}</b><span><span class="chpt">${esc(c.title||'Challenge')}</span><small><em>${e.state==='won'?'Success':'Failed'}</em> · <span>${day(c.start)} – ${day(e.failK||e.endK)}</span></small><small><b>${e.done}</b> <span>of ${e.len} days done</span></small></span></div>`).join(''):''}`}
 function chSection(){const l=chList().filter(c=>!c.dismissed);const act=l.filter(c=>chEval(c).state==='active'),ended=l.filter(c=>chEval(c).state!=='active');
-  if(!l.length)return `<div class="chnew"><button class="ghost" data-act="chnew">+ Start a challenge</button></div>`;
-  return `<h2 class="chhead">Challenges <button class="ghost" data-act="chnew">+ New</button></h2>${[...ended,...act].map(chCard).join('')}`}
+  if(!l.length)return `<div class="chnew"><button class="ghost" data-act="chnew">+ Start a challenge</button></div>`+chPast();
+  return `<h2 class="chhead">Challenges <button class="ghost" data-act="chnew">+ New</button></h2>${[...ended,...act].map(chCard).join('')}${chPast()}`}
 /* editor */
 let CH=null;
 function chOpen(id){const c=id&&S.challenges[id]?{...S.challenges[id],id}:{title:'',habits:[],len:30,start:todayK(),rule:'streak',n:0};CH={...c,habits:[...(c.habits||[])],arm:false};chDraw();$('#msheet').classList.add('on');M={id:null,imp:1}}
