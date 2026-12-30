@@ -3,7 +3,7 @@
   "version": "0.67.0",
   "minNative": "0.58.0",
   "private": true,
-  "description": "Ali'm: daily habits, tasks and prayer times, packaged for Android with Capacitor",
+  "description": "Ali'm: a mobile app for daily habits, tasks, challenges and prayer times",
   "scripts": {
     "sync": "cap sync android"
   },

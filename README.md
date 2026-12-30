@@ -1,6 +1,6 @@
-# Ali'm: daily habits, tasks and prayer times (Android)
+# Ali'm
 
-Personal habits and tasks tracker with prayer times, packaged as an Android app with Capacitor.
+A mobile app for daily habits, tasks, challenges and prayer times. Built with Capacitor. Available for Android now.
 
 ## Download
 
