@@ -214,7 +214,7 @@ details.stier{margin-top:0}details.stier+.stier,.stier+details.stier{margin-top:
 .sv{text-align:right}.sv b{display:block;font-size:20px;line-height:1.1}.sv small{font-size:11px;color:var(--mut);font-weight:600}
 .srec{color:var(--sun);font-weight:800}
 .row.stp{flex-wrap:wrap}.row.stp>.body{flex:1 1 0}.steps{flex-basis:100%;display:flex;justify-content:flex-end;gap:8px;padding-right:46px}small .tm{font-size:12px;padding:1px 5px}
-.tstk{flex:none;text-align:center;min-width:2.4em;line-height:1}.tstk b{display:block;font-size:30px;font-weight:800;color:var(--c)}.tstk small{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-top:2px}.tstk.zero b{color:var(--mut)}
+.tstk .nxm{font-style:normal;font-size:12px;font-weight:700;color:var(--mut);margin-inline-start:1px}.tstk{flex:none;text-align:center;min-width:2.4em;line-height:1}.tstk b{display:block;font-size:30px;font-weight:800;color:var(--c)}.tstk small{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-top:2px}.tstk.zero b{color:var(--mut)}
 .tm{flex:none;font-size:13px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 7px}
 .mini{width:40px;height:40px;min-height:40px;border-radius:12px;background:var(--bg);font-weight:800;font-size:20px;flex:none}
 .dots{width:36px;flex:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
@@ -1216,7 +1216,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.63.0',APP_DATE='2026-12-30';
+const APP_VERSION='0.63.1',APP_DATE='2026-12-30';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1624,7 +1624,7 @@ function row(it,opts={}){
   if(opts.inList)meta.push(esc(repeatText(it)));
   else if(isH(it)&&!oneOff(it)){const st=streak(it),{nx,prev}=nextMs(it,st);
     {const bs=bestStreak(it);if(bs>st)meta.push(`best ${bs}`)}
-    if(nx){meta.push(`next: ${nx} ${unitW(it,nx)}`);bar=`<span class="pb" aria-hidden="true"><i style="width:${Math.round(st/nx*100)}%"></i></span>`}}
+    if(nx){bar=`<span class="pb" aria-hidden="true"><i style="width:${Math.round(st/nx*100)}%"></i></span>`}}
   if(!isH(it)&&!oneOff(it)&&!opts.inList&&!opts.over){const st=streak(it),bs=bestStreak(it);if(st||bs)meta.push(`${st} in a row${bs>st?` · best ${bs}`:''}`)}
   const du=!isH(it)?dueText(it):'';if(du)meta.push(du);
   const sub=isH(it)&&it.anchor?'After '+esc(it.anchor.replace(/^after\s+/i,'')):(it.details?esc(it.details):'');
@@ -1633,7 +1633,7 @@ function row(it,opts={}){
   ${opts.inList?`<span class="dot" style="margin:0 6px"></span>`:`<button class="chk${isH(it)?'':' sqr'}${!ok&&n>0?' part':''}" aria-pressed="${ok}" aria-label="Mark ${esc(it.title)} done" data-act="tog" data-id="${esc(it.id)}" data-k="${esc(k)}">${CHECK}</button>`}
   <button class="body" data-act="edit" data-id="${esc(it.id)}"><span>${esc(it.title)}</span>${sub?`<em>${sub}</em>`:''}<small>${meta.join(' · ')}</small>${bar}</button>
   ${it.time&&!big?`<span class="tm">${esc(it.time)}</span>`:''}
-  ${big?(v=>`<span class="tstk${v?'':' zero'}"><b>${v}</b><small>${isFlex(it)?'week':'day'}${v===1?'':'s'}</small></span>`)(streak(it)):''}
+  ${big?(v=>`<span class="tstk${v?'':' zero'}"><b dir="ltr">${v}${(nx=>nx?`<i class="nxm">/${nx}</i>`:'')(nextMs(it,v).nx)}</b><small>${isFlex(it)?'week':'day'}${v===1?'':'s'}</small></span>`)(streak(it)):''}
   ${opts.over?(oneOff(it)?`<button class="ghost" data-act="move" data-id="${esc(it.id)}">Move to today</button>`:`<button class="ghost" data-act="dismiss" data-id="${esc(it.id)}" data-k="${esc(k)}">Dismiss</button>`):''}
   ${opts.inList&&it.stop?`<button class="ghost" data-act="hrestart" data-id="${esc(it.id)}">Restart</button>`:opts.inList&&finished(it)?`<button class="ghost" data-act="xopen" data-id="${esc(it.id)}">Extend</button>`:''}
   ${isPaused(it)?`<button class="ghost" data-act="hrfrom" data-id="${esc(it.id)}">Resume</button>`:''}
