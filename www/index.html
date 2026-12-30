@@ -186,7 +186,7 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .chc{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;border-left:5px solid var(--sun);border-radius:0 16px 16px 0}
 .chc.won{border-left-color:var(--go)}.chc.lost{border-left-color:var(--red)}
 .chh{display:flex;align-items:center;gap:8px}.cht{flex:1;font-weight:800;font-size:17px;overflow-wrap:anywhere}
-.chprev{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 8px}.chprev b{color:var(--red)}.chsub{font-size:14px;color:var(--mut);font-weight:600;margin:2px 0 8px}.chsub b{color:var(--ink)}
+.chx{width:100%}.chx>b{display:block;font-size:14px;margin-bottom:6px}.chx>div{display:flex;gap:6px}.chx .btn{flex:1;padding-left:6px;padding-right:6px}.chx input{width:64px;min-width:0;flex:1;margin:0}.cht .chprev{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}.chsub{font-size:14px;color:var(--mut);font-weight:600;margin:2px 0 8px}.chsub b{color:var(--ink)}
 .chpsum{display:flex;gap:14px;margin:0 0 8px;font-weight:800}.chpsum .w{color:var(--go)}.chpsum .f{color:var(--red)}
 .chp{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--go) 10%,var(--card));border-inline-start:5px solid var(--go);border-radius:10px;padding:8px 12px;margin-bottom:6px}.chp.lost{background:color-mix(in srgb,var(--red) 9%,var(--card));border-inline-start-color:var(--red)}
 .chp>span{min-width:0;overflow-wrap:anywhere}.chp small{display:block;color:var(--mut)}.chp em{font-style:normal;font-weight:800;color:var(--go)}.chp.lost em{color:var(--red)}.chpt{font-weight:800}.chpi{flex:none;width:26px;text-align:center;font-size:18px}.chp.lost .chpi{color:var(--red)}
@@ -782,6 +782,10 @@ Try again|حاول مجدداً
 From today, from zero|من اليوم، من الصفر
 From tomorrow, from zero|من الغد، من الصفر
 Extended from the start of your streak|مُددت من بداية السلسلة
+Extend and keep your progress|مدّد مع الاحتفاظ بتقدمك
+Days|أيام
+Days to add|عدد الأيام المضافة
+Enter 1 to 365 days|أدخل من 1 إلى 365 يوماً
 Previous attempt:|المحاولة السابقة:
 New attempt starts tomorrow|المحاولة الجديدة تبدأ غداً
 Success|ناجح
@@ -1146,6 +1150,7 @@ const X=[
 [/^Will resume (.+)$/,(m,d)=>`ستُستأنف ${d}`],
 [/^This habit starts on (.+)$/,(m,d)=>`هذه العادة تبدأ ${d}`],
 [/^(\d+) from streak start · (\d+) to go$/,(m,n,r)=>`${n} من بداية السلسلة · باقي ${r}`],
+[/^Extended to (\d+) days\. The finished one is saved$/,(m,n)=>`مُدد إلى ${n} يوماً، والتحدي المنتهي محفوظ`],
 [/^(\d+) days from streak start · (\d+) to go$/,(m,n,r)=>`${n} يوماً من بداية السلسلة · باقي ${r}`],
 [/^Extended to (\d+) times$/,(m,n)=>`مُددت إلى ${n} مرة`],
 [/^Extended until (.+)$/,(m,d)=>`مُددت حتى ${d}`],
@@ -1219,7 +1224,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.65.0',APP_DATE='2026-12-30';
+const APP_VERSION='0.66.0',APP_DATE='2026-12-30';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2388,13 +2393,15 @@ const RULES={streak:'Same as streak rules',total:'Allowed missed days in total',
 function chDay(c,d){/* done | frozen | missed | rest (nothing scheduled) */
   const k=key(d),hh=(c.habits||[]).map(id=>S.items[id]?{...S.items[id],id}:null).filter(x=>x&&x.start&&k>=x.start&&(isFlex(x)?!isOff(x,k):occurs(x,d)));
   if(!hh.length)return 'rest';const nd=hh.filter(x=>!complete(x,k));if(!nd.length)return 'done';if(nd.every(x=>skipped(x,k)))return 'frozen';return 'missed'}
+const chGap=(c,i)=>(c.gaps||[]).reduce((s,g)=>s+(i>=g[0]?g[1]:0),0);/* gaps: [day index, days left out] */
+const chAt=(c,i)=>addD(parse(c.start),i+chGap(c,i));/* date of day i */
 function chEval(c){
   const m0='ch'+c.id;if(m0 in memo)return memo[m0];
   const t=parse(todayK()),tk=todayK(),s0=parse(c.start),len=Math.max(1,+c.len||1),n=Math.max(0,+c.n||0),days=[];
   let state='active',failK=null,miss=0,gap=0,plain=0,used=0;const wkF={},wkM={},wkP={},wkR={};
   /* freezes come first here too */
-  for(let i=0;i<len;i++){const d=addD(s0,i);if(chDay(c,d)==='frozen'){const w=key(monday(d));wkR[w]=Math.min(MAXFZ,(wkR[w]||0)+1)}}
-  for(let i=0;i<len;i++){const d=addD(s0,i),k=key(d);
+  for(let i=0;i<len;i++){const d=chAt(c,i);if(chDay(c,d)==='frozen'){const w=key(monday(d));wkR[w]=Math.min(MAXFZ,(wkR[w]||0)+1)}}
+  for(let i=0;i<len;i++){const d=chAt(c,i),k=key(d);
     if(d>t){days.push({k,st:'future'});continue}
     let st=chDay(c,d);
     /* today waits for the end of the day, unless one of its habits was marked missed by hand */
@@ -2411,9 +2418,9 @@ function chEval(c){
     if(c.rule==='streak'){if(!frzOn()||++plain>=2||gap>MAXGAP||(k>=BUDGET_FROM&&(wkP[wk]=(wkP[wk]||0)+1)+(wkR[wk]||0)>MAXFZ)){state='lost';failK=k;break}}
     else if(c.rule==='total'){if(used>n){state='lost';failK=k;break}}
     else if(c.rule==='weekly'){if(wkM[wk]>n){state='lost';failK=k;break}}}
-  const endK=key(addD(s0,len-1));
+  const endK=key(chAt(c,len-1));
   if(state==='active'&&(endK<tk||(endK===tk&&chDay(c,t)==='done')))state='won';
-  const dayN=Math.min(len,Math.max(0,dd(s0,t)+1)),cnt=st=>days.filter(x=>x.st===st).length;
+  const dayN=Math.min(len,Math.max(0,dd(s0,t)+1-chGap(c,1e9))),cnt=st=>days.filter(x=>x.st===st).length;
   const wkNow=key(monday(t));
   let left='';if(state==='active'){if(c.rule==='total')left=`${Math.max(0,n-used)} of ${n} missed days left`;
     else if(c.rule==='weekly')left=`this week: ${wkM[wkNow]||0} of ${n} missed days used`;
@@ -2427,15 +2434,23 @@ function chAgain(c){
   for(let d=parse(tk),i=0;i<800&&key(d)>=c.start;i++,d=addD(d,-1)){const k=key(d),x=k===tk?today:chDay(c,d);
     if(x==='done'){st++;from=k}else if(x==='missed'&&(k!==tk||said))break}
   const len=Math.max(1,+c.len||1),zero=said||(today==='done'&&st>0&&chEval(c).state==='won')?next:tk;
-  const keep=st>0&&st<len&&chEval({...c,id:c.id+'~',start:from}).state==='active'?{from,left:len-st}:null;
+  const keep=st>0&&st<len&&chEval({...c,id:c.id+'~',start:from,gaps:null}).state==='active'?{from,left:len-st}:null;
   return {keep,zero,len}}
+/* finished: go on for x more days with the progress kept. The finished one stays saved as it is.
+   Days since it ended count if they were all done; otherwise the extra days start today. */
+function chExtend(id,x){memo={};const c={...S.challenges[id],id},e=chEval(c);if(e.state!=='won')return false;
+  const n={...S.challenges[id],dismissed:false,len:e.len+x,extOf:id,created:new Date().toISOString()},idle=dd(parse(e.endK),parse(todayK()))-1;
+  if(idle>0){let all=true;for(let i=1;i<=idle;i++){const st=chDay(c,addD(parse(e.endK),i));if(st!=='done'&&st!=='rest')all=false}
+    if(!all||idle>=x)n.gaps=[...(c.gaps||[]),[e.len,idle]]}
+  write('challenges',id,{...S.challenges[id],dismissed:true},1);write('challenges',uid(),n);return e.len+x}
+const chExtBtns=c=>`<div class="chx"><b>Extend and keep your progress</b><div>${[7,14,30].map(v=>`<button type="button" class="btn sun" data-act="chext" data-id="${esc(c.id)}" data-v="${v}" data-notr>+${v}</button>`).join('')}<input type="number" class="fin2" min="1" max="365" inputmode="numeric" placeholder="Days" aria-label="Days to add"><button type="button" class="btn sun" data-act="chext" data-id="${esc(c.id)}">Extend</button></div></div>`;
 const chAgainBtns=c=>{const a=chAgain(c),id=esc(c.id);return (a.keep?`<button class="btn sun" data-act="chagain" data-id="${id}" data-v="keep">${a.len} days from streak start · ${a.keep.left} to go</button>`:'')+`<button class="btn ${a.keep?'soft':'sun'}" data-act="chagain" data-id="${id}" data-v="zero">${a.zero===todayK()?'From today, from zero':'From tomorrow, from zero'}</button>`};
 const chLadder=len=>[...new Set([...LADDER.filter(m=>m<len),len])];
 /* longest run of done days in an attempt; a miss the streak rules forgave doesn't cut it */
 function chRun(c,e){let cur=0,best=0;for(const x of e.days){if(x.st==='done')best=Math.max(best,++cur);else if(x.st==='missed'&&(c.rule!=='streak'||x.k===e.failK))cur=0}return best}
 /* restarted after a failure: how far the attempt before this one got */
 function chPrev(c){const p0=c.tryOf&&S.challenges[c.tryOf];if(!p0)return '';const p={...p0,id:c.tryOf},e=chEval(p);if(e.state!=='lost')return '';const n=chRun(p,e);
-  return `<div class="chprev">↺ <span>Previous attempt:</span> <b><span>${plural(n,'day')} in a row</span></b> · ${e.done} <span>of ${e.len} days done</span></div>`}
+  return `<small class="chprev">↺ <span>Previous attempt:</span> <span>${plural(n,'day')} in a row</span></small>`}
 function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S.items[id],id}:null).filter(Boolean),tk=todayK();
   const strip=e.days.map(x=>`<i class="cs ${x.st}" title="${esc(fmt(x.k,{weekday:'short',day:'numeric',month:'short'}))}: ${x.st}"></i>`).join('');
   const head=e.state==='won'?`<div class="chres won">🏆 Completed! <b>${e.done}</b> of ${e.len} days done</div>`
@@ -2446,10 +2461,10 @@ function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S
   const pie=`<div class="chpie" role="img" aria-label="${pct}% done: ${e.done} done, ${e.frozen} frozen, ${e.missed} missed of ${e.len} days" style="background:conic-gradient(var(--go) 0 ${A}%,#3d7bff ${A}% ${B}%,var(--red) ${B}% ${C2}%,var(--line) ${C2}% 100%)"><span>${pct}%</span></div>`;
   const lad=chLadder(e.len),nx=lad.find(m=>m>e.done);
   const bd=`<div class="chbd" aria-label="Challenge milestones">${lad.map(m=>`<b class="${m<=e.done?'on':m===nx&&e.state==='active'?'nx':''}${m===e.len?' fin':''}" title="${m} day${m>1?'s':''} done">${m===e.len?'🏁':m}</b>`).join('')}${nx&&e.state==='active'?`<small>next: ${nx} days done, ${nx-e.done} to go</small>`:''}</div>`;
-  return `<div class="chc ${e.state}"><div class="chh">${pie}<span class="cht">${esc(c.title||'Challenge')}<small class="chcount">${e.done} done · ${e.frozen} frozen · ${e.missed} missed</small></span><span class="chnum${e.done?'':' zero'}"><b>${e.done}<i>/${nx&&e.state==='active'?nx:e.len}</i></b><small>${e.done===1?'day':'days'} done</small></span><button class="dots" data-act="chedit" data-id="${esc(c.id)}" aria-label="Edit challenge">${DOTS}</button></div>${head}${chPrev(c)}${bd}
+  return `<div class="chc ${e.state}"><div class="chh">${pie}<span class="cht">${esc(c.title||'Challenge')}<small class="chcount">${e.done} done · ${e.frozen} frozen · ${e.missed} missed</small>${chPrev(c)}</span><span class="chnum${e.done?'':' zero'}"><b>${e.done}<i>/${nx&&e.state==='active'?nx:e.len}</i></b><small>${e.done===1?'day':'days'} done</small></span><button class="dots" data-act="chedit" data-id="${esc(c.id)}" aria-label="Edit challenge">${DOTS}</button></div>${head}${bd}
     <div class="chstrip" style="grid-template-columns:repeat(${Math.min(e.len,30)},minmax(0,1fr))">${strip}</div>
     <div class="chhab">${hs.map(x=>`<span class="${complete(x,tk)?'ok':''}" style="--c:${esc(listOf(x).color)}">${complete(x,tk)?'✓ ':''}${esc(x.title)}</span>`).join('')||'<span>No habits left in this challenge</span>'}</div>
-    ${e.state==='active'?'':`<div class="acts" style="margin-top:8px;flex-direction:column;align-items:stretch">${chAgainBtns(c)}<button class="btn soft" data-act="chhide" data-id="${esc(c.id)}">Dismiss</button></div>`}</div>`}
+    ${e.state==='active'?'':`<div class="acts" style="margin-top:8px;flex-direction:column;align-items:stretch">${e.state==='won'?chExtBtns(c):''}${chAgainBtns(c)}<button class="btn soft" data-act="chhide" data-id="${esc(c.id)}">Dismiss</button></div>`}</div>`}
 /* every finished attempt, dismissed or not; lives in Stats → Habits */
 function chPast(){const l=chList().map(c=>({c,e:chEval(c)})).filter(o=>o.e.state!=='active').sort((a,b)=>(b.e.failK||b.e.endK).localeCompare(a.e.failK||a.e.endK));
   if(!l.length)return '';const won=l.filter(o=>o.e.state==='won').length,day=k=>esc(fmt(k,{day:'numeric',month:'short',year:'numeric'}));
@@ -2485,10 +2500,12 @@ function chAct(a,b){const id=b.dataset.id;
   else if(a==='chdel2'){write('challenges',CH.id,null);closeMenu();toast('Challenge deleted')}
   else if(a==='chsave'){chSync();const e=$('#chE');if(!CH.title.trim()){e.textContent='Give the challenge a name';return}if(!CH.habits.length){e.textContent='Pick at least one habit';return}
     const o={title:CH.title.trim(),habits:CH.habits.filter(h=>S.items[h]),len:CH.len,start:CH.start||todayK(),rule:CH.rule,n:CH.rule==='streak'?0:CH.n,created:CH.created||new Date().toISOString()};
-    if(CH.tryOf)o.tryOf=CH.tryOf;write('challenges',CH.id||uid(),o);closeMenu();toast(CH.id?'Challenge saved':'Challenge started. Good luck!')}
+    if(CH.tryOf)o.tryOf=CH.tryOf;if(CH.extOf)o.extOf=CH.extOf;if(CH.gaps&&o.start===S.challenges[CH.id].start)o.gaps=CH.gaps.filter(g=>o.len>g[0]);write('challenges',CH.id||uid(),o);closeMenu();toast(CH.id?'Challenge saved':'Challenge started. Good luck!')}
   else if(a==='chhide'){write('challenges',id,{...S.challenges[id],dismissed:true});toast('Moved out of Today. It stays in your history')}
+  else if(a==='chext'){const v=b.dataset.v?+b.dataset.v:Math.floor(+b.parentNode.querySelector('input').value);if(!(v>=1&&v<=365)){toast('Enter 1 to 365 days');return}
+    const n=chExtend(id,v);if(n)toast(`Extended to ${n} days. The finished one is saved`)}
   else if(a==='chagain'){memo={};const c=S.challenges[id],p=chAgain({...c,id}),keep=b.dataset.v==='keep'&&p.keep,start=keep?p.keep.from:p.zero;
-    write('challenges',id,{...c,dismissed:true},1);write('challenges',uid(),{...c,dismissed:false,start,created:new Date().toISOString(),tryOf:id});
+    write('challenges',id,{...c,dismissed:true},1);const {gaps,extOf,...c1}=c;write('challenges',uid(),{...c1,dismissed:false,start,created:new Date().toISOString(),tryOf:id});
     toast(keep?'Extended from the start of your streak':start===todayK()?'New attempt started today':'New attempt starts tomorrow')}}
 
 /* ---------- events ---------- */
@@ -2539,7 +2556,7 @@ document.addEventListener('click',ev=>{
   else if(a==='hmv'){UI.hm=b.dataset.v;uiSave();if(UI.hm==='month'&&hmDay)hmMonth=hmDay.slice(0,8)+'01';render()}
   else if(a==='hmd'){hmDay=b.dataset.k;render()}
   else if(a==='srm'){srMode=b.dataset.v;render()}
-  else if(a.startsWith('ch')&&['chnew','chedit','chh','chlen','chrule','chdel','chdel0','chdel2','chsave','chhide','chagain'].includes(a))chAct(a,b);
+  else if(a.startsWith('ch')&&['chnew','chedit','chh','chlen','chrule','chdel','chdel0','chdel2','chsave','chhide','chagain','chext'].includes(a))chAct(a,b);
   else if(a==='fz-done'||a==='fz-on'||a==='fz-un'||a==='fz-note')fzAct(a);
   else if(a==='fzy'){if(!canFreeze(id,b.dataset.k))return;setSkip(id,b.dataset.k,true);toast('Yesterday frozen: your streak is safe')}
   else if(a==='orph'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to remove it for good';b.classList.add('red');return}const n=purgeHistory(orphanIds());render();toast(`Removed ${n} leftover ticks of deleted habits and tasks`)}
