@@ -38,7 +38,7 @@ header{background:var(--sun);color:#fff;padding:12px 0 22px}
 .prdate{padding:14px 4px 8px;border-bottom:1px solid var(--line)}.prdate small{display:block;color:var(--mut)}
 .prlist{list-style:none;margin:6px 0 12px;padding:0}.prlist li{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border:2px solid transparent;border-radius:30px;font-size:17px}.prlist i{font-style:normal;font-size:12px;color:var(--mut)}.prlist li.cur{background:var(--card);font-weight:800}.prlist li.nx{border-color:var(--sun);color:var(--sun);font-weight:800}.prlist li.qy{border-top:2px dashed var(--line);border-radius:0}
 .pmnav{display:flex;gap:8px;margin:10px 0 4px}.pmnav button{min-width:56px}.pmnav select{flex:1;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font-size:16px;font-weight:800;min-height:46px;text-align:center}
-.pmcal{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px;margin:8px 0}.pmcal button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--mut);font-weight:800}.pmcal button[aria-pressed=true]{background:var(--sun);color:#fff}.pmt tbody th .wd{display:block;font-style:normal;font-weight:700;font-size:11px;line-height:1.3}.pmt tr.fri th .wd{color:var(--sun)}.pmopt{display:flex;gap:8px;margin:8px 0 2px}.pmopt button{flex:1;min-height:40px;border:2px solid var(--line);border-radius:12px;font-weight:800;font-size:14px}.pmopt button[aria-pressed=true]{border-color:var(--sun);color:var(--sun)}.pmt.wide{font-size:12px;letter-spacing:-.2px}.pmt.wide thead th{font-size:10px;padding:9px 0}.pmt.wide tbody th{padding:4px 1px}.pmyr{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:var(--mut);text-align:center}
+#calSel{font:inherit;font-weight:800;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 10px;max-width:100%}.pmcal{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px;margin:8px 0}.pmcal button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--mut);font-weight:800}.pmcal button[aria-pressed=true]{background:var(--sun);color:#fff}.pmt tbody th .wd{display:block;font-style:normal;font-weight:700;font-size:11px;line-height:1.3}.pmt tr.fri th .wd{color:var(--sun)}.pmopt{display:flex;gap:8px;margin:8px 0 2px}.pmopt button{flex:1;min-height:40px;border:2px solid var(--line);border-radius:12px;font-weight:800;font-size:14px}.pmopt button[aria-pressed=true]{border-color:var(--sun);color:var(--sun)}.pmt.wide{font-size:12px;letter-spacing:-.2px}.pmt.wide thead th{font-size:10px;padding:9px 0}.pmt.wide tbody th{padding:4px 1px}.pmyr{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:var(--mut);text-align:center}
 .pmt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:6px}.pmt thead th{position:sticky;top:0;background:var(--sun);color:#fff;padding:9px 2px;font-size:13px}.pmt td{text-align:center;padding:9px 1px;border-bottom:1px solid var(--line)}.pmt tbody th{background:var(--card);padding:4px;border-bottom:1px solid var(--line)}.pmt tbody th small{display:block;font-weight:500;font-size:11px;color:var(--mut)}.pmt tr.fri th b{color:var(--sun)}.pmt tbody tr{cursor:pointer}.pmt tbody tr.pick>*{background:color-mix(in srgb,var(--sun) 12%,var(--bg));box-shadow:inset 0 2px 0 var(--sun),inset 0 -2px 0 var(--sun)}.pmt tbody tr.td.pick>*{background:color-mix(in srgb,var(--sun) 22%,var(--bg))}.pmt tr.td td,.pmt tr.td th{background:color-mix(in srgb,var(--sun) 22%,var(--bg));font-weight:800}
 .fdots{display:flex;justify-content:center;gap:3px;height:6px;margin-top:2px}.fdots i,.fleg i{display:inline-block;width:6px;height:6px;border-radius:50%}i.o{background:#f59e0b}i.p{background:#9b51e0}i.g{background:#19a35b}i.b{background:#2196f3}.cd.y .fdots i,.cd.on .fdots i,.hm.hi .fdots i{box-shadow:0 0 0 1px #fff}.fleg{display:flex;flex-wrap:wrap;row-gap:4px;gap:16px;justify-content:center;margin:12px 0 0;font-size:12px}.fleg span{display:flex;align-items:center;gap:5px}.osec{margin:18px 0 0;font-size:17px}#calsheet{z-index:9}.cpick .cd:disabled{opacity:.3}input[type=date]{cursor:pointer}.cpick .mnav b{text-align:center}.cpick .cal{margin-top:6px}.cpick .cd{aspect-ratio:auto;min-height:48px;background:var(--card);color:var(--ink);padding:4px 0}
 .cpick .cd.out{opacity:0}.cpick .cd.on{background:var(--sun);color:#fff}.cpick .cd.td{outline:2px solid var(--ink);outline-offset:1px}.cpick .hj{font-size:11px}
@@ -1216,7 +1216,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.62.0',APP_DATE='2026-12-29';
+const APP_VERSION='0.63.0',APP_DATE='2026-12-30';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2873,21 +2873,38 @@ setInterval(()=>{const c=$('#prNow');if(view!=='prayer'||!c)return;const now=new
 
 /* ---------- calendar from the header: both dates on each day, tap one to open it ---------- */
 let calMo=null,calCtx=null;
-function calOpen(ctx){calCtx=ctx;calMo=(ctx.val||todayK()).slice(0,8)+'01';calDraw();$('#calsheet').classList.add('on')}
+function calOpen(ctx){calCtx=ctx;calMo=ctx.val||todayK();calDraw();$('#calsheet').classList.add('on')}
+/* Gregorian or Hijri, the same saved choice as the monthly prayer table; calMo = any day of the month shown */
 function calDraw(){
-  const m=parse(calMo),last=new Date(m.getFullYear(),m.getMonth()+1,0),tk=todayK();let cells='';
-  for(let d=monday(m);d<=last||d.getDay()!==1;d=addD(d,1)){const k=key(d),out=d.getMonth()!==m.getMonth();
-    const no=(calCtx.min&&k<calCtx.min)||(calCtx.max&&k>calCtx.max);
-    cells+=out?'<span></span>':`<button type="button" class="cd${k===calCtx.val?' on':''}${k===tk?' td':''}${no?' fut':''}" ${no?'disabled':''} data-k="${k}" aria-pressed="${k===calCtx.val}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}">${d.getDate()}${hjCell(k)}${fastDots(k)}</button>`}
-  $('#calpanel').innerHTML=`<div class="mnav"><button type="button" data-cm="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}${hjSpan(m)}</b><button type="button" data-cm="1" aria-label="Next month">›</button></div>
-  <div class="yr"><button type="button" data-cm="-12" aria-label="Previous year">«</button><span data-notr>${m.getFullYear()}</span><button type="button" data-cm="12" aria-label="Next year">»</button></div>
+  const hj=pmHij(),tk=todayK();let m,first,last,cells='';
+  if(hj){const h0=hijri(calMo);first=parse(hjFirst(calMo));for(let d=first,i=0;i<31&&hijri(key(d)).m===h0.m;i++,d=addD(d,1))last=d}
+  else{const c=parse(calMo);m=first=new Date(c.getFullYear(),c.getMonth(),1,12);last=new Date(c.getFullYear(),c.getMonth()+1,0,12)}
+  const end=key(last);
+  for(let d=monday(first);key(d)<=end||d.getDay()!==1;d=addD(d,1)){const k=key(d),out=k<key(first)||k>end;
+    const no=(calCtx.min&&k<calCtx.min)||(calCtx.max&&k>calCtx.max),g=d.getDate(),
+      sub=hj?`<em class="hj${g===1?' h1':''}" data-notr>${g===1?g+'/'+(d.getMonth()+1):g}</em>`:hjCell(k);
+    cells+=out?'<span></span>':`<button type="button" class="cd${k===calCtx.val?' on':''}${k===tk?' td':''}${no?' fut':''}" ${no?'disabled':''} data-k="${k}" aria-pressed="${k===calCtx.val}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}">${hj?hijri(k).d:g}${sub}${fastDots(k)}</button>`}
+  const h=hj&&hijri(key(first)),short=d=>d.toLocaleDateString(window.HLOC,{day:'numeric',month:'short',year:'numeric'});
+  /* the month is picked from a list, as in the prayer table */
+  const names=hj?(window.HAR?HJ_AR:HJ_EN):Array.from({length:12},(_,i)=>new Date(2026,i,1,12).toLocaleDateString(window.HLOC,{month:'long'})),y=hj?h.y:m.getFullYear(),cur=hj?h.m:m.getMonth();
+  const title=`<select id="calSel" aria-label="${L2('Month','الشهر')}" data-notr>${names.map((n,i)=>`<option value="${i}"${i===cur?' selected':''}>${hj&&h.est?'≈ ':''}${esc(n)} ${y}</option>`).join('')}</select>${hj?`<small class="hjm" data-notr>${esc(short(first))} – ${esc(short(last))}</small>`:hjSpan(m)}`;
+  $('#calpanel').innerHTML=`${hijri(tk)?`<div class="pmcal">${[['g',L2('Gregorian','ميلادي')],['h',L2('Hijri','هجري')]].map(([v,l])=>`<button type="button" aria-pressed="${(v==='h')===hj}" data-cc="${v}" data-notr>${l}</button>`).join('')}</div>`:''}<div class="mnav"><button type="button" data-cm="-1" aria-label="Previous month">‹</button><b>${title}</b><button type="button" data-cm="1" aria-label="Next month">›</button></div>
+  <div class="yr"><button type="button" data-cm="-12" aria-label="Previous year">«</button><span data-notr>${hj?h.y:m.getFullYear()}</span><button type="button" data-cm="12" aria-label="Next year">»</button></div>
   <div class="cal">${[1,2,3,4,5,6,0].map(i=>`<span>${WL[i]}</span>`).join('')}${cells}</div>
   ${fastLeg()}<div class="acts"><button class="btn soft" type="button" data-cx>Close</button>${calCtx.clear?'<button class="btn soft" type="button" data-k="">Clear</button>':''}<button class="btn sun" type="button" data-k="${tk}"${(calCtx.min&&tk<calCtx.min)||(calCtx.max&&tk>calCtx.max)?' disabled':''}>Today</button></div>`;
 }
+$('#calpanel').addEventListener('change',e=>{if(e.target.id!=='calSel')return;const v=+e.target.value;
+  if(pmHij())calMo=hjMove(hjFirst(calMo),v-hijri(calMo).m);else calMo=key(new Date(parse(calMo).getFullYear(),v,1,12));calDraw()});
 const calShut=()=>$('#calsheet').classList.remove('on');
 $('#calBtn').addEventListener('click',e=>{e.stopPropagation();calOpen({val:sel,pick:k=>{sel=k;render()}})});
 $('#calsheet').addEventListener('click',e=>{e.stopPropagation();const mv=e.target.closest('[data-cm]'),day=e.target.closest('[data-k]');
-  if(mv){const m=parse(calMo);calMo=key(new Date(m.getFullYear(),m.getMonth()+ +mv.dataset.cm,1));calDraw()}
+  const cc=e.target.closest('[data-cc]');
+  if(cc){const h=cc.dataset.cc==='h';if(h!==pmHij()){
+      /* stay on the same stretch of time */
+      const t=todayK(),c=parse(calMo);if(h){const n=parse(t);calMo=c.getFullYear()===n.getFullYear()&&c.getMonth()===n.getMonth()?t:key(new Date(c.getFullYear(),c.getMonth(),15,12))}
+      else{const x=hijri(calMo),y=hijri(t);calMo=x.m===y.m&&x.y===y.y?t:key(addD(parse(hjFirst(calMo)),14))}
+      try{localStorage.setItem(PM_KEY,h?'h':'g')}catch(err){}pmY=0;pmH='';calDraw();if(view==='pmonth')render()}}
+  else if(mv){if(pmHij())calMo=hjMove(hjFirst(calMo),+mv.dataset.cm);else{const m=parse(calMo);calMo=key(new Date(m.getFullYear(),m.getMonth()+ +mv.dataset.cm,1,12))}calDraw()}
   else if(day){calShut();calCtx.pick(day.dataset.k)}
   else if(e.target.id==='calsheet'||e.target.closest('[data-cx]'))calShut()});
 /* every date field in the app opens the same calendar */
