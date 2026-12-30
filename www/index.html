@@ -533,6 +533,8 @@ No time|بلا وقت
 Last day|اليوم الأخير
 Skipped|متخطاة
 ❄ Frozen|❄ مجمّدة
+❄ Excused|❄ معفى
+❄ Forgiven|❄ مسامَح
 ⏸ Paused|⏸ معلّقة
 Not done|لم تُنجز
 ✓ Done|✓ منجزة
@@ -1113,7 +1115,7 @@ const X=[
 [/^(Unfinished|From|Missed) (.+)$/,(m,a,d)=>`${a==='Missed'?'فاتت':'من'} ${d}`],
 [/^(.+) to go$/,(m,a)=>`بقي ${a}`],
 [/^, (\d+) to go$/,(m,n)=>`، بقي ${n}`],
-[/^(Completed|Missed|⏸ Paused)$/,(m,a)=>t(a)],
+[/^(Completed|Missed|⏸ Paused|❄ Excused)$/,(m,a)=>t(a)],
 [/^Day (\d+) of (\d+)$/,(m,a,b)=>`اليوم ${a} من ${b}`],
 [/^Starts (.+)$/,(m,d)=>`يبدأ ${d}`],
 [/^Challenge failed on (.+)$/,(m,d)=>`فشل التحدي يوم ${d}`],
@@ -1216,7 +1218,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.63.1',APP_DATE='2026-12-30';
+const APP_VERSION='0.64.0',APP_DATE='2026-12-30';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1333,8 +1335,9 @@ const complete=(it,k)=>it.start?count(it.id,k)>=target(it):!!it.done;
 function frzOn(){try{return localStorage.getItem('habits-frz')==='1'}catch(e){return false}}
 const skipped=(it,k)=>!!(S.days[k]&&S.days[k].s&&S.days[k].s[it.id])&&!complete(it,k)&&(frzOn()||(S.items[it.id]||it).kind!=='habit');/* a day you did always counts */
 /* marked "missed" by hand during the day; doing it clears the meaning */
-const markedMiss=(it,k)=>!!(k&&S.days[k]&&S.days[k].m&&S.days[k].m[it.id])&&!complete(it,k);
-function setMiss(id,k,on){const day={...(S.days[k]||{}),m:{...((S.days[k]||{}).m||{})}};if(on)day.m[id]=1;else delete day.m[id];write('days',k,day)}
+const markedMiss=(it,k)=>!!(k&&S.days[k]&&S.days[k].m&&S.days[k].m[it.id])&&!complete(it,k)&&!skipped(it,k);
+/* one state per day, in this order: done, paused, frozen, forgiven, missed. The last choice replaces the one before it. */
+function setMiss(id,k,on){const day={...(S.days[k]||{}),m:{...((S.days[k]||{}).m||{})}};if(on){day.m[id]=1;if(day.s&&day.s[id]){day.s={...day.s};delete day.s[id]}}else delete day.m[id];write('days',k,day)}
 const noteOf=(id,k)=>(S.days[k]&&S.days[k].n&&S.days[k].n[id])||'';
 function setNote(id,k,text){const day={...(S.days[k]||{}),n:{...((S.days[k]||{}).n||{})}};const v=String(text||'').trim().slice(0,300);if(v)day.n[id]=v;else delete day.n[id];write('days',k,day)}
 const MAXGAP=3;/* more than 3 not-done days in a row (missed or frozen) breaks a streak */
@@ -1347,14 +1350,16 @@ const forgive=it=>frzOn()&&isH(it)&&it.forgive!==false;
 /* one walk from the first day: current and best streak, badge dates, and which misses were forgiven */
 function runs(it){
   const m0='rn'+it.id;if(m0 in memo)return memo[m0];
-  const t=new Date();t.setHours(0,0,0,0);const tk=key(t),fg=forgive(it),lad=ladder(it),limit=isH(it),rec={},given=new Set(),used={};
+  const t=new Date();t.setHours(0,0,0,0);const tk=key(t),fg=forgive(it),lad=ladder(it),limit=isH(it),rec={},given=new Set(),used={},fz={},wkFz={};
+  /* freezes come first: forgiving only gets what the week's freezes leave, later ones included */
+  const frozenIn=(w,k)=>w in wkFz?wkFz[w]:(wkFz[w]=Math.min(MAXFZ,weekSkips(it,k)));
   let cur=0,best=0,miss=0,gap=0;
   for(let d=parse(it.start),i=0;d<=t&&i<6000;d=addD(d,1),i++){const k=key(d);if(!occurs(it,d))continue;
-    if(skipped(it,k)){if(limit){const w=weekKey(k);used[w]=(used[w]||0)+1;if(used[w]>MAXFZ){cur=0;miss=0;continue}}if(++gap>MAXGAP){cur=0;miss=0}continue}
+    if(skipped(it,k)){if(limit){const w=weekKey(k);fz[w]=(fz[w]||0)+1;if(fz[w]>MAXFZ){cur=0;miss=0;continue}}if(++gap>MAXGAP){cur=0;miss=0}continue}
     if(complete(it,k)){cur++;miss=0;gap=0;best=Math.max(best,cur);if(lad.includes(cur)&&!rec[cur])rec[cur]=k;continue}
-    if(k===tk)continue;
+    if(k===tk&&!markedMiss(it,k))continue;/* today waits, unless marked missed by hand */
     if(!fg||++miss>=2||++gap>MAXGAP){cur=0;continue}
-    if(k>=BUDGET_FROM&&cur>0){const w=weekKey(k);if((used[w]||0)>=MAXFZ){cur=0;continue}used[w]=(used[w]||0)+1;given.add(k)}}
+    if(k>=BUDGET_FROM&&cur>0){const w=weekKey(k);if((used[w]||0)+frozenIn(w,k)>=MAXFZ){cur=0;continue}used[w]=(used[w]||0)+1;given.add(k)}}
   return memo[m0]={cur,best,rec,given,used};
 }
 const forgivenDay=(it,k)=>!!it.start&&!oneOff(it)&&!isFlex(it)&&runs(it).given.has(k);
@@ -1658,7 +1663,7 @@ const pausedOn=(x,k)=>isH(x)&&((k===todayK()&&isPaused(x))||(!!x.start&&k>=x.sta
 const pauseText=(x,k)=>{const p=(x.pauses||[]).find(p=>k>=p[0]&&(!p[1]||k<=p[1]))||openPause(x),d=v=>esc(fmt(v,{day:'numeric',month:'short'}));if(!p)return '';
   return p[1]&&p[1]<todayK()?`Paused ${d(p[0])} – ${d(p[1])}`:`Paused since ${d(p[0])}${p[1]?' · resumes '+esc(resumeOn(p)):''}`};
 const pausedBox=(a,k)=>a.length?`<details class="some" id="pH" style="margin-top:4px"${openD.pH?' open':''}><summary>⏸ Paused · ${plural(a.length,'habit')}</summary><div class="rsec">${a.map(x=>{const ok=complete(x,k);return `<div class="row skip" style="--c:${esc(listOf(x).color)}"><button class="chk" aria-pressed="${ok}" aria-label="Mark ${esc(x.title)} done" data-act="tog" data-id="${esc(x.id)}" data-k="${esc(k)}"${locked(x,k)?' disabled':''}>${CHECK}</button><button class="body" data-act="hd" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>${ok?'<b>✓ Done</b>':'<b class="frz">Not done</b>'} · ${pauseText(x,k)}</small></button>${k===todayK()&&openPause(x)?`<button class="ghost" data-act="hrfrom" data-id="${esc(x.id)}">Resume</button>`:''}</div>`}).join('')}</div></details>`:'';
-const missBox=(id,arr,w,f,past)=>arr.length?`<details class="some" id="${id}" style="margin-top:4px"${(past?openD[id]!==false:openD[id])?' open':''}><summary>Missed · ${plural(arr.length,w)}</summary><div class="rsec">${arr.map(f).join('')}</div></details>`:'';
+const missBox=(id,arr,w,f,past,name='Missed')=>arr.length?`<details class="some" id="${id}" style="margin-top:4px"${(past?openD[id]!==false:openD[id])?' open':''}><summary>${name} · ${plural(arr.length,w)}</summary><div class="rsec">${arr.map(f).join('')}</div></details>`:'';
 function vToday(its){
   let h=(sel===todayK()?chSection():'')+chips()+catChips();const isT=sel===todayK(),inF=it=>(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF));
   const pz=reorder?[]:allItems().filter(x=>inF(x)&&pausedOn(x,sel));
@@ -1669,8 +1674,10 @@ function vToday(its){
   ts=[...ts,...soon];
   /* past days: everything left undone is missed. Today: only what was marked by hand */
   const past=sel<todayK(),isMiss=x=>!!x.start&&!complete(x,sel)&&(past||markedMiss(x,sel));
-  const hd=reorder?[]:hs.filter(x=>complete(x,sel)),hm0=reorder?[]:hs.filter(isMiss),ha=reorder?hs:hs.filter(x=>!complete(x,sel)&&!isMiss(x));
-  h+=rbar()+`<details class="some" id="aH"${openD.aH===false?'':' open'}><summary>Habits${ha.length?' · '+ha.length+' to do':''}</summary>`+(hs.length?(ha.length?`<div class="rsec">${ha.map(x=>row(x)).join('')}</div>`:`<div class="empty">${hm0.length?'Nothing left to do here.':'All habits done for this day.'}</div>`):`<div class="empty">No habits on this day.</div>`)+`</details>`+doneBox('dH',hd,'habit',x=>row(x))+missBox('mH',hm0,'habit',x=>row(x),past)+pausedBox(pz,sel);
+  /* frozen or forgiven: not to do and not missed */
+  const isExc=x=>!complete(x,sel)&&(skipped(x,sel)||(!isFlex(x)&&forgivenDay(x,sel)));
+  const hd=reorder?[]:hs.filter(x=>complete(x,sel)),hx=reorder?[]:hs.filter(isExc),hm0=reorder?[]:hs.filter(x=>isMiss(x)&&!isExc(x)),ha=reorder?hs:hs.filter(x=>!complete(x,sel)&&!isMiss(x)&&!isExc(x));
+  h+=rbar()+`<details class="some" id="aH"${openD.aH===false?'':' open'}><summary>Habits${ha.length?' · '+ha.length+' to do':''}</summary>`+(hs.length?(ha.length?`<div class="rsec">${ha.map(x=>row(x)).join('')}</div>`:`<div class="empty">${hm0.length||hx.length?'Nothing left to do here.':'All habits done for this day.'}</div>`):`<div class="empty">No habits on this day.</div>`)+`</details>`+doneBox('dH',hd,'habit',x=>row(x))+missBox('xH',hx,'habit',x=>row(x),past,'❄ Excused')+missBox('mH',hm0,'habit',x=>row(x),past)+pausedBox(pz,sel);
   const tk00=x=>complete(x,x.start?sel:''),tm=reorder?[]:ts.filter(isMiss),taN=reorder?ts.length:ts.filter(x=>!tk00(x)&&!isMiss(x)).length;
   h+=`<details class="some" id="aT"${openD.aT===false?'':' open'}><summary>Tasks${taN?' · '+taN+' to do':''}</summary><form class="addf" id="quick"><input id="qIn" placeholder="Quick add (tap + for date, time and more)" autocomplete="off" aria-label="New task"><button class="btn">Add</button></form>`;
   const tk0=x=>complete(x,x.start?sel:''),td=reorder?[]:ts.filter(tk0),ta=reorder?ts:ts.filter(x=>!tk0(x)&&!isMiss(x)),trow=x=>row(x,x.start?{}:{k:''});
@@ -1897,18 +1904,18 @@ function streakRanking(hs){
 
 /* ---------- Stats month calendar: one day = all habits ---------- */
 let hmMonth=null,hmDay=null;
-function dayHabits(hs,k){const d=parse(k),out={done:[],missed:[],frozen:[],paused:[]};
+function dayHabits(hs,k){const d=parse(k),out={done:[],missed:[],frozen:[],forgiven:[],paused:[]};
   for(const x of hs){if(!x.start||k<x.start)continue;
-    if(pzDay(x,k))out.paused.push(x);else if(isFlex(x)){if(complete(x,k))out.done.push(x)}else if(occurs(x,d)){if(complete(x,k))out.done.push(x);else if(skipped(x,k))out.frozen.push(x);else out.missed.push(x)}}
+    if(pzDay(x,k))out.paused.push(x);else if(isFlex(x)){if(complete(x,k))out.done.push(x)}else if(occurs(x,d)){if(complete(x,k))out.done.push(x);else if(skipped(x,k))out.frozen.push(x);else if(forgivenDay(x,k))out.forgiven.push(x);else out.missed.push(x)}}
   return out}
 /* one day as a heat square / calendar cell */
 function dayCell(hs,k,first,cls){const d=parse(k),off=d>parse(todayK())||k<first,g=off?null:dayHabits(hs,k),e=off?{v:-1}:dayExact(k),
-    pz=!off&&!g.done.length&&!g.missed.length&&!g.frozen.length&&g.paused.length>0,p=e.v<0?0:Math.round(e.v*100);
+    pz=!off&&!g.done.length&&!g.missed.length&&!g.frozen.length&&!g.forgiven.length&&g.paused.length>0,p=e.v<0?0:Math.round(e.v*100);
   return `<button type="button" class="${cls}${pz?' pz':''}${p>55?' hi':''}${k===todayK()?' td':''}" style="--p:${p}%" ${off?'disabled':''} aria-pressed="${k===hmDay}" data-act="hmd" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${off?'':pz?', all paused':e.v<0?', nothing scheduled':', '+p+'% done'}">${d.getDate()}${cls==='hm'?hjCell(k)+fastDots(k):''}${pz&&cls==='hm'?'<small>⏸</small>':''}</button>`}
 function dayInfo(hs){
   if(!hmDay)return '<p class="hint" style="margin:10px 0 0">Tap a day to see its habits.</p>';
   const g=dayHabits(hs,hmDay),started=hs.filter(x=>(x.pauses||[]).some(p=>p[0]===hmDay)),e=dayExact(hmDay),isT=hmDay===todayK(),line=(label,a,cls)=>a.length?`<p class="hmr ${cls}"><b>${label}</b> ${a.map(x=>esc(x.title)).join('، ')}</p>`:'';
-  const body=line('✓ Done',g.done,'ok')+line(isT?'○ To do':'✕ Missed',g.missed,isT?'':'msd')+line('❄ Frozen',g.frozen,'')+line('⏸ Paused',started,'');
+  const body=line('✓ Done',g.done,'ok')+line(isT?'○ To do':'✕ Missed',g.missed,isT?'':'msd')+line('❄ Frozen',g.frozen,'')+line('❄ Forgiven',g.forgiven,'')+line('⏸ Paused',started,'');
   return `<div class="hmi"><b>${esc(fmt(hmDay,{weekday:'long',day:'numeric',month:'long'}))}${e.v<0?'':' · '+pc2(e.v)}</b>${hjOn()?`<small class="hjm" data-notr>${hjText(hmDay)}</small>`:''}${body||(g.paused.length?'':'<p class="hmr">No habits on this day.</p>')}</div>`}
 function monthCal(hs){
   const first=hs.map(x=>x.start).filter(Boolean).sort()[0];if(!first)return '';
@@ -2213,7 +2220,7 @@ function saveItem(){
 
 /* ---------- three-dots menu ---------- */
 let M=null;
-function setSkip(id,k,on){const day={...(S.days[k]||{}),s:{...((S.days[k]||{}).s||{})}};if(on)day.s[id]=1;else delete day.s[id];write('days',k,day)}
+function setSkip(id,k,on){const day={...(S.days[k]||{}),s:{...((S.days[k]||{}).s||{})}};if(on){day.s[id]=1;if(day.m&&day.m[id]){day.m={...day.m};delete day.m[id]}}else delete day.s[id];write('days',k,day)}
 function openMenu(id,k){M={id,k,lists:false,arm:false};drawMenu();$('#msheet').classList.add('on')}
 const closeMenu=()=>{$('#msheet').classList.remove('on');M=null;C=null};
 function drawMenu(){
@@ -2222,7 +2229,7 @@ function drawMenu(){
   const it={...S.items[M.id],id:M.id},k=M.k,o=oneOff(it),t=todayK(),items=[];
   items.push(['m-edit','Edit']);
   if(k&&!o&&!complete(it,k)&&!locked(it,k)&&(frzOn()||!isH(it)))items.push(['m-skip',isH(it)?(skipped(it,k)?'Unfreeze this day':'❄ Freeze this day'):(skipped(it,k)?'Undo skip':'Skip this day'),k===t?'today':fmt(k,{day:'numeric',month:'short'})]);
-  if(k===t&&it.start&&!complete(it,k)&&!locked(it,k)&&!skipped(it,k))items.push(markedMiss(it,k)?['m-unmiss','↺ Back to To do','today']:['m-miss','✕ Mark as missed','today']);
+  if(k===t&&it.start&&!complete(it,k)&&!locked(it,k)&&(isH(it)||!skipped(it,k)))items.push(markedMiss(it,k)?['m-unmiss','↺ Back to To do','today']:['m-miss','✕ Mark as missed','today']);
   if(o&&!isH(it)){if(it.start!==t)items.push(['m-today','Move to today']);items.push(['m-tom','Move to tomorrow']);if(it.start)items.push(['m-some','Move to someday','no date'])}
   items.push(['m-note','📝 Daily note',noteOf(it.id,k||t)?'written':'']);
   items.push(['m-dup','Duplicate']);
@@ -2383,7 +2390,9 @@ function chDay(c,d){/* done | frozen | missed | rest (nothing scheduled) */
 function chEval(c){
   const m0='ch'+c.id;if(m0 in memo)return memo[m0];
   const t=parse(todayK()),tk=todayK(),s0=parse(c.start),len=Math.max(1,+c.len||1),n=Math.max(0,+c.n||0),days=[];
-  let state='active',failK=null,miss=0,gap=0,plain=0,used=0;const wkF={},wkM={};
+  let state='active',failK=null,miss=0,gap=0,plain=0,used=0;const wkF={},wkM={},wkP={},wkR={};
+  /* freezes come first here too */
+  for(let i=0;i<len;i++){const d=addD(s0,i);if(chDay(c,d)==='frozen'){const w=key(monday(d));wkR[w]=Math.min(MAXFZ,(wkR[w]||0)+1)}}
   for(let i=0;i<len;i++){const d=addD(s0,i),k=key(d);
     if(d>t){days.push({k,st:'future'});continue}
     let st=chDay(c,d);
@@ -2398,7 +2407,7 @@ function chEval(c){
     if(st==='frozen'){gap++;if(c.rule==='streak'&&gap>MAXGAP){state='lost';failK=k;break}continue}
     /* missed */
     used++;wkM[wk]=(wkM[wk]||0)+1;gap++;
-    if(c.rule==='streak'){if(!frzOn()||++plain>=2||gap>MAXGAP||(k>=BUDGET_FROM&&(wkF[wk]=(wkF[wk]||0)+1)>MAXFZ)){state='lost';failK=k;break}}
+    if(c.rule==='streak'){if(!frzOn()||++plain>=2||gap>MAXGAP||(k>=BUDGET_FROM&&(wkP[wk]=(wkP[wk]||0)+1)+(wkR[wk]||0)>MAXFZ)){state='lost';failK=k;break}}
     else if(c.rule==='total'){if(used>n){state='lost';failK=k;break}}
     else if(c.rule==='weekly'){if(wkM[wk]>n){state='lost';failK=k;break}}}
   const endK=key(addD(s0,len-1));
@@ -2407,7 +2416,7 @@ function chEval(c){
   const wkNow=key(monday(t));
   let left='';if(state==='active'){if(c.rule==='total')left=`${Math.max(0,n-used)} of ${n} missed days left`;
     else if(c.rule==='weekly')left=`this week: ${wkM[wkNow]||0} of ${n} missed days used`;
-    else left=!frzOn()?'no missed days allowed':plain?'1 more miss in a row ends it':`streak rules · ${Math.max(0,MAXFZ-(wkF[wkNow]||0))} excused days left this week`}
+    else left=!frzOn()?'no missed days allowed':plain?'1 more miss in a row ends it':`streak rules · ${Math.max(0,MAXFZ-(wkR[wkNow]||0)-(wkP[wkNow]||0))} excused days left this week`}
   return memo[m0]={state,failK,days,len,dayN,endK,done:cnt('done'),missed:cnt('missed'),frozen:cnt('frozen'),left,started:dd(s0,t)>=0}}
 /* the two ways to run a finished challenge again: keep the current streak, or start from zero */
 function chAgain(c){
