@@ -186,7 +186,7 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .chc{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;border-left:5px solid var(--sun);border-radius:0 16px 16px 0}
 .chc.won{border-left-color:var(--go)}.chc.lost{border-left-color:var(--red)}
 .chh{display:flex;align-items:center;gap:8px}.cht{flex:1;font-weight:800;font-size:17px;overflow-wrap:anywhere}
-.chx{width:100%}.chx>b{display:block;font-size:14px;margin-bottom:6px}.chx>div{display:flex;gap:6px}.chx .btn{flex:1;padding-left:6px;padding-right:6px}.chx input{width:64px;min-width:0;flex:1;margin:0}.cht .chprev{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}.chsub{font-size:14px;color:var(--mut);font-weight:600;margin:2px 0 8px}.chsub b{color:var(--ink)}
+.chx{width:100%}.chx>b{display:block;font-size:14px;margin-bottom:6px}.chx>div{display:flex;gap:6px}.chx .btn{flex:1;padding-left:6px;padding-right:6px}.chx input{width:64px;min-width:0;flex:1;margin:0}.chprev i{font-style:normal}.chprev.lost i{color:var(--red);font-weight:800}.cht .chprev{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}.chsub{font-size:14px;color:var(--mut);font-weight:600;margin:2px 0 8px}.chsub b{color:var(--ink)}
 .chpsum{display:flex;gap:14px;margin:0 0 8px;font-weight:800}.chpsum .w{color:var(--go)}.chpsum .f{color:var(--red)}
 .chp{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--go) 10%,var(--card));border-inline-start:5px solid var(--go);border-radius:10px;padding:8px 12px;margin-bottom:6px}.chp.lost{background:color-mix(in srgb,var(--red) 9%,var(--card));border-inline-start-color:var(--red)}
 .chp>span{min-width:0;overflow-wrap:anywhere}.chp small{display:block;color:var(--mut)}.chp em{font-style:normal;font-weight:800;color:var(--go)}.chp.lost em{color:var(--red)}.chpt{font-weight:800}.chpi{flex:none;width:26px;text-align:center;font-size:18px}.chp.lost .chpi{color:var(--red)}
@@ -1224,7 +1224,7 @@ const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FO
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.66.0',APP_DATE='2026-12-30';
+const APP_VERSION='0.66.1',APP_DATE='2026-12-30';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2448,9 +2448,13 @@ const chAgainBtns=c=>{const a=chAgain(c),id=esc(c.id);return (a.keep?`<button cl
 const chLadder=len=>[...new Set([...LADDER.filter(m=>m<len),len])];
 /* longest run of done days in an attempt; a miss the streak rules forgave doesn't cut it */
 function chRun(c,e){let cur=0,best=0;for(const x of e.days){if(x.st==='done')best=Math.max(best,++cur);else if(x.st==='missed'&&(c.rule!=='streak'||x.k===e.failK))cur=0}return best}
-/* restarted after a failure: how far the attempt before this one got */
-function chPrev(c){const p0=c.tryOf&&S.challenges[c.tryOf];if(!p0)return '';const p={...p0,id:c.tryOf},e=chEval(p);if(e.state!=='lost')return '';const n=chRun(p,e);
-  return `<small class="chprev">↺ <span>Previous attempt:</span> <span>${plural(n,'day')} in a row</span></small>`}
+/* the attempt before this one and how it ended: the one it was restarted or extended from, else the latest ended challenge with the same habits or name */
+function chBefore(c){const l=c.tryOf||c.extOf,by=x=>x&&S.challenges[x]?{...S.challenges[x],id:x}:null,a=by(c.extOf),b=by(c.tryOf);
+  if(a||b)return a||b;if(l)return null;
+  const set=x=>[...(x.habits||[])].sort().join(),nm=x=>String(x.title||'').trim().toLowerCase(),made=x=>String(x.created||x.start);
+  return chList().filter(x=>x.id!==c.id&&made(x)<made(c)&&(set(x)===set(c)||(nm(c)&&nm(x)===nm(c)))&&chEval(x).state!=='active').sort((x,y)=>made(y)<made(x)?-1:1)[0]||null}
+function chPrev(c){const p=chBefore(c);if(!p)return '';const e=chEval(p);if(e.state==='active')return '';const won=e.state==='won',n=chRun(p,e);
+  return `<small class="chprev ${e.state}"><i>${won?'🏆':'✕'}</i> <span>Previous attempt:</span> ${won?'':`<span>${plural(n,'day')} in a row</span> · `}${e.done} <span>of ${e.len} days done</span></small>`}
 function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S.items[id],id}:null).filter(Boolean),tk=todayK();
   const strip=e.days.map(x=>`<i class="cs ${x.st}" title="${esc(fmt(x.k,{weekday:'short',day:'numeric',month:'short'}))}: ${x.st}"></i>`).join('');
   const head=e.state==='won'?`<div class="chres won">🏆 Completed! <b>${e.done}</b> of ${e.len} days done</div>`
