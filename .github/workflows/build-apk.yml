@@ -101,9 +101,9 @@ jobs:
 
       - name: Name the APK
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "daily-habits-v${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "ali-m-v${VERSION}.apk"
           # same file under a fixed name, so releases/latest/download/ali-m.apk always gives the newest
-          cp "daily-habits-v${VERSION}.apk" ali-m.apk
+          cp "ali-m-v${VERSION}.apk" ali-m.apk
 
       # The pages alone, for the quick update inside the app (no reinstall)
       - name: Pack the pages
@@ -115,8 +115,8 @@ jobs:
       - name: Keep the APK as a build file
         uses: actions/upload-artifact@v4
         with:
-          name: daily-habits-v${{ env.VERSION }}
-          path: daily-habits-v${{ env.VERSION }}.apk
+          name: ali-m-v${{ env.VERSION }}
+          path: ali-m-v${{ env.VERSION }}.apk
 
       - name: Publish it as a GitHub release (easy download on the phone)
         env:
@@ -124,9 +124,9 @@ jobs:
         run: |
           TAG="v${VERSION}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "daily-habits-v${VERSION}.apk" ali-m.apk web.zip --clobber
+            gh release upload "$TAG" "ali-m-v${VERSION}.apk" ali-m.apk web.zip --clobber
           else
-            gh release create "$TAG" "daily-habits-v${VERSION}.apk" ali-m.apk web.zip --title "Daily habits $TAG" --notes "Android build of Daily habits $TAG. Install the .apk on your phone (allow installing from unknown sources).
+            gh release create "$TAG" "ali-m-v${VERSION}.apk" ali-m.apk web.zip --title "Ali'm $TAG" --notes "Android build of Ali'm $TAG. Install the .apk on your phone (allow installing from unknown sources).
 
           minNative: ${MIN_NATIVE}"
           fi
