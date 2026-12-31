@@ -389,7 +389,7 @@ h2,details.some summary{font-size:14px;font-weight:700}
 #hdr.tall{padding-bottom:62px}.nxt{position:relative;z-index:1;margin-top:-46px}
 .chlow{margin-top:26px}.chlow .chhead{margin-top:0}
 .hpw{background:rgba(255,255,255,.12);border-radius:14px;margin-top:14px}.hpw .hpr{background:none;margin:0}.hpr .hin{margin-inline-start:auto}.hpr::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px;opacity:.8;flex:none}.hpr[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-4px}
-.h5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:2px 8px 0}.h5 span{text-align:center;font-size:13px;padding:7px 0;border-radius:10px}.h5 b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.h5 .nx{background:rgba(255,255,255,.18)}.hall{display:block;width:100%;min-height:44px;font-size:14px;font-weight:600;color:var(--gold);text-align:center}
+.h5 .ex{opacity:.78}.h5{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:2px 8px 0}.h5 span{text-align:center;font-size:13px;padding:7px 0;border-radius:10px}.h5 b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.h5 .nx{background:rgba(255,255,255,.18)}.hall{display:block;width:100%;min-height:44px;font-size:14px;font-weight:600;color:var(--gold);text-align:center}
 .mstep{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:8px;margin:8px 0}.mstep b{min-width:4.5em;text-align:center}.mstep .mini{width:44px;height:44px}.mstep .mini:disabled{opacity:.4}.mstep .ghost{margin-inline-start:auto}
 @media(max-width:350px){.week7{gap:3px}.week7 b{font-size:10.5px}.week7 .wv{font-size:10px}.ordg button{font-size:13px;padding:0 2px}}
 .big.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1316,7 +1316,7 @@ const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min 
 const PLUS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.68.0',APP_DATE='2026-12-31';
+const APP_VERSION='0.68.1',APP_DATE='2026-12-31';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1769,10 +1769,10 @@ const pausedBox=(a,k)=>a.length?`<details class="some" id="pH" style="margin-top
 const missBox=(id,arr,w,f,past,name='Missed')=>arr.length?`<details class="some" id="${id}" style="margin-top:4px"${(past?openD[id]!==false:openD[id])?' open':''}><summary>${name} · ${plural(arr.length,w)}</summary><div class="rsec">${arr.map(f).join('')}</div></details>`:'';
 /* ---------- new look: header line, next habit, prayer order ---------- */
 let headP=0,nxSkip=0;
-let prX=false;/* the five prayers of today, opened from the next prayer */
+let prX=false;/* today's prayers with Shuruq, Duha and Qiyam, opened from the next prayer */
 function drawHead(isT,dn,n,p,name){
   let pl='';if(isT){const now=new Date(),{next}=prNext(now);const td=prX?prDay(todayK(),prLoc()):null;
-    if(next)pl=`<div class="hpw"><button type="button" class="hpr" data-act="prx" aria-expanded="${prX}"><span>${prName(next[0])} <b>${hm(next[1])}</b></span><span class="hin">${L2('in ','بعد ')}${dur(next[1]-now)}</span></button>${prX?`<div class="h5">${['fajr','dhuhr','asr','maghrib','isha'].map(c=>`<span class="${c===next[0]?'nx':''}">${prName(c)}<b>${hm(td[c])}</b></span>`).join('')}</div><button type="button" class="hall" data-act="view" data-v="prayer">${L2('All prayer times ›','كل أوقات الصلاة ›')}</button>`:''}</div>`}
+    if(next)pl=`<div class="hpw"><button type="button" class="hpr" data-act="prx" aria-expanded="${prX}"><span>${prName(next[0])} <b>${hm(next[1])}</b></span><span class="hin">${L2('in ','بعد ')}${dur(next[1]-now)}</span></button>${prX?`<div class="h5">${['fajr','shuruq','duha','dhuhr','asr','maghrib','isha','qiyam'].map(c=>`<span class="${c===next[0]?'nx':PC_OPT.includes(c)?'ex':''}">${prName(c)}<b>${hm(td[c])}</b></span>`).join('')}</div><button type="button" class="hall" data-act="view" data-v="prayer">${L2('All prayer times ›','كل أوقات الصلاة ›')}</button>`:''}</div>`}
   $('#hx').innerHTML=pl;
   /* today's progress: the circle under Options */
   $('#pct').textContent=n&&dn===n?'✓':dn+'/'+n;const rg=$('#hdr .ring');rg.setAttribute('role','img');rg.setAttribute('aria-label',L2(`${dn} of ${n} done`,`أنجزت ${dn} من ${n}`));
