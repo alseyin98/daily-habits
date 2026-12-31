@@ -303,6 +303,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .panel textarea{min-height:80px;resize:vertical}
 .panel .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
+.remst{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14px;font-weight:600}.remst.ok{color:var(--go)}.remst.no{color:var(--red)}.remli{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;min-height:44px;padding:0 2px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);text-align:start;font-weight:600}.remli small{color:var(--mut);font-weight:500;flex:none}.ext select{width:100%}
 .seg button{border:2px solid var(--line);border-radius:12px;padding:0 12px;font-weight:700;font-size:14px}
 .seg button[aria-pressed=true]{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 14%,transparent)}
 .seg.wd button{width:44px;padding:0;border-radius:50%}
@@ -334,7 +335,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .swg.pick24{max-width:340px;gap:8px;margin:8px 0 6px}
 </style>
 <div class="sheet cpick" id="calsheet" role="dialog" aria-label="Calendar"><div class="panel" id="calpanel"></div></div>
-<div class="sheet" id="csheet" role="dialog" aria-label="Options"><div class="panel"><h3>Options</h3><h4 class="osec">Fasting</h4><div class="lb">Create the fasting habit automatically</div><div class="seg"><button type="button" data-fs="auto" data-v="1">Yes</button><button type="button" data-fs="auto" data-v="0">No</button></div><div class="lb">Monday and Thursday</div><div class="seg"><button type="button" data-fs="mt" data-v="1">Yes</button><button type="button" data-fs="mt" data-v="0">No</button></div><div class="lb">White days (13, 14, 15)</div><div class="seg"><button type="button" data-fs="bd" data-v="1">Yes</button><button type="button" data-fs="bd" data-v="0">No</button></div><div class="lb">Dots on calendars</div><div class="seg"><button type="button" data-fs="dots" data-v="1">Show</button><button type="button" data-fs="dots" data-v="0">Hide</button></div><p class="hint">No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.</p><h4 class="osec">Streaks</h4><div class="lb">Allow freezing and forgiving missed days</div><div class="seg"><button type="button" data-frz="1">Yes</button><button type="button" data-frz="0">No</button></div><h4 class="osec">Appearance</h4><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><h4 class="osec">Updates</h4><div id="updSec" data-notr></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
+<div class="sheet" id="csheet" role="dialog" aria-label="Options"><div class="panel"><h3>Options</h3><h4 class="osec" id="remHead" data-notr></h4><div id="remSec" data-notr></div><h4 class="osec">Fasting</h4><div class="lb">Create the fasting habit automatically</div><div class="seg"><button type="button" data-fs="auto" data-v="1">Yes</button><button type="button" data-fs="auto" data-v="0">No</button></div><div class="lb">Monday and Thursday</div><div class="seg"><button type="button" data-fs="mt" data-v="1">Yes</button><button type="button" data-fs="mt" data-v="0">No</button></div><div class="lb">White days (13, 14, 15)</div><div class="seg"><button type="button" data-fs="bd" data-v="1">Yes</button><button type="button" data-fs="bd" data-v="0">No</button></div><div class="lb">Dots on calendars</div><div class="seg"><button type="button" data-fs="dots" data-v="1">Show</button><button type="button" data-fs="dots" data-v="0">Hide</button></div><p class="hint">No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.</p><h4 class="osec">Streaks</h4><div class="lb">Allow freezing and forgiving missed days</div><div class="seg"><button type="button" data-frz="1">Yes</button><button type="button" data-frz="0">No</button></div><h4 class="osec">Appearance</h4><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><h4 class="osec">Updates</h4><div id="updSec" data-notr></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
 <style id="look2">
 /* new look: colours, type and spacing only */
 :root{--bg:light-dark(#f4f6f6,#0f1514);--card:light-dark(#fff,#1a2220);--ink:light-dark(#14211f,#edf3f1);--mut:light-dark(#566462,#a3b5b1);--line:light-dark(#e0e7e5,#2b3734);--head:color-mix(in srgb,var(--sun) 66%,#000c0a);--gold:#f2c46d;--soft:color-mix(in srgb,var(--sun) 12%,var(--card))}
@@ -417,6 +418,11 @@ h2,details.some summary{font-size:14px;font-weight:700}
 .fon,.faf{display:none;margin-top:8px}#eEnds[data-e=on] .fon,#eEnds[data-e=after] .faf{display:block}
 .more{margin-top:18px;border-top:1px solid var(--line)}.more>summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary b{font-size:15px;color:var(--acc);flex:none}.more>summary small{flex:1;min-width:0;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.more>summary::after{content:'';width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px;flex:none}.more[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}.more>summary+*{margin-top:4px}
 #ed .acts{position:sticky;bottom:0;z-index:2;margin-top:14px;padding:10px 0;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 24px 0 var(--bg)}.seg.pry button,[dir=rtl] .seg.pry button{padding:0 4px;text-align:center}
+/* a done day with only part of the goal: lighter, outlined, with its amount */
+.chk.got svg{stroke:currentColor}
+.cd.y.psome,.pc.y.psome{background:color-mix(in srgb,var(--c) 34%,var(--bg));color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
+.cd.psome,.cd.pt{line-height:1.15}.cd .amt{display:block;font-size:11px;font-weight:800;line-height:1.1}
+.lq{background:color-mix(in srgb,var(--c,var(--sun)) 34%,var(--bg));box-shadow:inset 0 0 0 2px var(--c,var(--sun))}
 /* readable accent text at night */
 :root{--acc:light-dark(var(--sun),color-mix(in srgb,var(--sun) 55%,#c8fff4))}
 .tabs button[aria-current=true],.ghost,.prlist li.nx,.psh em,.due,.extb,.hcard .open,.big .tile span,.srec,.filebtn,.week7 .now b,.box .sum{color:var(--acc)}.due.late{color:var(--red)}
@@ -1322,7 +1328,7 @@ const FLAME='<svg class="fl" viewBox="0 0 24 24" fill="currentColor" aria-hidden
 const PLUS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.69.0',APP_DATE='2026-12-31';
+const APP_VERSION='0.70.0',APP_DATE='2026-12-31';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1434,7 +1440,12 @@ const rrow=(id,title,sub,c,kind)=>`<div class="row ro" data-rid="${esc(id)}" dat
 const isH=it=>it.kind==='habit';
 const count=(id,k)=>(S.days[k]&&S.days[k].h&&S.days[k].h[id])||0;
 const target=it=>isH(it)?Math.max(1,+it.target||1):1;
-const complete=(it,k)=>it.start?count(it.id,k)>=target(it):!!it.done;
+/* the whole goal reached */
+const full=(it,k)=>it.start?count(it.id,k)>=target(it):!!it.done;
+/* once the day is over, any progress on a counted habit makes it a done day; the amount (2/8) stays visible */
+const complete=(it,k)=>full(it,k)||(isH(it)&&!!it.start&&count(it.id,k)>0&&k<todayK()&&!(S.days[k].m&&S.days[k].m[it.id]));/* unless it was marked missed by hand */
+/* " (2/8)" for a day with only part of the goal, else nothing */
+const amtOf=(it,k)=>target(it)>1&&count(it.id,k)>0&&!full(it,k)?` (${count(it.id,k)}/${target(it)})`:'';
 /* Freezing and forgiving are one option, off unless switched on. Off: habits have no excused days; saved freezes are kept and count again when it is on. */
 function frzOn(){try{return localStorage.getItem('habits-frz')==='1'}catch(e){return false}}
 const skipped=(it,k)=>!!(S.days[k]&&S.days[k].s&&S.days[k].s[it.id])&&!complete(it,k)&&(frzOn()||(S.items[it.id]||it).kind!=='habit');/* a day you did always counts */
@@ -1500,7 +1511,7 @@ function suggestion(it){
   if(!isH(it)||!(target(it)>1||it.unit)||oneOff(it))return null;
   const t=new Date();t.setHours(0,0,0,0);let n=0,d=t;
   if(!complete(it,key(d)))d=addD(d,-1);
-  for(let i=0;i<120&&n<14;i++){const k=key(d);if(k<it.start||(it.sugAt&&k<=it.sugAt))break;if(occurs(it,d)&&!skipped(it,k)){if(complete(it,k))n++;else break}d=addD(d,-1)}
+  for(let i=0;i<120&&n<14;i++){const k=key(d);if(k<it.start||(it.sugAt&&k<=it.sugAt))break;if(occurs(it,d)&&!skipped(it,k)){if(full(it,k))n++;else break}d=addD(d,-1)}
   if(n<14)return null;const tg=target(it);return tg<5?tg+1:Math.ceil(tg*1.2);
 }
 function dueText(it){if(!it.due||complete(it,it.start||''))return '';const n=dd(parse(todayK()),parse(it.due));
@@ -1733,6 +1744,7 @@ function row(it,opts={}){
   if(opts.over)meta.push((oneOff(it)?'From ':'Missed ')+esc(fmt(k,{weekday:'short',day:'numeric',month:'short'})));
   if(opts.showList||(filter==='all'&&!opts.inList&&lists().length>1))meta.push(`<span class="ld" style="--c:${esc(l.color)}">${esc(l.name)}</span>`);
   if(tg>1)meta.push(`${n}/${tg}${it.unit?' '+esc(it.unit):''}`);
+  if(tg>1&&n>0&&!ok&&!opts.inList&&!sk&&k===todayK()&&!markedMiss(it,k))meta.push(`<span data-notr>✓ ${L2('counts for today','محسوبة لليوم')}</span>`);
   if(isFlex(it))meta.push(`${weekDone(it,parse(k||todayK()))}/${it.repeat.per||1} this week`);
   if(opts.inList)meta.push(esc(repeatText(it)));
 
@@ -1742,8 +1754,10 @@ function row(it,opts={}){
   const big=isH(it)&&!oneOff(it)&&!opts.inList&&!opts.over;if(big&&it.time)meta.unshift(`<b class="tm">${esc(it.time)}</b>`);
   /* a goal of several: the circle fills one step per tap; less, more and all at once are in the three-dots menu */
   const cnt=tg>1&&!opts.inList&&!sk&&!missedRow&&!ok;
+  /* a past day done with part of the goal: a tick inside the ring; a tap opens the amount instead of overwriting it */
+  const got=ok&&tg>1&&n<tg&&!opts.inList;
   let h=`<div class="row${ok&&!opts.inList?' done':''}${sk?' skip':''}${missedRow&&!gv?' missed':''}" style="--c:${esc(l.color)}">
-  ${opts.inList?`<span class="dot" style="margin:0 6px"></span>`:`<button class="chk${isH(it)?'':' sqr'}${cnt?' cnt':!ok&&n>0?' part':''}"${cnt?` style="--q:${Math.min(100,n/tg*100)}%"`:''} aria-pressed="${ok}" aria-label="${cnt?L2(`Add one to ${esc(it.title)}, ${n} of ${tg}`,`إضافة واحد: ${esc(it.title)}، ${n} من ${tg}`):`Mark ${esc(it.title)} done`}" data-act="${cnt?'inc':'tog'}" data-id="${esc(it.id)}" data-k="${esc(k)}">${cnt?PLUS:CHECK}</button>`}
+  ${opts.inList?`<span class="dot" style="margin:0 6px"></span>`:`<button class="chk${isH(it)?'':' sqr'}${cnt?' cnt':got?' cnt got':!ok&&n>0?' part':''}"${cnt||got?` style="--q:${Math.min(100,n/tg*100)}%"`:''} aria-pressed="${ok}" aria-label="${cnt?L2(`Add one to ${esc(it.title)}, ${n} of ${tg}`,`إضافة واحد: ${esc(it.title)}، ${n} من ${tg}`):got?L2(`${esc(it.title)}: done, ${n} of ${tg}. Change the amount`,`${esc(it.title)}: منجزة، ${n} من ${tg}. تعديل العدد`):`Mark ${esc(it.title)} done`}" data-act="${cnt?'inc':got?'menu':'tog'}" data-id="${esc(it.id)}" data-k="${esc(k)}">${cnt?PLUS:CHECK}</button>`}
   <button class="body" data-act="edit" data-id="${esc(it.id)}"><span>${esc(it.title)}</span>${sub?`<em>${sub}</em>`:''}${meta.length?`<small>${meta.join(' · ')}</small>`:''}${bar}</button>
   ${it.time&&!big?`<span class="tm">${esc(it.time)}</span>`:''}
   ${big?(v=>!v?'':`<span class="tstk" role="img" data-notr aria-label="${isFlex(it)?L2(`Streak: ${v} weeks`,`السلسلة بالأسابيع: ${v}`):L2(`Streak: ${v} days`,`السلسلة بالأيام: ${v}`)}"><b dir="ltr">${FLAME}${v}${(nx=>nx?`<i class="nxm">/${nx}</i>`:'')(nextMs(it,v).nx)}</b>${isFlex(it)?`<small>${L2(v===1?'week':'weeks',v>2&&v<11?'أسابيع':'أسبوع')}</small>`:''}</span>`)(streak(it)):''}
@@ -1770,7 +1784,7 @@ function overdue(noFilter){
 const pausedOn=(x,k)=>isH(x)&&((k===todayK()&&isPaused(x))||(!!x.start&&k>=x.start&&isPausedDay(x,k)&&(isFlex(x)||baseMatch(x,parse(k)))&&(!endKey(x)||k<=endKey(x))));
 const pauseText=(x,k)=>{const p=(x.pauses||[]).find(p=>k>=p[0]&&(!p[1]||k<=p[1]))||openPause(x),d=v=>esc(fmt(v,{day:'numeric',month:'short'}));if(!p)return '';
   return p[1]&&p[1]<todayK()?`Paused ${d(p[0])} – ${d(p[1])}`:`Paused since ${d(p[0])}${p[1]?' · resumes '+esc(resumeOn(p)):''}`};
-const pausedBox=(a,k)=>a.length?`<details class="some" id="pH" style="margin-top:4px"${openD.pH?' open':''}><summary>⏸ Paused · ${plural(a.length,'habit')}</summary><div class="rsec">${a.map(x=>{const ok=complete(x,k);return `<div class="row skip" style="--c:${esc(listOf(x).color)}"><button class="chk" aria-pressed="${ok}" aria-label="Mark ${esc(x.title)} done" data-act="tog" data-id="${esc(x.id)}" data-k="${esc(k)}"${locked(x,k)?' disabled':''}>${CHECK}</button><button class="body" data-act="hd" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>${ok?'<b>✓ Done</b>':'<b class="frz">Not done</b>'} · ${pauseText(x,k)}</small></button>${k===todayK()&&openPause(x)?`<button class="ghost" data-act="hrfrom" data-id="${esc(x.id)}">Resume</button>`:''}</div>`}).join('')}</div></details>`:'';
+const pausedBox=(a,k)=>a.length?`<details class="some" id="pH" style="margin-top:4px"${openD.pH?' open':''}><summary>⏸ Paused · ${plural(a.length,'habit')}</summary><div class="rsec">${a.map(x=>{const ok=complete(x,k);return `<div class="row skip" style="--c:${esc(listOf(x).color)}"><button class="chk" aria-pressed="${ok}" aria-label="Mark ${esc(x.title)} done" data-act="tog" data-id="${esc(x.id)}" data-k="${esc(k)}"${locked(x,k)?' disabled':''}>${CHECK}</button><button class="body" data-act="hd" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>${ok?'<b>✓ Done</b>'+amtOf(x,k):'<b class="frz">Not done</b>'} · ${pauseText(x,k)}</small></button>${k===todayK()&&openPause(x)?`<button class="ghost" data-act="hrfrom" data-id="${esc(x.id)}">Resume</button>`:''}</div>`}).join('')}</div></details>`:'';
 const missBox=(id,arr,w,f,past,name='Missed')=>arr.length?`<details class="some" id="${id}" style="margin-top:4px"${(past?openD[id]!==false:openD[id])?' open':''}><summary>${name} · ${plural(arr.length,w)}</summary><div class="rsec">${arr.map(f).join('')}</div></details>`:'';
 /* ---------- new look: header line, next habit, prayer order ---------- */
 let headP=0,nxSkip=0;
@@ -2096,7 +2110,7 @@ function dayCell(hs,k,first,cls){const d=parse(k),off=d>parse(todayK())||k<first
   return `<button type="button" class="${cls}${pz?' pz':''}${p>55?' hi':''}${k===todayK()?' td':''}" style="--p:${p}%" ${off?'disabled':''} aria-pressed="${k===hmDay}" data-act="hmd" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${off?'':pz?', all paused':e.v<0?', nothing scheduled':', '+p+'% done'}">${d.getDate()}${cls==='hm'?hjCell(k)+fastDots(k):''}${pz&&cls==='hm'?'<small>⏸</small>':''}</button>`}
 function dayInfo(hs){
   if(!hmDay)return '<p class="hint" style="margin:10px 0 0">Tap a day to see its habits.</p>';
-  const g=dayHabits(hs,hmDay),started=hs.filter(x=>(x.pauses||[]).some(p=>p[0]===hmDay)),e=dayExact(hmDay),isT=hmDay===todayK(),line=(label,a,cls)=>a.length?`<p class="hmr ${cls}"><b>${label}</b> ${a.map(x=>esc(x.title)).join('، ')}</p>`:'';
+  const g=dayHabits(hs,hmDay),started=hs.filter(x=>(x.pauses||[]).some(p=>p[0]===hmDay)),e=dayExact(hmDay),isT=hmDay===todayK(),line=(label,a,cls)=>a.length?`<p class="hmr ${cls}"><b>${label}</b> ${a.map(x=>esc(x.title)+amtOf(x,hmDay)).join('، ')}</p>`:'';
   const body=line('✓ Done',g.done,'ok')+line(isT?'○ To do':'✕ Missed',g.missed,isT?'':'msd')+line('❄ Frozen',g.frozen,'')+line('❄ Forgiven',g.forgiven,'')+line('⏸ Paused',started,'');
   return `<div class="hmi"><b>${esc(fmt(hmDay,{weekday:'long',day:'numeric',month:'long'}))}${e.v<0?'':' · '+pc2(e.v)}</b>${hjOn()?`<small class="hjm" data-notr>${hjText(hmDay)}</small>`:''}${body||(g.paused.length?'':'<p class="hmr">No habits on this day.</p>')}</div>`}
 function monthCal(hs){
@@ -2111,7 +2125,7 @@ function monthCal(hs){
     const now=monday(t),f=monday(parse(first)),min=addD(now,-7*14),max=addD(now,-7*52);let st=f<min?(f<max?max:f):min;
     let cols='',prev=-1,sum=0,n=0,full=0;
     for(let w=st;w<=now;w=addD(w,7)){const mid=addD(w,6)>t?t:addD(w,6),mn=mid.getMonth();let c=`<span class="hmon">${mn!==prev?esc(mid.toLocaleDateString(window.HLOC,{month:'short'})):''}</span>`;prev=mn;
-      for(let i=0;i<7;i++){const d=addD(w,i),k=key(d);c+=dayCell(hs,k,first,'hc');if(d<=t&&k>=first){const e=dayExact(k);if(e.v>=0&&!(k===tk&&e.v<1)){sum+=e.v;n++;if(e.v===1)full++}}}
+      for(let i=0;i<7;i++){const d=addD(w,i),k=key(d);c+=dayCell(hs,k,first,'hc');if(d<=t&&k>=first){const e=dayExact(k);if(e.v>=0&&!(k===tk&&e.v<1)){sum+=e.v;n++;if(e.done===e.total)full++}}}
       cols+=`<div class="hcol">${c}</div>`}
     body=`<div class="hwrap"><div class="hwd">${['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="scroll heatw" aria-label="Heat table"><div class="hcols">${cols}</div></div></div>
       <p class="hint" style="margin:8px 0 0">Average <b>${n?Math.round(sum/n*100)+'%':'–'}</b> · <b>${full}</b> perfect ${full===1?'day':'days'}</p>`;
@@ -2144,18 +2158,18 @@ function vStats(){
   const tEnd=custom?parse(tblTo):t,tStart=custom?tblFrom:key(addD(t,-(tblN-1))),N=custom?dd(parse(tblFrom),tEnd)+1:tblN,yk=key(addD(t,-1)),hs0=hs;{const hs=hs0.filter(x=>x.start<=key(tEnd)&&(!finished(x)||(x.stop||endKey(x))>=tStart)).sort((a,b)=>isPaused(a)-isPaused(b));/* paused habits go last */
   {const tot=hs.map(()=>[0,0]);let rows='';
     for(let i=0;i<N;i++){const d=addD(tEnd,-i),k=key(d);let dn=0,du=0,cells='';
-      hs.forEach((x,j)=>{const col=esc(listOf(x).color),before=k<x.start,fx=isFlex(x),oc=!before&&(fx?!isOff(x,k)||complete(x,k):occurs(x,d)),sp=oc&&skipped(x,k),c=count(x.id,k),tg=target(x),ok=c>=tg;
+      hs.forEach((x,j)=>{const col=esc(listOf(x).color),before=k<x.start,fx=isFlex(x),oc=!before&&(fx?!isOff(x,k)||complete(x,k):occurs(x,d)),sp=oc&&skipped(x,k),c=count(x.id,k),tg=target(x),ok=complete(x,k);
         let cls,txt='';
-        if(pzDay(x,k)){cls='pz';txt='⏸'}else if(!oc)cls='na';else if(sp){cls='sk';txt='❄'}else if(ok){cls='y';txt=tg>1?String(c):'✓'}else if(c>0){cls='pa';txt=c+'/'+tg}else if(forgivenDay(x,k)){cls='gv';txt='❄'}else cls=fx?'fx':k===tk?'td':'no';
+        if(pzDay(x,k)){cls='pz';txt='⏸'}else if(!oc)cls='na';else if(sp){cls='sk';txt='❄'}else if(ok){cls=c<tg?'y psome':'y';txt=c<tg?c+'/'+tg:tg>1?String(c):'✓'}else if(c>0){cls='pa';txt=c+'/'+tg}else if(forgivenDay(x,k)){cls='gv';txt='❄'}else cls=fx?'fx':k===tk?'td':'no';
         if(oc&&!sp&&(!fx||ok)&&!(k===tk&&!ok)){du++;tot[j][1]++;if(ok){dn++;tot[j][0]++}}
-        cells+=`<td><button class="pc ${cls}" style="--c:${col}" data-act="ptog" data-id="${esc(x.id)}" data-k="${k}"${oc&&!locked(x,k)?'':' disabled'} aria-label="${esc(x.title)}, ${esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}))}${ok?', done':cls==='pz'?', paused':''}">${txt}</button></td>`});
+        cells+=`<td><button class="pc ${cls}" style="--c:${col}" data-act="ptog" data-id="${esc(x.id)}" data-k="${k}"${oc&&!locked(x,k)?'':' disabled'} aria-label="${esc(x.title)}, ${esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}))}${oc?amtOf(x,k):''}${ok?', done':cls==='pz'?', paused':''}">${txt}</button></td>`});
       rows+=`<tr data-k="${k}"${k===tk?' class="tdr"':''}><th scope="row"><b>${k===tk?'Today':k===yk?'Yesterday':esc(d.toLocaleDateString(window.HLOC,{weekday:'short'}))}</b><small>${esc(fmt(k,{day:'numeric',month:'short',...(k.slice(0,4)!==tk.slice(0,4)?{year:'2-digit'}:{})}))}</small></th>${cells}<td class="pp">${du?Math.round(dn/du*100)+'%':'–'}</td></tr>`}
     h+=`<h2>Progress table</h2><div class="seg rng" role="group" aria-label="Days in table">${[7,14,30].map(v=>`<button type="button" aria-pressed="${tblN===v}" data-act="tbln" data-v="${v}">${v} days</button>`).join('')}<button type="button" aria-pressed="${custom}" data-act="tbln" data-v="0">Custom</button></div>
     ${custom?`<div class="trg"><label>From<input type="date" id="tblFrom" value="${tblFrom}" max="${tblTo}"></label><label>To<input type="date" id="tblTo" value="${tblTo}" min="${tblFrom}" max="${tk}"></label></div>`:''}
     ${hs.length?`
     <div class="ptw"><table class="ptab"><thead><tr><th scope="col">Day</th>${hs.map(x=>`<th scope="col" title="${esc(x.title)}"><span class="dot" style="--c:${esc(listOf(x).color)}"></span>${esc(x.title)}</th>`).join('')}<th scope="col">Day %</th></tr></thead>
     <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th>${tot.map(([a,b])=>`<td>${b?Math.round(a/b*100)+'%':'–'}</td>`).join('')}<td></td></tr></tfoot></table></div>
-    <p class="leg"><span><i class="ly"></i>done</span><span><i style="background:color-mix(in srgb,var(--sun) 30%,var(--bg))"></i>partly</span><span><i class="ln"></i>missed</span><span><i class="lz"></i>⏸ paused</span>${frzOn()?'<span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span>':''}<span style="margin-left:auto">${frzOn()?'Tap a cell to tick, untick or freeze':'Tap a cell to tick or untick'}</span></p>
+    <p class="leg"><span><i class="ly"></i>done</span><span><i class="lq"></i><span data-notr>${L2('part of the goal, counts as done','جزء من الهدف، يُحسب منجزاً')}</span></span><span><i class="ln"></i>missed</span><span><i class="lz"></i>⏸ paused</span>${frzOn()?'<span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span>':''}<span style="margin-left:auto">${frzOn()?'Tap a cell to tick, untick or freeze':'Tap a cell to tick or untick'}</span></p>
     <button class="btn soft" style="width:100%;margin-top:10px" data-act="ptexp">Export to Google Sheets</button>`:'<p class="ins">No habits in these dates.</p>'}`}
   }}
   // patterns
@@ -2203,8 +2217,8 @@ function vHabit(){
   const x={...x0,id:detail},t=parse(todayK()),tk=todayK(),l=listOf(x),c=catOf(x),sk=streak(x),bs=bestStreak(x),tot=totalDone(x),u=isFlex(x)?'week':'day';
   const mo=detMonth||key(new Date(t.getFullYear(),t.getMonth(),1)),m=parse(mo),first=monday(m),last=new Date(m.getFullYear(),m.getMonth()+1,0);
   let cal='';for(let d=first;d<=last||d.getDay()!==1;d=addD(d,1)){const k=key(d),inM=d.getMonth()===m.getMonth(),fut=d>t,oc=occurs(x,d),sp=skipped(x,k),cp=complete(x,k),part=!cp&&count(x.id,k)>0;
-    const pz=inM&&pzDay(x,k),cls=!inM?'out':pz?'pz':fut?'fut':cp?'y':sp?'sk':part?'pt':forgivenDay(x,k)?'gv':oc||(isFlex(x)&&!isOff(x,k))?(k<x.start?'':'no'):'';
-    cal+=`<button type="button" class="cd ${cls}${k===tk?' td':''}" ${!inM||fut||pz||locked(x,k)||k<x.start?'disabled':''} data-act="caltog" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${cp?', done':''}">${d.getDate()}${inM?hjCell(k)+fastDots(k):''}</button>`}
+    const pz=inM&&pzDay(x,k),cls=!inM?'out':pz?'pz':fut?'fut':cp?(full(x,k)?'y':'y psome'):sp?'sk':part?'pt':forgivenDay(x,k)?'gv':oc||(isFlex(x)&&!isOff(x,k))?(k<x.start?'':'no'):'';
+    cal+=`<button type="button" class="cd ${cls}${k===tk?' td':''}" ${!inM||fut||pz||locked(x,k)||k<x.start?'disabled':''} data-act="caltog" data-k="${k}" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}${amtOf(x,k)}${cp?', done':''}">${d.getDate()}${inM&&amtOf(x,k)?`<small class="amt" dir="ltr">${count(x.id,k)}/${target(x)}</small>`:''}${inM?hjCell(k)+fastDots(k):''}</button>`}
   const wk=[];for(let i=11;i>=0;i--){const ms=addD(monday(t),-7*i);let s=0,cn=0;for(let j=0;j<7;j++){const d=addD(ms,j),k=key(d);if(d>t||k<x.start)continue;if(isFlex(x)){if(complete(x,k))cn++;continue}if(occurs(x,d)&&!skipped(x,k)){s++;if(complete(x,k))cn++}}
     if(isFlex(x))s=key(addD(ms,6))<x.start?0:Math.max(1,+x.repeat.per||1);wk.push({l:fmt(key(ms),{day:'numeric',month:'short'}),v:s?Math.min(1,cn/s):-1})}
   const wdays=[1,2,3,4,5,6,0].map(w=>{let s=0,cn=0;for(let i=0;i<90;i++){const d=addD(t,-i),k=key(d);if(k<x.start)break;if(d.getDay()!==w||(i===0&&!complete(x,k)))continue;if(occurs(x,d)&&!skipped(x,k)){s++;if(complete(x,k))cn++}}return {l:WN[w],v:s?cn/s:-1}});
@@ -2215,7 +2229,7 @@ function vHabit(){
   <div class="big four"><div><b>${sk}</b><span>${u} streak</span></div><div><b>${bs}</b><span>best streak</span></div><div><b>${pc(habitRate(x,30))}</b><span>last 30 days</span></div><div><b>${tot}</b><span>days done</span></div></div>
   <h2>Calendar</h2><div class="card2" style="--c:${esc(l.color)}"><div class="mnav"><button data-act="mon" data-v="-1" aria-label="Previous month">‹</button><b>${esc(m.toLocaleDateString(window.HLOC,{month:'long',year:'numeric'}))}${hjSpan(m)}</b><button data-act="mon" data-v="1" aria-label="Next month">›</button></div>
   <div class="cal">${[1,2,3,4,5,6,0].map(i=>WL[i]).map(d=>`<span>${d}</span>`).join('')}${cal}</div>
-  <p class="leg"><span><i class="ly"></i>done</span><span><i class="ln"></i>missed</span>${frzOn()?'<span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span>':''}<span><i class="lz"></i>⏸ paused</span><span style="margin-left:auto">${frzOn()?'Tap a day to fix or freeze it':'Tap a day to fix it'}</span></p></div>
+  <p class="leg"><span><i class="ly"></i>done</span>${target(x)>1?`<span><i class="lq"></i><span data-notr>${L2('part of the goal, counts as done','جزء من الهدف، يُحسب منجزاً')}</span></span>`:''}<span><i class="ln"></i>missed</span>${frzOn()?'<span><i class="lk"></i>❄ frozen</span><span class="gv">❄ forgiven</span>':''}<span><i class="lz"></i>⏸ paused</span><span style="margin-left:auto">${frzOn()?'Tap a day to fix or freeze it':'Tap a day to fix it'}</span></p></div>
   ${(()=>{const ns=Object.keys(S.days).filter(k=>noteOf(x.id,k)).sort().reverse().slice(0,30);return ns.length?`<h2>Notes</h2><div class="card2">${ns.map(k=>`<div class="upr"><span><b>${esc(fmt(k,{weekday:'short',day:'numeric',month:'short'}))}</b> · <span data-notr style="overflow-wrap:anywhere">${esc(noteOf(x.id,k))}</span></span></div>`).join('')}</div>`:''})()}
   <h2>Last 12 weeks</h2><div class="card2"><div class="wkb" style="--c:${esc(l.color)}">${wk.map(w=>`<div title="${esc(w.l)}: ${pc(w.v)}"><i style="height:${w.v<0?0:Math.max(3,Math.round(w.v*100))}%"></i></div>`).join('')}</div><p class="leg"><span>${esc(wk[0].l)}</span><span style="margin-left:auto">this week</span></p></div>
   ${isFlex(x)?'':`<h2>By weekday, last 90 days</h2><div class="card2">${bars(wdays.map(w=>({...w,c:l.color})))}</div>`}
@@ -2351,7 +2365,7 @@ function drawEditor(){
   </div>`}`}
 
 
-  ${H?`<label>Daily goal</label><div class="two"><input type="number" id="eTg" min="1" max="999" value="${esc(e.target||1)}" aria-label="Goal amount"><input type="text" id="eGU" value="${esc(e.unit)}" placeholder="unit, e.g. glasses (optional)" aria-label="Goal unit"></div><p class="hint">Start small. After 2 steady weeks the app suggests raising it.</p>`:''}
+  ${H?`<label>Daily goal</label><div class="two"><input type="number" id="eTg" min="1" max="999" value="${esc(e.target||1)}" aria-label="Goal amount"><input type="text" id="eGU" value="${esc(e.unit)}" placeholder="unit, e.g. glasses (optional)" aria-label="Goal unit"></div><p class="hint">Start small. After 2 steady weeks the app suggests raising it.</p><p class="hint" data-notr>${L2('Any amount, even one, makes it a done day once the day ends. The amount stays visible, like 2/8.','أي مقدار، ولو واحد، يجعل اليوم منجزاً عند نهايته، ويبقى العدد ظاهراً مثل 2/8.')}</p>`:''}
   <details class="more" id="eMore"${e.more?' open':''}><summary data-notr><b>${L2('More options','خيارات أكثر')}</b><small>${moreSum(e,nd)}</small></summary>
   ${H?TIME:nd?'':cuePick(e)}
   <label for="eList">List</label><select id="eList">${ls.length?ls.map(l=>`<option value="${esc(l.id)}"${l.id===e.list?' selected':''}>${esc(l.name)}</option>`).join(''):'<option value="">Personal (new)</option>'}</select>
@@ -2430,6 +2444,7 @@ function drawMenu(){
   if(k===t&&it.start&&!complete(it,k)&&!locked(it,k)&&(isH(it)||!skipped(it,k)))items.push(markedMiss(it,k)?['m-unmiss','↺ Back to To do','today']:['m-miss','✕ Mark as missed','today']);
   if(o&&!isH(it)){if(it.start!==t)items.push(['m-today','Move to today']);items.push(['m-tom','Move to tomorrow']);if(it.start)items.push(['m-some','Move to someday','no date'])}
   items.push(['m-note','📝 Daily note',noteOf(it.id,k||t)?'written':'']);
+  if(it.start&&!it.stop)items.push(['m-rem','🔔 '+L2('Reminder','تذكير'),remVal(it)==='none'?L2('none','بلا'):remWhen(it)]);
   items.push(['m-dup','Duplicate']);
   {const r=it.repeat||{};if(!o&&!it.stop&&(r.end==='after'||(r.end==='on'&&r.until)))items.push(['m-ext','Extend',finished(it)?'finished':r.end==='after'?timesOf(it)+' times':'until '+fmt(r.until,{day:'numeric',month:'short'})])}
   if(isH(it)&&!o){if(it.stop)items.push(['m-restart','▶ Restart habit','ended']);
@@ -2441,9 +2456,9 @@ function drawMenu(){
   if(!(it.repeat&&it.repeat.unit==='sunnah'))items.push(['m-kind',isH(it)?'Change to task':'Change to habit']);
   if(!M.arm)items.push(['m-del','Delete','','red']);
   const tgm=target(it),nm=k?count(it.id,k):0,stepper=tgm>1&&k&&!skipped(it,k)?`<div class="mstep"><button type="button" class="mini" data-act="dec" data-id="${esc(it.id)}" data-k="${esc(k)}" aria-label="One less"${nm?'':' disabled'}>−</button><b data-notr><span dir="ltr">${nm}/${tgm}</span> ${esc(it.unit||'')}</b><button type="button" class="mini" data-act="inc" data-id="${esc(it.id)}" data-k="${esc(k)}" aria-label="One more">+</button><button type="button" class="ghost" data-act="tog" data-id="${esc(it.id)}" data-k="${esc(k)}" data-notr>${nm>=tgm?L2('Clear','تصفير'):L2('All done','إنجازها كلها')}</button></div>`:'';
-  $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3>${stepper}<p style="margin:0 0 8px;color:var(--mut);font-size:14px">${esc(listOf(it).name)} · ${esc(repeatText(it))}${it.time?' at '+esc(it.time):''}</p>`+
+  $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3>${stepper}<p style="margin:0 0 8px;color:var(--mut);font-size:14px">${stepper&&k<t?`<b>${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}</b> · `:''}${esc(listOf(it).name)} · ${esc(repeatText(it))}${it.time?' at '+esc(it.time):''}</p>`+
    items.map(([a,tx,sm,c])=>`<button class="mi${c?' '+c:''}" role="menuitem" data-act="${a}">${esc(tx)}${sm?`<small>${esc(sm)}</small>`:''}</button>`+
-     (a==='m-ext'&&M.ext?extPanel(it):'')+(a==='m-note'&&M.note?notePanel(it,k||t):'')+(a==='m-pfrom'&&M.pf?pausePanel(it):'')+(a==='m-rfrom'&&M.rf?resumePanel(it):'')+(a==='m-cats'&&M.cats?[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>{const on=c.id?catIds(it).includes(c.id):!catIds(it).length;return `<button class="mi sub" role="menuitemcheckbox" aria-checked="${on}" data-act="m-cv" data-c="${esc(c.id)}">${c.id?tag(c):'None'}<small>${on?'✓':''}</small></button>`}).join(''):'')+(a==='m-lists'&&M.lists?lists().map(l=>`<button class="mi sub" role="menuitem" data-act="m-mv" data-l="${esc(l.id)}"><span class="dot" style="--c:${esc(l.color)};margin-right:10px"></span>${esc(l.name)}${l.id===it.list?'<small>current</small>':''}</button>`).join(''):'')).join('')+
+     (a==='m-rem'&&M.rem?remMenu(it):'')+(a==='m-ext'&&M.ext?extPanel(it):'')+(a==='m-note'&&M.note?notePanel(it,k||t):'')+(a==='m-pfrom'&&M.pf?pausePanel(it):'')+(a==='m-rfrom'&&M.rf?resumePanel(it):'')+(a==='m-cats'&&M.cats?[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>{const on=c.id?catIds(it).includes(c.id):!catIds(it).length;return `<button class="mi sub" role="menuitemcheckbox" aria-checked="${on}" data-act="m-cv" data-c="${esc(c.id)}">${c.id?tag(c):'None'}<small>${on?'✓':''}</small></button>`}).join(''):'')+(a==='m-lists'&&M.lists?lists().map(l=>`<button class="mi sub" role="menuitem" data-act="m-mv" data-l="${esc(l.id)}"><span class="dot" style="--c:${esc(l.color)};margin-right:10px"></span>${esc(l.name)}${l.id===it.list?'<small>current</small>':''}</button>`).join(''):'')).join('')+
    (M.arm?delChoices('m-d').replace('${KIND}',isH(it)?'habit':'task'):'')+`<button class="btn soft" style="width:100%;margin-top:14px" data-act="m-close">Close</button>`;
 }
 
@@ -2569,11 +2584,14 @@ function pauseLock(it,k){if(!locked(it,k))return false;toast('Paused on this day
 let FZ=null;
 function dayAction(id,k){const it={...S.items[id],id};if(!S.items[id])return;const tk=todayK();
   if(pauseLock(it,k))return;
+  /* done with part of the goal: open the amount, so a tap never turns 2/8 into 8/8 */
+  if(isH(it)&&complete(it,k)&&!full(it,k)){openMenu(id,k);return}
   if(!isH(it)||k>tk||complete(it,k)||(k===tk&&!skipped(it,k))){toggle(id,k,'tog');return}
   FZ={id,k};const fr=skipped(it,k),tg=target(it),n=count(id,k);
   $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3><p style="margin:0 0 12px;color:var(--mut);font-size:14px">${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))} · ${fr?'❄ frozen':n?`${n}/${tg} done`:'missed'}</p>
     <div class="delc" style="border-color:var(--line);background:var(--card)">
     <button type="button" class="btn sun" data-act="fz-done">Mark as done${tg>1?` (${tg}/${tg})`:''}</button>
+    ${tg>1&&!fr?`<button type="button" class="btn soft" data-act="menu" data-id="${esc(id)}" data-k="${esc(k)}" data-notr>${L2('Enter the amount','تحديد العدد')}</button>`:''}
     ${frzOn()?`<button type="button" class="btn soft" data-act="${fr?'fz-un':'fz-on'}">${fr?'Unfreeze (count it as missed)':'❄ Freeze this day'}</button>
     <small>A frozen day keeps your streak alive but doesn't add to it. Freezes and forgiven misses share ${MAXFZ} excused days per week (Mon–Sun). <b>${freezesLeft(it,k)} of ${MAXFZ} left this week.</b></small>`:''}</div>
     <div style="margin-top:12px"><label class="lb" for="mNote">Daily note</label>${noteBox(noteOf(id,k))}<button class="btn soft" style="width:100%;margin-top:8px" data-act="fz-note">Save note only</button></div>
@@ -2759,6 +2777,7 @@ document.addEventListener('click',ev=>{
   else if(a==='nxskip'){nxSkip++;render()}
   else if(a==='ord'){try{localStorage.setItem('habits-ord',b.dataset.v)}catch(e){}render()}
   else if(a==='prgps')prLocate(true);
+  else if(a==='prnotif'){$('#accBtn').click();$('#remSec').scrollIntoView({block:'center'})}
   else if(a==='prmonth'){pmY=0;pmH='';view='pmonth';render();scrollTo(0,0)}
   else if(a==='prpin'){const n=native();if(n&&n.pinPrayerWidget){const all=b.dataset.v==='all';if(all)syncWidget();prSent='';syncPrayerWidget();(all?n.pinCombinedWidget():n.pinPrayerWidget()).then(r=>{if(!r||!r.ok)toast(L2('Add it from your home screen: long-press, then Widgets.','أضفه من الشاشة الرئيسية: اضغط مطوّلاً ثم الأدوات.'))})}}
   else if(a==='pmcol')prToggleCol(b.dataset.v);
@@ -2901,6 +2920,8 @@ function menuAct(a,b){
   else if(a==='m-end'){if(!M.endArm){M.endArm=true;drawMenu();return}endHabit(id);closeMenu();render();toast('Habit ended. Its history is kept')}
   else if(a==='m-restart'){restartHabit(id);closeMenu();render();toast('Habit restarted')}
   else if(a==='m-lists'){M.lists=!M.lists;drawMenu()}
+  else if(a==='m-rem'){M.rem=!M.rem;drawMenu();const f=$('#mRT');f&&f.scrollIntoView&&f.scrollIntoView({block:'center'})}
+  else if(a==='m-remgo'){const e=remE(it),v=remVal(e);write('items',id,{...S.items[id],time:e.time||'',remind:v});closeMenu();toast(v==='none'?L2('No reminder','بلا تذكير'):L2('Reminder saved','تم حفظ التذكير'));if(v!=='none')remAsk()}
   else if(a==='m-ext'){M.ext=!M.ext;drawMenu()}
   else if(a==='m-extq'){const n=$('#mExtN'),dd0=$('#mExtD');if(n){n.value=b.dataset.v;const l=$('#mExtL');if(l)l.textContent=b.dataset.v}else if(dd0)dd0.value=b.dataset.v}
   else if(a==='m-streak'){if(applyStreak(id))closeMenu()}
@@ -3078,6 +3099,7 @@ function vPrayer(){if(!prAsked){prAsked=true;setTimeout(()=>prLocate(false),0)}
     <div class="prdate"><b>${esc(parse(k).toLocaleDateString(window.HLOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</b><small>${esc(hjText(k))}</small></div>
     <ul class="prlist">${['fajr','shuruq','duha','dhuhr','asr','maghrib','isha'].map(row).join('')}<li class="qy"><span>${prName('qiyam')}</span><b>${hm(t.qiyam,1)}</b></li></ul>
     ${prMsg?`<p class="hint">${esc(prMsg)}</p>`:''}${loc.def?`<button type="button" class="btn soft" style="width:100%" data-act="prgps">${L2('Use my location (GPS)','استخدم موقعي (GPS)')}</button>`:''}
+    <button type="button" class="btn soft" style="width:100%;margin-top:8px" data-act="prnotif">🔔 ${L2('Prayer time notifications','إشعارات أوقات الصلاة')} · ${prn().on.length||L2('off','مغلقة')}</button>
     ${native()?`<button type="button" class="btn soft" style="width:100%;margin-top:8px" data-act="prpin">${L2('Add prayer widget to home screen','أضف ويدجت الصلاة إلى الشاشة الرئيسية')}</button><button type="button" class="btn soft" style="width:100%;margin-top:8px" data-act="prpin" data-v="all">${L2('Add prayers + today widget','أضف الويدجت المدمج (الصلاة والمهام)')}</button>`:''}
     <p class="hint">${L2(`Worked out with the ${PR_M[prMethod(loc)][2][0]} method. Times can differ by a few minutes from your mosque.`,`محسوبة بطريقة ${PR_M[prMethod(loc)][2][1]}. قد تختلف بضع دقائق عن مسجدك.`)}</p></div>`}
 /* the monthly prayer table itself: on its own page and inside the calendar of Today */
@@ -3187,9 +3209,9 @@ new MutationObserver(calLock).observe(document.body,{childList:true,subtree:true
 /* ---------- data file ---------- */
 const native=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.DailyNative||null;
 /* appearance and saved choices travel with the backup too */
-const SETKEYS={accent:'habits-accent',theme:'habits-theme',lang:'habits-lang',ui:'habits-ui',view:'habits-view',hijri:'habits-hijri',loc:'habits-loc',pcols:'habits-pcols',frz:'habits-frz',pmcal:'habits-pmcal'};
+const SETKEYS={accent:'habits-accent',theme:'habits-theme',lang:'habits-lang',ui:'habits-ui',view:'habits-view',hijri:'habits-hijri',loc:'habits-loc',pcols:'habits-pcols',frz:'habits-frz',pmcal:'habits-pmcal',prn:'habits-prn'};
 function settingsNow(){const o={};for(const[n,k]of Object.entries(SETKEYS)){try{const v=localStorage.getItem(k);if(v)o[n]=v}catch(e){}}return o}
-const SETOK={pmcal:v=>v==='g'||v==='h',frz:v=>v==='0'||v==='1',accent:v=>/^#[0-9a-f]{6}$/i.test(v),theme:v=>v==='light'||v==='dark',lang:v=>v==='ar',hijri:v=>v==='off',loc:v=>isObjText(v),pcols:v=>isObjText(v),ui:v=>isObjText(v),view:v=>isObjText(v)};
+const SETOK={prn:v=>isObjText(v),pmcal:v=>v==='g'||v==='h',frz:v=>v==='0'||v==='1',accent:v=>/^#[0-9a-f]{6}$/i.test(v),theme:v=>v==='light'||v==='dark',lang:v=>v==='ar',hijri:v=>v==='off',loc:v=>isObjText(v),pcols:v=>isObjText(v),ui:v=>isObjText(v),view:v=>isObjText(v)};
 function isObjText(v){if(v.length>20000)return false;try{const o=JSON.parse(v);return !!o&&typeof o==='object'}catch(e){return false}}
 const dataText=()=>{saveView();return JSON.stringify({app:'daily-habits',version:APP_VERSION,lists:S.lists,items:S.items,days:S.days,cats:S.cats,challenges:S.challenges,settings:settingsNow()},null,2)};
 function dataName(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `daily-habits_${key(d)}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}_${Math.random().toString(36).slice(2,6)}.json`}
@@ -3234,6 +3256,10 @@ function widgetData(){
 /* ---------- reminders: hand the phone the next 30 days; it shows them even when the app is closed ---------- */
 let remSent='',remState='',remT=0;
 const remNative=()=>{const n=native();return n&&n.setReminders?n:null};
+/* notifications for the prayer times themselves: which ones, and how many minutes before */
+const PRN_KEY='habits-prn',PRN_ALL=['fajr','shuruq','duha','dhuhr','asr','maghrib','isha','qiyam'],PRN_M=[0,5,10,15,30];
+function prn(){try{const o=JSON.parse(lsGet(PRN_KEY)||'{}');return {on:PRN_ALL.filter(n=>Array.isArray(o.on)&&o.on.includes(n)),m:PRN_M.includes(+o.m)?+o.m:0}}catch(e){return {on:[],m:0}}}
+let remTest=0;
 function remData(){const L=[],all=allItems().filter(x=>x.start&&remVal(x)!=='none'),t0=parse(todayK()),now=Date.now(),loc=prLoc(),prs={};memo={};
   const ago={0:L2('Now','الآن'),5:L2('In 5 min','بعد 5 دقائق'),10:L2('In 10 min','بعد 10 دقائق'),30:L2('In 30 min','بعد 30 دقيقة'),60:L2('In 1 hour','بعد ساعة')};
   if(all.length)for(let i=0;i<30;i++){const d=addD(t0,i),k=key(d);
@@ -3242,7 +3268,12 @@ function remData(){const L=[],all=allItems().filter(x=>x.start&&remVal(x)!=='non
       if(remKind(x)==='t'){const[h,mi]=x.time.split(':').map(Number);at=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,mi-m);b=`${ago[m]} · ${x.time}`}
       else{const n=SLOTS[praySlot(x)],p=(prs[k]=prs[k]||prDay(k,loc))[n];if(!p)continue;at=+p-m*6e4;b=m?L2('After ','بعد ')+prName(n):L2(`It is time for ${prName(n)}`,`حان وقت ${prName(n)}`)}
       if(at>now)L.push({id:x.id,k,at,t:x.title,b,one:target(x)<=1})}}
-  L.sort((a,b)=>a.at-b.at);return JSON.stringify({done:L2('Done','تم'),ch:L2('Reminders','التذكيرات'),list:L.slice(0,300)})}
+  const pn=prn();
+  /* one shared id: a new prayer replaces the notification of the one before */
+  if(pn.on.length)for(let i=-1;i<30;i++){const t=prDay(key(addD(t0,i)),loc);for(const n of pn.on){if(!t[n])continue;const at=+t[n]-pn.m*6e4;
+    if(at>now)L.push({id:'prayer',k:'pr',at,t:prName(n)+' · '+hm(t[n],1).replace(/<[^>]*>/g,''),b:pn.m?L2(`In ${pn.m} min`,`بعد ${pn.m} ${pn.m<11?'دقائق':'دقيقة'}`):L2(`It is time for ${prName(n)}`,`حان وقت ${prName(n)}`),one:false})}}
+  if(remTest>now)L.push({id:'test',k:'pr',at:remTest,t:"Ali'm",b:L2('Notifications work.','الإشعارات شغالة.'),one:false});
+  L.sort((a,b)=>a.at-b.at);return JSON.stringify({done:L2('Done','تم'),ch:L2('Reminders','التذكيرات'),list:L.slice(0,600)})}
 function syncReminders(){if(!remNative()||!ready)return;clearTimeout(remT);remT=setTimeout(async()=>{const n=remNative();if(!n)return;
   try{const d=remData();if(d!==remSent){await n.setReminders({data:d});remSent=d}
     remState=((await n.notifyState())||{}).state||'';
@@ -3251,10 +3282,33 @@ function syncReminders(){if(!remNative()||!ready)return;clearTimeout(remT);remT=
   catch(e){remSent=''}},400)}
 async function remAsk(){const n=remNative();if(!n)return;lsPut('habits-remask','1');
   try{remState=((await n.askNotify())||{}).state||'';if(remState==='denied')toast(L2("Allow notifications for Ali'm in the phone's settings",'اسمح بإشعارات Ali\'m من إعدادات الموبايل'))}catch(e){}}
+/* Options → Reminders */
+const remWhen=x=>remKind(x)==='t'?x.time+(+remVal(x)?' · '+L2(`${remVal(x)} min before`,`قبل ${remVal(x)} د`):''):prName(SLOTS[praySlot(x)])+(+remVal(x)?' · '+L2(`${-remVal(x)} min after`,`بعد ${-remVal(x)} د`):'');
+function remDraw(){const n=remNative(),p=prn(),its=allItems().filter(x=>remVal(x)!=='none'&&!finished(x)&&!x.stop&&!x.done);$('#remHead').textContent=L2('Reminders','التذكيرات');
+  const st=!n?`<p class="hint">${L2('Notifications come from the phone app. What you choose here is saved.','الإشعارات تصل من تطبيق الموبايل. اختياراتك هنا تُحفظ.')}</p>`:remState==='granted'?`<p class="remst ok">✓ ${L2('Notifications are allowed','الإشعارات مسموحة')}</p>`:remState==='denied'?`<p class="remst no">✕ ${L2("Notifications are off. Phone settings → Apps → Ali'm → Notifications",'الإشعارات مغلقة. إعدادات الموبايل ← التطبيقات ← Ali\'m ← الإشعارات')}</p>`:`<button type="button" class="btn sun" style="width:100%" data-rem="ask">${L2('Allow notifications','السماح بالإشعارات')}</button>`;
+  $('#remSec').innerHTML=`${st}${n?`<button type="button" class="btn soft" style="width:100%;margin-top:8px" data-rem="test">${L2('Try a notification (in 10 seconds)','جرّب إشعاراً (بعد 10 ثوانٍ)')}</button>`:''}
+    <div class="lb">${L2('Prayer time notifications','إشعارات أوقات الصلاة')}</div><div class="seg">${PRN_ALL.map(x=>`<button type="button" aria-pressed="${p.on.includes(x)}" data-rem="p" data-v="${x}">${prName(x)}</button>`).join('')}</div>
+    <button type="button" class="ghost" style="padding:0" data-rem="${p.on.length?'none':'five'}">${p.on.length?L2('Turn all off','إيقاف الكل'):L2('Turn on the five prayers','تفعيل الصلوات الخمس')}</button>
+    <div class="lb">${L2('When','متى')}</div><div class="seg">${PRN_M.map(m=>`<button type="button" aria-pressed="${p.m===m}" data-rem="m" data-v="${m}">${m?L2(`${m} min before`,`قبل ${m} د`):L2('At its time','عند دخوله')}</button>`).join('')}</div>
+    <div class="lb">${L2('Habits and tasks with a reminder','عادات ومهام لها تذكير')}</div>${its.length?its.map(x=>`<button type="button" class="remli" data-rem="i" data-v="${esc(x.id)}"><span>${esc(x.title)}</span><small>${esc(remWhen(x))}</small></button>`).join(''):`<p class="hint">${L2('None yet. Tap ⋮ beside a habit, then Reminder.','لا يوجد بعد. اضغط ⋮ بجانب العادة ثم «تذكير».')}</p>`}`}
+$('#accBtn').addEventListener('click',()=>{remDraw();const n=remNative();if(n)n.notifyState().then(r=>{remState=(r||{}).state||'';remDraw()}).catch(()=>{})});
+$('#csheet').addEventListener('click',async e=>{const b=e.target.closest('[data-rem]');if(!b)return;e.stopPropagation();const a=b.dataset.rem,v=b.dataset.v,p=prn();
+  if(a==='i'){$('#csheet').classList.remove('on');openMenu(v,null);M.rem=1;drawMenu();return}
+  if(a==='test'){await remAsk();if(remState==='granted'){remTest=Date.now()+1e4;remSent='';syncReminders();toast(L2('Coming in 10 seconds. You can close the app','يصل بعد 10 ثوانٍ. يمكنك إغلاق التطبيق'))}remDraw();return}
+  if(a==='ask'){await remAsk();remDraw();return}
+  if(a==='p')p.on=p.on.includes(v)?p.on.filter(x=>x!==v):[...p.on,v];else if(a==='five')p.on=['fajr','dhuhr','asr','maghrib','isha'];else if(a==='none')p.on=[];else if(a==='m')p.m=+v;
+  lsPut(PRN_KEY,JSON.stringify(p));const y=$('#csheet .panel').scrollTop;remDraw();$('#csheet .panel').scrollTop=y;if(p.on.length&&a!=='m')await remAsk();remDraw();$('#csheet .panel').scrollTop=y;syncReminders();if(view==='prayer')render()});
+/* ⋮ → Reminder: a time and when to be told, without opening the edit form */
+const remE=it=>({...it,time:M.rt??it.time??'',remind:M.rv??it.remind});
+function remSel(it){const e=remE(it),k=remKind(e),v=remVal(e),o=k==='p'?PREM():['none','0','5','10','30','60'].map(x=>[x,window.HAR?({none:'بلا تذكير',0:'في الوقت نفسه',5:'قبل 5 دقائق',10:'قبل 10 دقائق',30:'قبل 30 دقيقة',60:'قبل ساعة'})[x]:REM[x]]);
+  return `<select id="mRV" aria-label="${L2('Reminder','التذكير')}"${k?'':' disabled'}>${o.map(([x,l])=>`<option value="${x}"${x===v?' selected':''}>${l}</option>`).join('')}</select><p class="hint">${!k?L2('Choose a time first.','اختر وقتاً أولاً.'):k==='p'?L2(`Follows ${prName(SLOTS[praySlot(e)])}. Choose a time to use that instead.`,`يتبع ${prName(SLOTS[praySlot(e)])}. اختر وقتاً ليعتمد عليه بدلاً منها.`):!remNative()?L2('Reminders come from the phone app.','التذكيرات تصل من تطبيق الموبايل.'):''}</p>`}
+const remMenu=it=>`<div class="ext" data-notr><label class="lb" for="mRT">${L2('Time','الوقت')}</label><div class="inl"><input type="time" id="mRT" value="${esc(remE(it).time)}"></div><div id="mRS" style="margin:8px 0">${remSel(it)}</div><button type="button" class="btn sun" data-act="m-remgo" style="width:100%;margin-top:10px">${L2('Save','حفظ')}</button></div>`;
+document.addEventListener('change',ev=>{if(!M||!S.items[M.id])return;const it={...S.items[M.id],id:M.id};
+  if(ev.target.id==='mRT'){M.rt=ev.target.value;if(M.rt&&remVal(remE(it))==='none')M.rv='0';$('#mRS').innerHTML=remSel(it)}else if(ev.target.id==='mRV')M.rv=ev.target.value});
 /* back from the notification shade: a Done tapped there shows at once */
 addEventListener('focus',()=>{if(ready&&!editing&&!drag)syncWidget()});
 function applyWidget(list){for(const p of list){const raw=S.items[p.id];if(!raw)continue;const it={...raw,id:p.id};memo={};
-  if(complete(it,p.k)!==!!p.v){if(it.start&&skipped(it,p.k))setSkip(p.id,p.k,false);toggle(p.id,p.k,'tog');memo={}}
+  if(full(it,p.k)!==!!p.v){if(it.start&&skipped(it,p.k))setSkip(p.id,p.k,false);toggle(p.id,p.k,'tog');memo={}}
   /* the widget's cross and arrow */
   if('m' in p&&it.start&&!locked(it,p.k)&&!!(S.days[p.k]&&S.days[p.k].m&&S.days[p.k].m[p.id])!==!!p.m)setMiss(p.id,p.k,!!p.m)}}
 async function syncWidget(){const n=native();if(!n||!ready||wBusy)return;wBusy=true;
