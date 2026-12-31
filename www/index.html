@@ -374,7 +374,7 @@ h2,details.some summary{font-size:14px;font-weight:700}
 .nxt .chk{width:64px;height:64px}.nxt .chk::before{inset:0;border:0;background:var(--c,var(--go))}.nxt .chk.part::before{background:color-mix(in srgb,var(--c) 62%,var(--card))}.nxt .chk svg{width:30px;height:30px;opacity:1}.nxt .chk.sqr::before{border-radius:18px}.nxt .sug{margin:10px 0 0}
 .pslot{position:relative;padding-inline-start:22px;margin-bottom:14px}.pslot::before{content:'';position:absolute;inset-inline-start:6px;top:16px;bottom:-14px;width:2px;background:var(--line)}.pslot:last-child::before{bottom:0}.pslot::after{content:'';position:absolute;inset-inline-start:0;top:7px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--mut)}.pslot.now::after{background:var(--gold);border-color:var(--sun)}
 .psh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.psh b{font-weight:700}.psh span{font-size:13px;color:var(--mut)}.psh i{font-style:normal}.psh em{font-style:normal;font-size:13px;font-weight:600;background:var(--soft);color:var(--sun);border-radius:99px;padding:0 10px}
-.cxs{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:clip}.cx+.cx{border-top:1px solid var(--line)}
+.cxs{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:clip}.cx+.cx,.cxq+.cx{border-top:1px solid var(--line)}.cxq{display:flex;gap:8px;padding:0 14px 12px}.cxq .btn{flex:1;min-height:44px;padding:0 8px;font-size:14px}.cx[open]+.cxq{display:none}.cxn{color:var(--mut);text-align:center;margin:-2px 0 4px}
 .cx>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto 14px;align-items:center;gap:12px;padding:10px 14px;min-height:56px}.cx>summary::-webkit-details-marker{display:none}.cx>summary::after{content:'⌄';color:var(--mut);font-size:18px;line-height:1;margin-top:-8px}.cx[open]>summary::after{transform:scaleY(-1);margin-top:8px}
 .cxe{border-top:1px solid var(--line)}.cxe:first-child{border-top:0}.cxe>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:0 14px;min-height:46px;font-size:14px;font-weight:600;color:var(--mut)}.cxe>summary::-webkit-details-marker{display:none}.cxe>summary span{flex:1}.cxe>summary .w{color:var(--go)}.cxe>summary .f{color:var(--red)}.cxe>summary::after{content:'⌄';width:14px;font-size:18px;line-height:1;margin-top:-8px}.cxe[open]>summary::after{transform:scaleY(-1);margin-top:8px}.cxe>.cx{border-top:1px solid var(--line)}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.facts span{background:var(--card);border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;color:var(--mut)}.facts b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -1335,7 +1335,7 @@ const FLAME='<svg class="fl" viewBox="0 0 24 24" fill="currentColor" aria-hidden
 const PLUS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.71.0',APP_DATE='2027-01-01';
+const APP_VERSION='0.72.0',APP_DATE='2027-01-01';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -2689,6 +2689,13 @@ function chAgain(c){
   const len=Math.max(1,+c.len||1),zero=said||(today==='done'&&st>0&&chEval(c).state==='won')?next:tk;
   const keep=st>0&&st<len&&chEval({...c,id:c.id+'~',start:from,gaps:null}).state==='active'?{from,left:len-st}:null;
   return {keep,zero,len}}
+/* failed: go on with the progress kept. The days that broke the rule are left out (gaps), days done since then count */
+function chGoOn(c){let gaps=[...(c.gaps||[])];
+  for(let i=0;i<800;i++){const e=chEval({...c,id:c.id+'~g'+i,gaps});if(e.state!=='lost')return i&&e.done?{gaps,done:e.done,len:e.len}:null;gaps=[...gaps,[e.days.length-1,1]]}
+  return null}
+const chGoBtn=(c,g)=>`<button type="button" class="btn sun" data-act="chgoon" data-id="${esc(c.id)}" data-notr>${L2('Continue','أكمل')} <span dir="ltr">(${g.done}/${g.len})</span></button>`;
+/* what to do about a failed challenge, in sight without opening its card */
+function chAsk(c){const g=chGoOn(c),id=esc(c.id);return `<div class="cxq" data-notr>${g?chGoBtn(c,g):''}<button type="button" class="btn ${g?'soft':'sun'}" data-act="chagain" data-id="${id}" data-v="zero">${L2('Start again','ابدأ من جديد')}</button><button type="button" class="btn soft" data-act="chhide" data-id="${id}">${L2('Hide','إخفاء')}</button></div>`}
 /* finished: go on for x more days with the progress kept. The finished one stays saved as it is.
    Days since it ended count if they were all done; otherwise the extra days start today. */
 function chExtend(id,x){memo={};const c={...S.challenges[id],id},e=chEval(c);if(e.state!=='won')return false;
@@ -2721,19 +2728,20 @@ function chCard(c){const e=chEval(c),hs=(c.habits||[]).map(id=>S.items[id]?{...S
   return `<div class="chc ${e.state}"><div class="chh">${pie}<span class="cht">${esc(c.title||'Challenge')}<small class="chcount">${e.done} done · ${e.frozen} frozen · ${e.missed} missed</small>${chPrev(c)}</span><span class="chnum${e.done?'':' zero'}"><b>${e.done}<i>/${nx&&e.state==='active'?nx:e.len}</i></b><small>${e.done===1?'day':'days'} done</small></span><button class="dots" data-act="chedit" data-id="${esc(c.id)}" aria-label="Edit challenge">${DOTS}</button></div>${head}${bd}
     <div class="chstrip" style="grid-template-columns:repeat(${Math.min(e.len,30)},minmax(0,1fr))">${strip}</div>
     <div class="chhab">${hs.map(x=>`<span class="${complete(x,tk)?'ok':''}" style="--c:${esc(listOf(x).color)}">${complete(x,tk)?'✓ ':''}${esc(x.title)}</span>`).join('')||'<span>No habits left in this challenge</span>'}</div>
-    ${e.state==='active'?'':`<div class="acts" style="margin-top:8px;flex-direction:column;align-items:stretch">${e.state==='won'?chExtBtns(c):''}${chAgainBtns(c)}<button class="btn soft" data-act="chhide" data-id="${esc(c.id)}">Dismiss</button></div>`}</div>`}
+    ${e.state==='active'?'':`<div class="acts" style="margin-top:8px;flex-direction:column;align-items:stretch">${e.state==='won'?chExtBtns(c):(g=>g?chGoBtn(c,g)+`<small class="cxn" data-notr>${L2('Your progress stays; the missed days are left out.','يبقى تقدمك، وتُستثنى الأيام الفائتة.')}</small>`:'')(chGoOn(c))}${chAgainBtns(c)}<button class="btn soft" data-act="chhide" data-id="${esc(c.id)}">Dismiss</button></div>`}</div>`}
 /* every finished attempt, dismissed or not; lives in Stats → Habits */
 function chPast(){const l=chList().map(c=>({c,e:chEval(c)})).filter(o=>o.e.state!=='active').sort((a,b)=>(b.e.failK||b.e.endK).localeCompare(a.e.failK||a.e.endK));
   if(!l.length)return '';const won=l.filter(o=>o.e.state==='won').length,day=k=>esc(fmt(k,{day:'numeric',month:'short',year:'numeric'}));
   return `<h2>Previous challenges</h2><p class="chpsum"><b class="w">🏆 ${won}</b><b class="f">✕ ${l.length-won}</b></p>${l.map(({c,e})=>`<div class="chp ${e.state}"><b class="chpi" aria-hidden="true">${e.state==='won'?'🏆':'✕'}</b><span><span class="chpt">${esc(c.title||'Challenge')}</span><small><em>${e.state==='won'?'Success':'Failed'}</em> · <span>${day(c.start)} – ${day(e.failK||e.endK)}</span></small><small><b>${e.done}</b> <span>of ${e.len} days done</span></small></span><button type="button" class="ghost chre" data-act="chredo" data-id="${esc(c.id)}">Start again</button></div>`).join('')}`}
 function chSection(){const l=chList().filter(c=>!c.dismissed);const act=l.filter(c=>chEval(c).state==='active'),ended=l.filter(c=>chEval(c).state!=='active');
-  /* one that ended today or yesterday stays in sight; older ones share one folded line */
-  const yk=key(addD(parse(todayK()),-1)),isNew=c=>{const e=chEval(c);return (e.failK||e.endK)>=yk},fresh=ended.filter(isNew),old=ended.filter(c=>!isNew(c)),n=s=>old.filter(c=>chEval(c).state===s).length;
+  /* one that ended today or yesterday stays in sight, and a failed one until something is chosen for it (or a newer one has the same habits); the rest share one folded line */
+  const hk=c=>[...(c.habits||[])].sort().join(),taken=c=>chList().some(x=>x.id!==c.id&&(x.tryOf===c.id||(hk(x)===hk(c)&&String(x.created||x.start)>String(c.created||c.start))));
+  const yk=key(addD(parse(todayK()),-1)),isNew=c=>{const e=chEval(c);return (e.failK||e.endK)>=yk||(e.state==='lost'&&!taken(c))},fresh=ended.filter(isNew),old=ended.filter(c=>!isNew(c)),n=s=>old.filter(c=>chEval(c).state===s).length;
   if(!l.length)return `<div class="chnew"><button class="ghost" data-act="chnew">+ Start a challenge</button></div>`;
   return `<h2 class="chhead">Challenges <button class="ghost" data-act="chnew">+ New</button></h2><div class="cxs">${[...fresh,...act].map(chFold).join('')}${old.length?`<details class="cxe" id="cx-ended"${openD['cx-ended']?' open':''}><summary data-notr><span>${L2('Ended','المنتهية')}</span>${n('won')?`<b class="w" dir="ltr">🏆 ${n('won')}</b>`:''}${n('lost')?`<b class="f" dir="ltr">✕ ${n('lost')}</b>`:''}</summary>${old.map(chFold).join('')}</details>`:''}</div>`}
 /* one line per challenge; a tap opens the full card */
 function chFold(c){const e=chEval(c),i='cx-'+c.id,s=e.state==='won'?L2('Completed','اكتمل'):e.state==='lost'?L2('Failed','فشل'):!e.started?L2('Not started yet','لم يبدأ بعد'):L2(`Day ${e.dayN} of ${e.len}`,`اليوم ${e.dayN} من ${e.len}`);
-  return `<details class="cx ${e.state}" id="${esc(i)}"${openD[i]?' open':''}><summary data-notr><span class="cxt">${e.state==='won'?'🏆 ':e.state==='lost'?'✕ ':''}${esc(c.title||L2('Challenge','تحدي'))}<small>${s}</small></span><span class="cxb"><i style="width:${Math.min(100,e.done/e.len*100)}%"></i></span><b dir="ltr">${e.done}/${e.len}</b></summary>${chCard(c)}</details>`}
+  return `<details class="cx ${e.state}" id="${esc(i)}"${openD[i]?' open':''}><summary data-notr><span class="cxt">${e.state==='won'?'🏆 ':e.state==='lost'?'✕ ':''}${esc(c.title||L2('Challenge','تحدي'))}<small>${s}</small></span><span class="cxb"><i style="width:${Math.min(100,e.done/e.len*100)}%"></i></span><b dir="ltr">${e.done}/${e.len}</b></summary>${chCard(c)}</details>${e.state==='lost'?chAsk(c):''}`}
 /* editor */
 let CH=null;
 function chOpen(id){const c=id&&S.challenges[id]?{...S.challenges[id],id}:{title:'',habits:[],len:30,start:todayK(),rule:'streak',n:0};CH={...c,habits:[...(c.habits||[])],arm:false};chDraw();$('#msheet').classList.add('on');M={id:null,imp:1}}
@@ -2776,6 +2784,8 @@ function chAct(a,b){const id=b.dataset.id;
   else if(a==='chhide'){write('challenges',id,{...S.challenges[id],dismissed:true});toast('Moved out of Today. It stays in your history')}
   else if(a==='chext'){const v=b.dataset.v?+b.dataset.v:Math.floor(+b.parentNode.querySelector('input').value);if(!(v>=1&&v<=365)){toast('Enter 1 to 365 days');return}
     const n=chExtend(id,v);if(n)toast(`Extended to ${n} days. The finished one is saved`)}
+  else if(a==='chgoon'){memo={};const c=S.challenges[id],g=chGoOn({...c,id});if(!g)return;const {extOf,...c1}=c;
+    write('challenges',id,{...c,dismissed:true},1);write('challenges',uid(),{...c1,dismissed:false,gaps:g.gaps,created:new Date().toISOString(),tryOf:id});toast(L2('The challenge goes on with your progress','التحدي مستمر مع تقدمك'))}
   else if(a==='chagain'){memo={};const c=S.challenges[id],p=chAgain({...c,id}),keep=b.dataset.v==='keep'&&p.keep,start=keep?p.keep.from:p.zero;
     write('challenges',id,{...c,dismissed:true},1);const {gaps,extOf,...c1}=c;write('challenges',uid(),{...c1,dismissed:false,start,created:new Date().toISOString(),tryOf:id});
     toast(keep?'Extended from the start of your streak':start===todayK()?'New attempt started today':'New attempt starts tomorrow')}}
@@ -2831,7 +2841,7 @@ document.addEventListener('click',ev=>{
   else if(a==='hmv'){UI.hm=b.dataset.v;uiSave();if(UI.hm==='month'&&hmDay)hmMonth=hmDay.slice(0,8)+'01';render()}
   else if(a==='hmd'){hmDay=b.dataset.k;render()}
   else if(a==='srm'){srMode=b.dataset.v;render()}
-  else if(a.startsWith('ch')&&['chnew','chedit','chh','chlen','chrule','chdel','chdel0','chdel2','chsave','chhide','chagain','chext','chredo','chfrom'].includes(a))chAct(a,b);
+  else if(a.startsWith('ch')&&['chnew','chedit','chh','chlen','chrule','chdel','chdel0','chdel2','chsave','chhide','chagain','chgoon','chext','chredo','chfrom'].includes(a))chAct(a,b);
   else if(a==='fz-done'||a==='fz-on'||a==='fz-un'||a==='fz-note')fzAct(a);
   else if(a==='fzy'){if(!canFreeze(id,b.dataset.k))return;setSkip(id,b.dataset.k,true);toast('Yesterday frozen: your streak is safe')}
   else if(a==='orph'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to remove it for good';b.classList.add('red');return}const n=purgeHistory(orphanIds());render();toast(`Removed ${n} leftover ticks of deleted habits and tasks`)}
