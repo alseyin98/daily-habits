@@ -16,7 +16,7 @@ Older versions are on the [Releases](https://github.com/alseyin98/daily-habits/r
 - **Home screen widgets:** habits, prayer times, and a combined one
 - English and Arabic, light and dark, app colour choice
 - Updates: on opening, the app asks GitHub for the latest release. When only the pages changed, **Update** replaces them inside the app (no install; the data is backed up first and the download is checked). When the app itself changed, it offers the APK. Never without a tap (also Later, Don't show again, Options → Updates, and a way back to the previous version)
-- No reminders or notifications yet
+- **Reminders:** a notification at a clock time or after a prayer, with a Done button. Only for items where a reminder is chosen
 
 ## Prayer time methods
 Times are calculated on the phone. Inside Turkey: Diyanet. Elsewhere the method follows the phone's time zone (for example Umm al-Qura, Egyptian Survey Authority, ISNA, Karachi), otherwise Muslim World League. The method in use is shown under the times. Times can differ by a few minutes from your mosque.

@@ -41,6 +41,6 @@
             android:layout_width="match_parent"
             android:layout_height="8dp"
             android:progressBackgroundTint="@color/widget_muted"
-            android:progressTint="#19a35b" />
+            android:progressTint="@color/widget_accent" />
     </LinearLayout>
 </FrameLayout>

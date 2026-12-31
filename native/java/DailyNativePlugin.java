@@ -1,5 +1,6 @@
 package com.ali.dailyhabits;
 
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
@@ -16,10 +17,13 @@ import android.provider.MediaStore;
 import androidx.activity.OnBackPressedCallback;
 
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -30,8 +34,10 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-/** Saves the backup file and feeds the home screen widget. No extra permissions. */
-@CapacitorPlugin(name = "DailyNative")
+/** Saves the backup file, feeds the home screen widgets and hands over the reminders. */
+@CapacitorPlugin(name = "DailyNative", permissions = {
+        @Permission(alias = "notify", strings = { "android.permission.POST_NOTIFICATIONS" })
+})
 public class DailyNativePlugin extends Plugin {
 
     /** Back closes what is open in the page, then returns to the first screen, and only then leaves the app. */
@@ -178,6 +184,50 @@ public class DailyNativePlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("data", HabitsWidget.pending(getContext()).toString());
         call.resolve(result);
+    }
+
+    /** The next 30 days of reminders, worked out by the app. */
+    @PluginMethod
+    public void setReminders(PluginCall call) {
+        String data = call.getString("data");
+        if (data == null) {
+            call.reject("No data");
+            return;
+        }
+        ReminderReceiver.store(getContext(), data);
+        call.resolve();
+    }
+
+    /** "granted", "prompt" (may be asked) or "denied". */
+    @PluginMethod
+    public void notifyState(PluginCall call) {
+        replyNotify(call);
+    }
+
+    /** Android's own question, only when it has not been answered yet. Never opens the settings. */
+    @PluginMethod
+    public void askNotify(PluginCall call) {
+        if ("prompt".equals(notifyNow())) requestPermissionForAlias("notify", call, "notifyAnswered");
+        else replyNotify(call);
+    }
+
+    @PermissionCallback
+    private void notifyAnswered(PluginCall call) {
+        replyNotify(call);
+    }
+
+    private void replyNotify(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("state", notifyNow());
+        call.resolve(result);
+    }
+
+    private String notifyNow() {
+        NotificationManager notes = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+        if (notes != null && notes.areNotificationsEnabled()) return "granted";
+        if (Build.VERSION.SDK_INT < 33) return "denied";
+        PermissionState state = getPermissionState("notify");
+        return state == PermissionState.PROMPT || state == PermissionState.PROMPT_WITH_RATIONALE ? "prompt" : "denied";
     }
 
     @PluginMethod

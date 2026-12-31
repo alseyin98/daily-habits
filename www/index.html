@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ali'm</title>
 <meta name="claude:search" content="A personal habits and tasks app prototype organised into lists. Each habit or task has a title, details, an optional time and a repeat rule; tasks can have no date or a deadline, and habits have streak milestones (1, 3, 7, 14 days and up), badges, a 60-day habit journey and celebrations. Phone-first layout with an orange header, progress ring and bottom tabs, similar to TickTick, Streaks or Google Tasks.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121016);--ink:light-dark(#1d1a2f,#f3f0ea);--mut:light-dark(#6b6780,#a19cb3);--card:light-dark(#f4f2f7,#1e1b25);--line:light-dark(#e6e3ec,#2e2a38);--sun:light-dark(#00897b,color-mix(in srgb,#00897b 82%,#000));--go:#19a35b;--red:light-dark(#d43c3c,#ff6b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -290,7 +289,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
   <button data-act="view" data-v="stats">Stats</button>
   <button data-act="view" data-v="prayer">Prayers</button>
 </div></nav>
-<button class="fab" data-act="new" aria-label="New habit or task">+</button>
+<button class="fab" data-act="new" aria-label="New habit or task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="toast" id="toast"></div>
 <div class="cele" id="cele" role="dialog" aria-label="Milestone reached"><div class="cbox"><div class="cnum" id="cNum"></div><div class="ctxt" id="cTxt"></div><div id="cAct"><button class="btn sun" data-act="cclose">Keep going</button></div></div></div>
 
@@ -387,7 +386,7 @@ h2,details.some summary{font-size:14px;font-weight:700}
 .ld::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-inline-end:5px}
 .last{color:light-dark(#8a5a00,var(--gold))}
 #hdr.tall{padding-bottom:62px}.nxt{position:relative;z-index:1;margin-top:-46px}
-.chtop{margin-bottom:16px}.chtop .chhead{margin-top:0}.chtop~.nxt{margin-top:0}.chlow{margin-top:26px}.chlow .chhead{margin-top:0}
+.chtop{margin-top:16px}.chtop .chhead{margin-top:0}
 .hpw{background:rgba(255,255,255,.12);border-radius:14px;margin-top:14px}.hpw .hpr{background:none;margin:0}.hpr .hin{margin-inline-start:auto}.hpr::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px;opacity:.8;flex:none}.hpr[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-4px}
 .h5 .ex{opacity:.78}.h5{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:2px 8px 0}.h5 span{text-align:center;font-size:13px;padding:7px 0;border-radius:10px}.h5 b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.h5 .nx{background:rgba(255,255,255,.18)}.hall{display:block;width:100%;min-height:44px;font-size:14px;font-weight:600;color:var(--gold);text-align:center}
 .mstep{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:8px;margin:8px 0}.mstep b{min-width:4.5em;text-align:center}.mstep .mini{width:44px;height:44px}.mstep .mini:disabled{opacity:.4}.mstep .ghost{margin-inline-start:auto}
@@ -410,7 +409,9 @@ h2,details.some summary{font-size:14px;font-weight:700}
 .tabs [data-v=lists]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 7h11M9 12h11M9 17h11M4.500 7v.01M4.500 12v.01M4.500 17v.01'/%3E%3C/svg%3E")}
 .tabs [data-v=stats]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 20v-7M12 20V5M19 20V10'/%3E%3C/svg%3E")}
 .tabs [data-v=prayer]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16M6 20v-7c0-3.500 3-5 6-8 3 3 6 4.500 6 8v7M10 20v-3.500a2 2 0 0 1 4 0V20'/%3E%3C/svg%3E")}
-.fab{border-radius:50%;bottom:calc(82px + env(safe-area-inset-bottom))}
+.tabs .wrap{grid-template-columns:1fr 1fr 64px 1fr 1fr}.tabs button:nth-child(3){grid-column:4}
+.fab,[dir=rtl] .fab{left:50%;right:auto;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;display:grid;place-items:center;box-shadow:none}.fab svg{width:26px;height:26px}
+.tstk .fl{width:13px;height:13px;margin-inline-end:3px;vertical-align:0}.nxt .tstk .fl{width:17px;height:17px}
 .pry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}.cue button{padding:0 2px}
 .ends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border-radius:12px;padding:3px}.ends label{position:relative;margin:0;font-size:14px;font-weight:600;color:var(--mut);text-align:center}.ends input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}.ends span{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:10px;padding:0 4px;line-height:1.2}.ends input:checked+span{background:var(--card);color:var(--ink);font-weight:700}.ends input:focus-visible+span{outline:2px solid var(--sun)}
 .fon,.faf{display:none;margin-top:8px}#eEnds[data-e=on] .fon,#eEnds[data-e=after] .faf{display:block}
@@ -1115,6 +1116,10 @@ tap a name to highlight it|اضغط اسماً لإبرازه
 Saved automatically once a day to Downloads. The last 7 are kept. Last one:|تُحفظ نسخة تلقائياً مرة يومياً في التنزيلات، وتبقى آخر 7. آخرها:
 Earned|حُقق
 reminder at the time|تذكير في الوقت نفسه
+reminder 5 min before|تذكير قبل 5 دقائق
+reminder 10 min before|تذكير قبل 10 دقائق
+reminder 30 min before|تذكير قبل 30 دقيقة
+reminder 1 hour before|تذكير قبل ساعة
 Only 3 excused days per week (Mon–Sun). A 4th missed day this week breaks the streak.|3 أيام معذورة فقط في الأسبوع (الاثنين–الأحد). اليوم الفائت الرابع يقطع السلسلة.
 Pick a date after the current end|اختر تاريخاً بعد الانتهاء الحالي
 Unfreeze|إلغاء التجميد
@@ -1313,10 +1318,11 @@ const COLORS=['#ff6a3d','#19a35b','#3d7bff','#a24bf0','#e0a400','#e5427a'];
 const WD=[1,2,3,4,5,6,0],WN=window.HAR?['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WL=window.HAR?['ح','ن','ث','ر','خ','ج','س']:['S','M','T','W','T','F','S'];
 const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FORMED=60;
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
+const FLAME='<svg class="fl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 1.500c.6 4.200 6.500 7 6.500 13A7.500 7.500 0 0 1 12 22.500a7.500 7.500 0 0 1-7.500-8c0-3 1.500-5.200 3.200-7 .2 1.900.9 3.100 2.100 3.800C9.500 7.500 10.500 4 13 1.500z"/></svg>';
 const PLUS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.68.2',APP_DATE='2026-12-31';
+const APP_VERSION='0.69.0',APP_DATE='2026-12-31';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1648,15 +1654,14 @@ function render(){
   const act=its.filter(it=>!skipped(it,sel)),dn=act.filter(it=>complete(it,sel)).length,p=act.length?Math.round(dn/act.length*100):0;
   $('#arc').style.strokeDashoffset=201-201*p/100;$('#pct').textContent=p+'%';drawHead(diff===0,dn,act.length,p,name);
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view||((view==='list'||view==='cat')&&b.dataset.v==='lists')||(view==='habit'&&b.dataset.v==='stats')||(view==='pmonth'&&b.dataset.v==='prayer')));
-  $('.fab').style.display=view==='stats'||view==='habit'||view==='prayer'||view==='pmonth'?'none':'';
   const ti=$('#qIn'),tv=ti?ti.value:'',tf=ti&&document.activeElement===ti;
   const hsc=keepScroll();
   chartData=null;$('#main').innerHTML=(view==='today'?vToday(its):view==='lists'?vLists():view==='list'?vList():view==='cat'?vCat():view==='habit'?vHabit():view==='prayer'?vPrayer():view==='pmonth'?vPrayerMonth():vStats())+
     `<p class="note">${mode==='loading'?'Loading your data…':mode==='db'?'Synced to your Claude account':(window.claude?'Saved in this browser only':'Saved on this device')} · v${APP_VERSION}</p>`;
-  $('#hdr').classList.toggle('tall',view==='today'&&!!$('#main .nxt')&&!$('#main .chtop'));
+  $('#hdr').classList.toggle('tall',view==='today'&&!!$('#main .nxt'));
   const n2=$('#qIn');if(n2&&tv)n2.value=tv;if(n2&&tf)n2.focus();
   hsc();
-  syncWidget();
+  syncWidget();syncReminders();
   syncPrayerWidget();
   autoBackup();
   saveView();
@@ -1741,7 +1746,7 @@ function row(it,opts={}){
   ${opts.inList?`<span class="dot" style="margin:0 6px"></span>`:`<button class="chk${isH(it)?'':' sqr'}${cnt?' cnt':!ok&&n>0?' part':''}"${cnt?` style="--q:${Math.min(100,n/tg*100)}%"`:''} aria-pressed="${ok}" aria-label="${cnt?L2(`Add one to ${esc(it.title)}, ${n} of ${tg}`,`إضافة واحد: ${esc(it.title)}، ${n} من ${tg}`):`Mark ${esc(it.title)} done`}" data-act="${cnt?'inc':'tog'}" data-id="${esc(it.id)}" data-k="${esc(k)}">${cnt?PLUS:CHECK}</button>`}
   <button class="body" data-act="edit" data-id="${esc(it.id)}"><span>${esc(it.title)}</span>${sub?`<em>${sub}</em>`:''}${meta.length?`<small>${meta.join(' · ')}</small>`:''}${bar}</button>
   ${it.time&&!big?`<span class="tm">${esc(it.time)}</span>`:''}
-  ${big?(v=>`<span class="tstk${v?'':' zero'}"><b dir="ltr">${v}${(nx=>nx?`<i class="nxm">/${nx}</i>`:'')(nextMs(it,v).nx)}</b>${isFlex(it)?`<small>week${v===1?'':'s'}</small>`:''}</span>`)(streak(it)):''}
+  ${big?(v=>!v?'':`<span class="tstk" role="img" data-notr aria-label="${isFlex(it)?L2(`Streak: ${v} weeks`,`السلسلة بالأسابيع: ${v}`):L2(`Streak: ${v} days`,`السلسلة بالأيام: ${v}`)}"><b dir="ltr">${FLAME}${v}${(nx=>nx?`<i class="nxm">/${nx}</i>`:'')(nextMs(it,v).nx)}</b>${isFlex(it)?`<small>${L2(v===1?'week':'weeks',v>2&&v<11?'أسابيع':'أسبوع')}</small>`:''}</span>`)(streak(it)):''}
   ${opts.over?(oneOff(it)?`<button class="ghost" data-act="move" data-id="${esc(it.id)}">Move to today</button>`:`<button class="ghost" data-act="dismiss" data-id="${esc(it.id)}" data-k="${esc(k)}">Dismiss</button>`):''}
   ${opts.inList&&it.stop?`<button class="ghost" data-act="hrestart" data-id="${esc(it.id)}">Restart</button>`:opts.inList&&finished(it)?`<button class="ghost" data-act="xopen" data-id="${esc(it.id)}">Extend</button>`:''}
   ${isPaused(it)?`<button class="ghost" data-act="hrfrom" data-id="${esc(it.id)}">Resume</button>`:''}
@@ -1810,7 +1815,7 @@ function cuePick(e){const m=cueMode(e),s=praySlot(e),H=e.kind==='habit',hint=x=>
   const opt=[['n',L2('Nothing','بلا')],['p',L2('A prayer','صلاة')],...(hs.length||m==='h'?[['h',L2('A habit','عادة')]]:[]),...(H?[['t',L2('Other','شيء آخر')]]:[])];
   return `<div data-notr><div class="lb">${L2('After what?','بعد ماذا؟')}</div><div class="ordg cue" style="grid-template-columns:repeat(${opt.length},minmax(0,1fr))">${opt.map(([v,l])=>`<button type="button" aria-pressed="${v===m}" data-act="cue" data-v="${v}">${l}</button>`).join('')}</div>${
     m==='p'?`<div class="seg pry">${SLOTS.map((n,i)=>`<button type="button" aria-pressed="${i===s}" data-act="pray" data-v="${n}">${prName(n)}</button>`).join('')}</div>`:
-    m==='h'?`<select id="eAft" style="margin-top:8px" aria-label="${L2('Which habit?','أي عادة؟')}"><option value="">${L2('Choose a habit…','اختر عادة…')}</option>${hs.map(x=>`<option value="${esc(x.id)}"${aftOf(e)&&x.id===e.aft?' selected':''}>${esc(x.title)}</option>`).join('')}</select>${hint(L2('When you finish that habit, this one is suggested next.','عندما تنجزها، تظهر لك هذه كعادة تالية.'))}`:
+    m==='h'?`<select id="eAft" style="margin-top:8px" aria-label="${L2('Which habit?','أي عادة؟')}"><option value="">${L2('Choose a habit…','اختر عادة…')}</option>${hs.map(x=>`<option value="${esc(x.id)}"${aftOf(e)&&x.id===e.aft?' selected':''}>${esc(x.title)}</option>`).join('')}</select>${hint(L2('In the By prayer view, this one comes right after it.','في عرض «حسب الصلاة»، تأتي هذه بعدها مباشرة.'))}`:
     m==='t'?`<input type="text" id="eAnc" style="margin-top:8px" value="${esc(e.anchor)}" placeholder="${L2('e.g. my morning coffee','مثلاً: قهوة الصباح')}" maxlength="60" aria-label="${L2('After what?','بعد ماذا؟')}">`:
     H?hint(L2('Linking it to something you already do every day makes it stick faster.','ربطها بشيء تفعله يومياً يثبّتها أسرع.')):''}</div>`}
 /* what is already filled in under "More options" */
@@ -1828,8 +1833,9 @@ function grouped(a,f,mark){
   /* "Now" shows where the day stands, even when nothing is waiting at that prayer */
   return [-1,0,1,2,3,4,5].filter(s=>g[s]||(mark&&a.length&&s===now&&s>=0)).map(s=>`<div class="pslot${s===now?' now':''}"><div class="psh" data-notr>${s<0?`<b>${L2('Any time','بأي وقت')}</b>`:`<b>${prName(SLOTS[s])}</b><span>${hm(t[SLOTS[s]],1)}</span>${s===now?`<em>${L2('Now','الآن')}</em>`:''}`}</div>${g[s]?`<div class="rsec">${g[s].map(f).join('')}</div>`:''}</div>`).join('')}
 /* the habit to do next, large; the rest below it. Nothing is hidden: it is the same row with all its options */
+const NEXT_CARD=false;/* hidden for now; true brings the card back */
 function nextCard(a,isT){
-  if(reorder||!isT||!a.length)return null;
+  if(!NEXT_CARD||reorder||!isT||!a.length)return null;
   const t=prDay(sel,prLoc()),now=nowSlot(t),o=x=>{const p=aftOf(x);if(p&&complete(p,sel))return -1;/* the habit before it is done: its turn */const s=slotOf(x,t);return s<0?50:s>=now?s:100+s},l=chained(a).map((x,i)=>[x,o(x),i]).sort((p,q)=>p[1]-q[1]||p[2]-q[2]).map(p=>p[0]),h=l[nxSkip%l.length];
   return {it:h,html:`<div class="nxt"><div class="nxh" data-notr><b>${L2('Next habit','العادة التالية')}</b>${a.length>1?`<button type="button" class="ghost" data-act="nxskip">${L2('Later','لاحقاً')}</button>`:''}</div>${row(h)}</div>`}}
 const ordBar=()=>reorder?rbar():`<div class="ordb"><div class="ordg" data-notr>${[['l','List','قائمة'],['p','By prayer','حسب الصلاة']].map(([v,e,r])=>`<button type="button" data-act="ord" data-v="${v}" aria-pressed="${byPrayer()===(v==='p')}">${L2(e,r)}</button>`).join('')}</div>${rbar()}</div>`;
@@ -1847,16 +1853,13 @@ function vToday(its){
   const isExc=x=>!complete(x,sel)&&(skipped(x,sel)||(!isFlex(x)&&forgivenDay(x,sel)));
   const hd=reorder?[]:hs.filter(x=>complete(x,sel)),hx=reorder?[]:hs.filter(isExc),hm0=reorder?[]:hs.filter(x=>isMiss(x)&&!isExc(x)),ha=reorder?hs:hs.filter(x=>!complete(x,sel)&&!isMiss(x)&&!isExc(x));
   const nc=nextCard(ha,isT),hr=nc?ha.filter(x=>x!==nc.it):ha;
-  /* challenges come first; with none, only the button to start one, at the end */
-  const chTop=isT&&chList().some(c=>!c.dismissed);if(chTop)h+=`<div class="chtop">${chSection()}</div>`;
-  h+=(nc?nc.html:'')+chips()+catChips()+ordBar()+(nc&&!hr.length?'<details hidden>':`<details class="some" id="aH"${openD.aH===false?'':' open'}><summary>${nc?`<span data-notr>${L2('Other habits','باقي العادات')} · ${hr.length}</span>`:`Habits${ha.length?' · '+ha.length+' to do':''}`}</summary>`)+(hs.length?(ha.length?`${grouped(hr,x=>row(x),isT)}`:`<div class="empty">${hm0.length||hx.length?'Nothing left to do here.':'All habits done for this day.'}</div>`):`<div class="empty">No habits on this day.</div>`)+`</details>`+doneBox('dH',hd,'habit',x=>row(x))+missBox('xH',hx,'habit',x=>row(x),past,'❄ Excused')+missBox('mH',hm0,'habit',x=>row(x),past)+pausedBox(pz,sel);
+  h+=(nc?nc.html:'')+(isT?`<div class="chtop">${chSection()}</div>`:'')+chips()+catChips()+ordBar()+(nc&&!hr.length?'<details hidden>':`<details class="some" id="aH"${openD.aH===false?'':' open'}><summary>${nc?`<span data-notr>${L2('Other habits','باقي العادات')} · ${hr.length}</span>`:`Habits${ha.length?' · '+ha.length+' to do':''}`}</summary>`)+(hs.length?(ha.length?`${grouped(hr,x=>row(x),isT)}`:`<div class="empty">${hm0.length||hx.length?'Nothing left to do here.':'All habits done for this day.'}</div>`):`<div class="empty">No habits on this day.</div>`)+`</details>`+doneBox('dH',hd,'habit',x=>row(x))+missBox('xH',hx,'habit',x=>row(x),past,'❄ Excused')+missBox('mH',hm0,'habit',x=>row(x),past)+pausedBox(pz,sel);
   const tk00=x=>complete(x,x.start?sel:''),tm=reorder?[]:ts.filter(isMiss),taN=reorder?ts.length:ts.filter(x=>!tk00(x)&&!isMiss(x)).length;
   h+=`<details class="some" id="aT"${openD.aT===false?'':' open'}><summary>Tasks${taN?' · '+taN+' to do':''}</summary><form class="addf" id="quick"><input id="qIn" placeholder="Quick add (tap + for date, time and more)" autocomplete="off" aria-label="New task"><button class="btn">Add</button></form>`;
   const tk0=x=>complete(x,x.start?sel:''),td=reorder?[]:ts.filter(tk0),ta=reorder?ts:ts.filter(x=>!tk0(x)&&!isMiss(x)),trow=x=>row(x,x.start?{}:{k:''});
   h+=ts.length?(ta.length?`${grouped(ta,trow)}`:`<div class="empty">${tm.length?'Nothing left to do here.':'All tasks done for this day.'}</div>`):`<div class="empty">No tasks on this day.</div>`;
   h+=`</details>`+doneBox('dT',td,'task',trow)+missBox('mT',tm,'task',trow,past);
   if(isT){const ov=overdue();if(ov.length)h+=`<details class="some" id="over"${openD.over===false?'':' open'}><summary><span>Unfinished from earlier</span>&nbsp;· <span>${ov.length} missed</span></summary><div class="rsec">${ov.map(([x,k])=>row(x,{over:1,k})).join('')}</div></details>`}
-  if(isT&&!chTop)h+=`<div class="chlow">${chSection()}</div>`;
   const rest=some.filter(it=>!it.done&&!soon.includes(it));
   if(rest.length)h+=`<details class="some" id="some"${someOpen?' open':''}><summary>Someday · ${plural(rest.length,'task')} with no date</summary><div class="rsec">${rest.map(x=>row(x,{k:''})).join('')}</div></details>`;
   return h;
@@ -2323,8 +2326,7 @@ function drawEditor(){
   const e=editing,r=e.repeat,ls=lists(),rep=r.unit!=='none',H=e.kind==='habit',nd=!H&&e.nodate;
   const untilDef=r.until||key(addD(parse(e.start),90));
   const TIME=`<label for="eTime">Time</label><div class="inl"><input type="time" id="eTime" value="${esc(e.time)}">${e.time?'<button type="button" class="ghost" data-act="notime">No time</button>':''}</div>
-  <label for="eRem">Reminder</label><select id="eRem"${e.time?'':' disabled'}>${Object.entries(REM).map(([v,t])=>`<option value="${v}"${e.remind===v?' selected':''}>${t}</option>`).join('')}</select>
-  <p class="hint">${e.time?'Saved, but the app does not send notifications yet.':'Set a time first to add a reminder.'}</p>`;
+  ${remPick(e)}`;
   $('#ed').innerHTML=`<h3>${e.id?'Edit':'New'} ${H?'habit':'task'}</h3>
   ${e.id&&H?habitFacts(e.id):''}
   <div class="seg" style="margin-top:12px">${[['habit','Habit'],['task','Task']].map(([v,t])=>`<button type="button" aria-pressed="${e.kind===v}" data-act="kind" data-k="${v}">${t}</button>`).join('')}</div>
@@ -2363,7 +2365,14 @@ function drawEditor(){
   ${e.id&&delArm?delChoices('e-d').replace('${KIND}',H?'habit':'task'):''}
   <div class="acts">${e.id&&!delArm?`<button type="button" class="del" data-act="idel">Delete</button>`:''}<button type="button" class="btn soft" data-act="close">Cancel</button><button class="btn sun">Save</button></div>`;
 }
-function sumText(e){return esc(repeatText(e))+(e.time?' at '+esc(e.time):'')+(e.time&&e.remind!=='none'?' · reminder '+esc(REM[e.remind].toLowerCase()):'')}
+/* ---------- reminders ---------- a clock time: minutes before it. A prayer and no time: minutes after it, kept as a negative number */
+const PREM=()=>[['none',L2('No reminder','بلا تذكير')],['0',L2('When the time comes in','عند دخول الوقت')],['-10',L2('10 min after','بعده بـ 10 دقائق')],['-20',L2('20 min after','بعده بـ 20 دقيقة')],['-30',L2('30 min after','بعده بـ 30 دقيقة')],['-60',L2('1 hour after','بعده بساعة')]];
+const remKind=e=>e.time?'t':cueMode(e)==='p'&&praySlot(e)>=0?'p':'';
+const remVal=e=>{const k=remKind(e),v=String(e.remind??'none');return k==='t'?(v in REM?v:'none'):k==='p'?(PREM().some(x=>x[0]===v)?v:'none'):'none'};
+function remPick(e){const k=remKind(e),v=remVal(e),can=remNative(),o=k==='p'?PREM():['none','0','5','10','30','60'].map(x=>[x,REM[x]]);
+  return `<label for="eRem">Reminder</label><select id="eRem"${k==='p'?' data-notr':''}${k?'':' disabled'}>${o.map(([x,l])=>`<option value="${x}"${v===x?' selected':''}>${l}</option>`).join('')}</select>
+  <p class="hint" data-notr>${!k?L2('Set a time, or choose a prayer under "After what?", to add a reminder.','حدّد وقتاً، أو اختر صلاة من "بعد ماذا؟"، لإضافة تذكير.'):!can?L2('Reminders come from the phone app.','التذكيرات تصل من تطبيق الموبايل.'):remState==='denied'?L2("Notifications are off for Ali'm. Allow them in the phone's settings.",'الإشعارات مغلقة لتطبيق Ali\'m. اسمح بها من إعدادات الموبايل.'):k==='p'?L2(`Follows the time of ${prName(SLOTS[praySlot(e)])} every day.`,`يتبع وقت ${prName(SLOTS[praySlot(e)])} كل يوم.`):e.kind==='habit'&&+e.target>1?L2('You get a notification at that time.','يصلك إشعار في هذا الوقت.'):L2('You get a notification with a Done button.','يصلك إشعار فيه زر "تم".')}</p>`}
+function sumText(e){return esc(repeatText(e))+(e.time?' at '+esc(e.time):'')+(e.time&&remVal(e)!=='none'?' · reminder '+esc(REM[remVal(e)].toLowerCase()):'')}
 const endFor={eUntil:'on',eCount:'after'};
 function liveEnd(t){if(!editing||!t||!t.closest||!t.closest('#ed'))return false;const v=endFor[t.id];
   if(v){const rd=document.querySelector(`#ed input[name=end][value=${v}]`);if(rd)rd.checked=true}else if(t.name!=='end')return false;
@@ -2396,13 +2405,14 @@ function saveItem(){
   if(!nd&&r.unit!=='none'&&r.end==='on'&&(!r.until||r.until<e.start)){toast('End date must be after the start');return}
   const list=e.list&&S.lists[e.list]?e.list:ensureList(),unit=nd?'none':r.unit;
   const rep={unit,every:r.every,days:unit==='week'?r.days:[],per:r.per,end:unit==='none'?'never':r.end,until:unit!=='none'&&r.end==='on'?r.until:'',count:r.count};
-  const ec=(e.cats||[]).filter(c=>cats().some(x=>x.id===c));const o={kind:e.kind,cats:ec,cat:ec[0]||'',title:e.title.trim(),details:e.details.trim(),anchor:H?(e.anchor||'').trim():'',list,time:nd?'':(e.time||''),remind:!nd&&e.time?e.remind:'none',
+  const ec=(e.cats||[]).filter(c=>cats().some(x=>x.id===c));const o={kind:e.kind,cats:ec,cat:ec[0]||'',title:e.title.trim(),details:e.details.trim(),anchor:H?(e.anchor||'').trim():'',list,time:nd?'':(e.time||''),remind:nd?'none':remVal(e),
     start:nd?'':e.start,repeat:rep,due:H?'':(e.due||''),missed:H?'let':e.missed,forgive:H?e.forgive!==false:false,
     target:H?Math.max(1,+e.target||1):1,unit:H?(e.unit||''):'',created:e.created||new Date().toISOString(),order:e.order??Date.now()};
   const was0=e.id&&S.items[e.id];if(was0&&was0.span&&was0.start===o.start&&was0.repeat.unit===rep.unit&&rep.end!=='never'){o.span=was0.span;if(rep.end==='after')rep.count=Math.max(1,+rep.count||1)+o.span.cut}
   if(!nd){const q=cueOut(e);if(q.pray)o.pray=q.pray;if(q.aft)o.aft=q.aft;if(H)o.anchor=q.anchor}
   if(e.sugAt)o.sugAt=e.sugAt;if(!H&&e.done&&nd)o.done=true;if(H&&e.noExtAsk)o.noExtAsk=true;if(H&&e.pauses)o.pauses=e.pauses;if(H&&e.stop)o.stop=e.stop;
   const was=e.id&&S.items[e.id];if(was&&was.repeat&&was.repeat.unit==='sunnah'){o.kind=was.kind;o.repeat=was.repeat;o.start=was.start;for(const f of ['autoOff','mtFrom','bdFrom'])if(was[f])o[f]=was[f]}
+  if(o.remind!=='none')remAsk();
   write('items',e.id||uid(),o);closeEd();toast(e.id?'Saved':(H?'Habit added':'Task added'));
 }
 
@@ -3050,7 +3060,7 @@ function prLocate(manual){if(prBusy)return;
   const fail=msg=>{prBusy=false;prMsg=msg||L2("Couldn't get your location. Turn on GPS and allow location.",'تعذّر تحديد موقعك. شغّل الـGPS واسمح بالوصول للموقع.');if(manual)toast(prMsg);if(view==='prayer')render()};
   const got=(lat,lng)=>{prBusy=false;prDenied=false;const had=prMsg;prMsg='';
     /* update only when needed: under about 2 km the times are the same */
-    const was=prLoc();if(!manual&&!was.def&&Math.hypot(lat-was.lat,(lng-was.lng)*Math.cos(lat*Math.PI/180))<0.02){if(had&&view==='prayer')render();return}try{localStorage.setItem(PR_KEY,JSON.stringify({lat:+lat.toFixed(4),lng:+lng.toFixed(4)}))}catch(e){}if(manual)toast(L2('Location updated','تم تحديث الموقع'));prSent='';if(view==='prayer'||view==='pmonth')render();else syncPrayerWidget()};
+    const was=prLoc();if(!manual&&!was.def&&Math.hypot(lat-was.lat,(lng-was.lng)*Math.cos(lat*Math.PI/180))<0.02){if(had&&view==='prayer')render();return}try{localStorage.setItem(PR_KEY,JSON.stringify({lat:+lat.toFixed(4),lng:+lng.toFixed(4)}))}catch(e){}if(manual)toast(L2('Location updated','تم تحديث الموقع'));prSent='';if(view==='prayer'||view==='pmonth')render();else{syncPrayerWidget();syncReminders()}};
   const n=nativeLoc();
   if(n){prBusy=true;n.get().then(r=>{if(r&&typeof r.lat==='number')return got(r.lat,r.lng);
       if(r&&r.off)return fail(L2("Location is switched off on your phone. Turn it on to update the prayer times.",'الموقع مطفأ في هاتفك. شغّله ليتم تحديث أوقات الصلاة.'));
@@ -3221,6 +3231,28 @@ function widgetData(){
     ch[k]=chs.filter(o=>o.e.dayN+i<=o.e.len).map(o=>({t:o.c.title||'Challenge',day:o.e.dayN+i,done:o.e.done,len:o.e.len}))}
   return JSON.stringify({days,ch});
 }
+/* ---------- reminders: hand the phone the next 30 days; it shows them even when the app is closed ---------- */
+let remSent='',remState='',remT=0;
+const remNative=()=>{const n=native();return n&&n.setReminders?n:null};
+function remData(){const L=[],all=allItems().filter(x=>x.start&&remVal(x)!=='none'),t0=parse(todayK()),now=Date.now(),loc=prLoc(),prs={};memo={};
+  const ago={0:L2('Now','الآن'),5:L2('In 5 min','بعد 5 دقائق'),10:L2('In 10 min','بعد 10 دقائق'),30:L2('In 30 min','بعد 30 دقيقة'),60:L2('In 1 hour','بعد ساعة')};
+  if(all.length)for(let i=0;i<30;i++){const d=addD(t0,i),k=key(d);
+    for(const x of all){if(!occurs(x,d)||skipped(x,k)||pausedOn(x,k)||complete(x,k)||markedMiss(x,k)||(isFlex(x)&&weekDone(x,d)>=(x.repeat.per||1)))continue;
+      const m=+remVal(x);let at,b;
+      if(remKind(x)==='t'){const[h,mi]=x.time.split(':').map(Number);at=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,mi-m);b=`${ago[m]} · ${x.time}`}
+      else{const n=SLOTS[praySlot(x)],p=(prs[k]=prs[k]||prDay(k,loc))[n];if(!p)continue;at=+p-m*6e4;b=m?L2('After ','بعد ')+prName(n):L2(`It is time for ${prName(n)}`,`حان وقت ${prName(n)}`)}
+      if(at>now)L.push({id:x.id,k,at,t:x.title,b,one:target(x)<=1})}}
+  L.sort((a,b)=>a.at-b.at);return JSON.stringify({done:L2('Done','تم'),ch:L2('Reminders','التذكيرات'),list:L.slice(0,300)})}
+function syncReminders(){if(!remNative()||!ready)return;clearTimeout(remT);remT=setTimeout(async()=>{const n=remNative();if(!n)return;
+  try{const d=remData();if(d!==remSent){await n.setReminders({data:d});remSent=d}
+    remState=((await n.notifyState())||{}).state||'';
+    /* reminders saved before the phone could show them: ask once, never again by itself */
+    if(remState==='prompt'&&JSON.parse(d).list.length&&!lsGet('habits-remask')){lsPut('habits-remask','1');remState=((await n.askNotify())||{}).state||''}}
+  catch(e){remSent=''}},400)}
+async function remAsk(){const n=remNative();if(!n)return;lsPut('habits-remask','1');
+  try{remState=((await n.askNotify())||{}).state||'';if(remState==='denied')toast(L2("Allow notifications for Ali'm in the phone's settings",'اسمح بإشعارات Ali\'m من إعدادات الموبايل'))}catch(e){}}
+/* back from the notification shade: a Done tapped there shows at once */
+addEventListener('focus',()=>{if(ready&&!editing&&!drag)syncWidget()});
 function applyWidget(list){for(const p of list){const raw=S.items[p.id];if(!raw)continue;const it={...raw,id:p.id};memo={};
   if(complete(it,p.k)!==!!p.v){if(it.start&&skipped(it,p.k))setSkip(p.id,p.k,false);toggle(p.id,p.k,'tog');memo={}}
   /* the widget's cross and arrow */

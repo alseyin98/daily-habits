@@ -35,11 +35,21 @@ patch(path.join(main, 'AndroidManifest.xml'), '</application>', `    <receiver a
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/combined_widget_info" />
         </receiver>
+        <receiver android:name=".ReminderReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <service android:name=".HabitsWidgetService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
     </application>`);
-/* prayer times follow the phone's location */
+/* prayer times follow the phone's location; reminders are notifications and are set again after a restart */
 patch(path.join(main, 'AndroidManifest.xml'), '<application', `<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application`);
 /* the name shown under the icon and on the habits widget (Android needs the apostrophe escaped) */
 const strings = path.join(main, 'res/values/strings.xml');

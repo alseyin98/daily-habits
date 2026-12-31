@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The update plugin brings in WorkManager, which asks for more than this app uses.
-     Pages are only downloaded while the app is open, so nothing has to run at boot or as a foreground service. -->
+     Pages are only downloaded while the app is open, so it needs no foreground service. Starting at boot stays allowed: the reminders are set again then.
+     Reminders ring on the minute: exact alarms (a personal app, not in a store). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:ignore="ExactAlarm" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
     <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
     <application>

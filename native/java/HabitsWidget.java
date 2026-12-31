@@ -130,6 +130,7 @@ public class HabitsWidget extends AppWidgetProvider {
     static void updateAll(Context context) {
         update(context, HabitsWidget.class, false);
         update(context, CombinedWidget.class, true);
+        ReminderReceiver.clearSettled(context);
     }
 
     static void update(Context context, Class<?> kind, boolean combined) {

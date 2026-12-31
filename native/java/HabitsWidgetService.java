@@ -20,6 +20,10 @@ public class HabitsWidgetService extends RemoteViewsService {
         return new Factory(getApplicationContext());
     }
 
+    /** One accent, as in the app. These read well on both the light and the dark widget. */
+    private static final int ACCENT = 0xFF159082;
+    private static final int QUIET = 0xFF8A9A96;
+
     private static final class Factory implements RemoteViewsFactory {
         private final Context context;
         /** a row is an item or a folding header: {"head": pref, "title": text} */
@@ -100,16 +104,17 @@ public class HabitsWidgetService extends RemoteViewsService {
             for (int id : new int[] {R.id.mark_ring, R.id.mark_box, R.id.mark_check}) {
                 row.setViewVisibility(id, id == mark ? View.VISIBLE : View.GONE);
             }
-            row.setInt(mark, "setColorFilter", color);
+            row.setInt(mark, "setColorFilter", done ? ACCENT : QUIET);
+            row.setInt(R.id.row_dot, "setColorFilter", color);
             row.setContentDescription(R.id.row_mark, (done ? "Undo " : "Mark done ") + item.optString("t"));
             row.setTextViewText(R.id.row_title, item.optString("t"));
             int streak = item.optInt("s");
             boolean paused = item.optBoolean("p");
             boolean missed = !done && !paused && item.optBoolean("m");
             row.setTextViewText(R.id.row_streak, paused ? "\u23f8" : habit && streak > 0 ? "\uD83D\uDD25 " + streak : "");
-            row.setTextColor(R.id.row_streak, color);
+            row.setTextColor(R.id.row_streak, paused ? QUIET : ACCENT);
             if (missed) row.setInt(mark, "setColorFilter", 0xFFD93A3A);
-            if (paused) row.setInt(mark, "setColorFilter", 0xFF9A98A8);
+            if (paused) row.setInt(mark, "setColorFilter", QUIET);
             if (!done) {
                 // the cross marks it missed; on a missed row the arrow puts it back
                 row.setViewVisibility(R.id.row_miss, paused ? View.GONE : View.VISIBLE);
