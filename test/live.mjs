@@ -28,7 +28,7 @@ try{
 sh('adb logcat -c');sh('adb root || true');await zz(3000);sh('adb wait-for-device');sh('adb shell settings put global auto_time 0');sh('adb shell setprop persist.sys.timezone Europe/Istanbul || true');
 /* midday, so "in 2 minutes" never crosses midnight */
 const noon=new Date();noon.setUTCHours(9,0,0,0);sh(`adb shell date @${Math.floor(noon/1000)}`);
-sh('adb install app.apk');await zz(50000);start();await until("!!document.querySelector('.tabs [data-v=today]')",true);await zz(3000);
+sh('adb install app.apk');for(const p of ['COARSE','FINE'])sh(`adb shell pm grant ${ID} android.permission.ACCESS_${p}_LOCATION`);await zz(50000);start();await until("!!document.querySelector('.tabs [data-v=today]')",true);await zz(3000);
 /* 1. the first question and the test notification */
 await click('#accBtn');await zz(800);shot('1-options');console.log('plugin',await ev(`(async()=>{const n=window.Capacitor?.Plugins?.DailyNative;return JSON.stringify([!!n,!!(n&&n.setReminders),n?await n.notifyState():0])})()`));await click('[data-rem=test]');await zz(1500);shot('2-question');await tapText(/^Allow$/);await zz(700);
 console.log('state shown:',await ev(`document.querySelector('.remst')?.textContent`));await away();
