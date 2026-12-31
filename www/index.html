@@ -6,7 +6,7 @@
 <title>Ali'm</title>
 <meta name="claude:search" content="A personal habits and tasks app prototype organised into lists. Each habit or task has a title, details, an optional time and a repeat rule; tasks can have no date or a deadline, and habits have streak milestones (1, 3, 7, 14 days and up), badges, a 60-day habit journey and celebrations. Phone-first layout with an orange header, progress ring and bottom tabs, similar to TickTick, Streaks or Google Tasks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121016);--ink:light-dark(#1d1a2f,#f3f0ea);--mut:light-dark(#6b6780,#a19cb3);--card:light-dark(#f4f2f7,#1e1b25);--line:light-dark(#e6e3ec,#2e2a38);--sun:light-dark(#00897b,color-mix(in srgb,#00897b 82%,#000));--go:#19a35b;--red:light-dark(#d43c3c,#ff6b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -51,6 +51,7 @@ header{background:var(--sun);color:#fff;padding:12px 0 22px}
   <div class="nav"><button data-act="prev" aria-label="Previous day">‹</button><button data-act="next" aria-label="Next day">›</button><button class="t" data-act="today" id="toToday">Back to today</button><button class="t" type="button" id="accBtn" style="margin-left:auto" aria-label="Options">⚙ Options</button></div>
   <div class="top"><h1 id="title">Today<button type="button" class="calb" id="calBtn" aria-label="Open calendar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><small id="sub"></small><small id="hsub" data-notr></small></h1>
   <div class="ring"><svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle id="arc" cx="38" cy="38" r="32" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/></svg><b id="pct">0%</b></div></div>
+  <div id="hx" data-notr></div>
 </div></header>
 
 <style>
@@ -262,6 +263,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .pick{width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;font-size:16px;font-weight:700;min-height:48px;margin-bottom:10px}
 .note{font-size:13px;color:var(--mut);text-align:center;margin:20px 0}
 </style>
+<div id="mini" aria-hidden="true"><div class="wrap"><b id="miniT"></b><span class="hbar"><i></i></span><b id="miniN" dir="ltr"></b></div></div>
 <main class="wrap" id="main"></main>
 
 <style>
@@ -334,6 +336,90 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 </style>
 <div class="sheet cpick" id="calsheet" role="dialog" aria-label="Calendar"><div class="panel" id="calpanel"></div></div>
 <div class="sheet" id="csheet" role="dialog" aria-label="Options"><div class="panel"><h3>Options</h3><h4 class="osec">Fasting</h4><div class="lb">Create the fasting habit automatically</div><div class="seg"><button type="button" data-fs="auto" data-v="1">Yes</button><button type="button" data-fs="auto" data-v="0">No</button></div><div class="lb">Monday and Thursday</div><div class="seg"><button type="button" data-fs="mt" data-v="1">Yes</button><button type="button" data-fs="mt" data-v="0">No</button></div><div class="lb">White days (13, 14, 15)</div><div class="seg"><button type="button" data-fs="bd" data-v="1">Yes</button><button type="button" data-fs="bd" data-v="0">No</button></div><div class="lb">Dots on calendars</div><div class="seg"><button type="button" data-fs="dots" data-v="1">Show</button><button type="button" data-fs="dots" data-v="0">Hide</button></div><p class="hint">No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.</p><h4 class="osec">Streaks</h4><div class="lb">Allow freezing and forgiving missed days</div><div class="seg"><button type="button" data-frz="1">Yes</button><button type="button" data-frz="0">No</button></div><h4 class="osec">Appearance</h4><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><h4 class="osec">Updates</h4><div id="updSec" data-notr></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
+<style id="look2">
+/* new look: colours, type and spacing only */
+:root{--bg:light-dark(#f4f6f6,#0f1514);--card:light-dark(#fff,#1a2220);--ink:light-dark(#14211f,#edf3f1);--mut:light-dark(#566462,#a3b5b1);--line:light-dark(#e0e7e5,#2b3734);--head:color-mix(in srgb,var(--sun) 66%,#000c0a);--gold:#f2c46d;--soft:color-mix(in srgb,var(--sun) 12%,var(--card))}
+body{font-family:Manrope,'IBM Plex Sans Arabic',system-ui,sans-serif}
+[lang=ar] body{font-family:'IBM Plex Sans Arabic',Manrope,system-ui,sans-serif}
+header{background:var(--head);border-radius:0 0 24px 24px;padding:calc(12px + env(safe-area-inset-top)) 0 18px}
+.top h1{font-size:30px;font-weight:700}.top h1 small{font-size:14px;font-weight:500;opacity:.88;margin-top:2px}
+.nav button,.calb{background:rgba(255,255,255,.13);font-weight:700}
+#hdr .ring #arc{stroke:var(--gold);transition:stroke-dashoffset .45s ease-out}#hdr .ring b{direction:ltr;font-weight:700}#hdr .top{align-items:flex-start}
+.hpr{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.12);border-radius:14px;padding:0 14px;margin-top:14px;font-weight:600;text-align:start}.hin{color:var(--gold);font-weight:700}
+.hpt{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px}.hpt span{font-size:14px;opacity:.88}
+.hbar{display:block;height:10px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}.hbar i{display:block;height:100%;border-radius:9px;background:var(--gold);transition:width .45s ease-out}
+#mini{position:fixed;top:0;left:0;right:0;z-index:3;background:var(--head);color:#fff;padding-top:env(safe-area-inset-top);transform:translateY(-110%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:0 2px 12px rgba(0,20,18,.25)}#mini.on{transform:none;visibility:visible}#mini .wrap{height:52px;display:flex;align-items:center;gap:14px}#mini .hbar{flex:1;height:8px}
+h2,details.some summary{font-size:14px;font-weight:700}
+.chips button{background:var(--card);border-width:1px;font-weight:600}
+.rsec,.hcard,.card2,.chartbox,.empty,.big div,.big .tile,.cbar,.ptw,.heat{border:1px solid var(--line)}
+.rsec{background:var(--card);border-radius:16px;overflow:clip}
+.rsec .row{margin:0;border-radius:0;padding:10px}.rsec .row+.row,.rsec .sug+.row{border-top:1px solid var(--line)}
+.rsec .sug{margin:0 10px 10px}
+.rsec .rsec{border:0}
+.body{font-weight:600}.body small{font-weight:500;line-height:1.55}.body small b,.pd{font-weight:600}.pd{color:var(--mut)}
+.pb{height:4px;max-width:180px}
+.chk{border:0;position:relative}.chk::before{content:'';position:absolute;inset:7px;border-radius:50%;border:2px solid var(--c,var(--go));transition:background .15s}.chk.sqr::before{border-radius:9px}
+.chk[aria-pressed=true],.chk.part{background:none}.chk[aria-pressed=true]::before{background:var(--c,var(--go))}.chk.part::before{background:color-mix(in srgb,var(--c) 28%,transparent)}.chk svg{position:relative;width:17px;height:17px}.chk:active::before{transform:scale(.88)}
+.done .body>span{text-decoration:none}
+.tstk b{font-size:24px;font-weight:700}.tstk small{font-weight:500}
+.ordb{display:flex;align-items:center;gap:10px;margin-top:16px}.ordb .rbar{margin:0}.ordg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line);border-radius:12px;padding:3px}.ordg button{min-height:40px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mut)}.ordg [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700}
+.ordb+details.some{margin-top:10px}
+.calsw{position:sticky;top:-12px;z-index:3;display:flex;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:6px;background:var(--bg);box-shadow:0 0 0 8px var(--bg)}#calpanel .pmt thead th{top:39px;z-index:2}
+.tgl{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;padding:0;color:var(--mut);white-space:nowrap}.tgl[aria-checked=false] span:first-child,.tgl[aria-checked=true] span:last-child{color:var(--ink);font-weight:700}.tgl i{position:relative;width:46px;height:26px;border-radius:26px;background:var(--sun);flex:none}.tgl i::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}.tgl[aria-checked=true] i{background:var(--sun)}.tgl[aria-checked=true] i::after{inset-inline-start:23px}
+@media(max-width:400px){html[lang=en] .tgl,html:not([lang=ar]) .tgl{font-size:12.5px;gap:5px;letter-spacing:-.1px}html:not([lang=ar]) .tgl i{width:40px}html:not([lang=ar]) .tgl[aria-checked=true] i::after{inset-inline-start:17px}}
+@media(max-width:350px){.tgl{font-size:12.5px;gap:5px}.tgl i{width:38px}.tgl[aria-checked=true] i::after{inset-inline-start:15px}}.pmt tr.fri th b,.pmt tr.fri th .wd{color:var(--acc)}
+.nxt{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 12px 12px;margin-bottom:12px;box-shadow:0 6px 20px rgba(0,40,35,.09)}
+.nxh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);padding-inline:4px}.nxh .ghost{font-size:14px;min-height:36px;padding:0 8px}
+.nxt .row{margin:0;padding:0;gap:12px;background:none;box-shadow:none}.nxt .body>span{font-size:20px;font-weight:700;line-height:1.3}.nxt .tstk b{font-size:30px}
+.nxt .chk{width:64px;height:64px}.nxt .chk::before{inset:0;border:0;background:var(--c,var(--go))}.nxt .chk.part::before{background:color-mix(in srgb,var(--c) 62%,var(--card))}.nxt .chk svg{width:30px;height:30px;opacity:1}.nxt .chk.sqr::before{border-radius:18px}.nxt .sug{margin:10px 0 0}
+.pslot{position:relative;padding-inline-start:22px;margin-bottom:14px}.pslot::before{content:'';position:absolute;inset-inline-start:6px;top:16px;bottom:-14px;width:2px;background:var(--line)}.pslot:last-child::before{bottom:0}.pslot::after{content:'';position:absolute;inset-inline-start:0;top:7px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--mut)}.pslot.now::after{background:var(--gold);border-color:var(--sun)}
+.psh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.psh b{font-weight:700}.psh span{font-size:13px;color:var(--mut)}.psh i{font-style:normal}.psh em{font-style:normal;font-size:13px;font-weight:600;background:var(--soft);color:var(--sun);border-radius:99px;padding:0 10px}
+.cxs{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:clip}.cx+.cx{border-top:1px solid var(--line)}
+.cx>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto 14px;align-items:center;gap:12px;padding:10px 14px;min-height:56px}.cx>summary::-webkit-details-marker{display:none}.cx>summary::after{content:'⌄';color:var(--mut);font-size:18px;line-height:1;margin-top:-8px}.cx[open]>summary::after{transform:scaleY(-1);margin-top:8px}
+.cxe{border-top:1px solid var(--line)}.cxe:first-child{border-top:0}.cxe>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:0 14px;min-height:46px;font-size:14px;font-weight:600;color:var(--mut)}.cxe>summary::-webkit-details-marker{display:none}.cxe>summary span{flex:1}.cxe>summary .w{color:var(--go)}.cxe>summary .f{color:var(--red)}.cxe>summary::after{content:'⌄';width:14px;font-size:18px;line-height:1;margin-top:-8px}.cxe[open]>summary::after{transform:scaleY(-1);margin-top:8px}.cxe>.cx{border-top:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.facts span{background:var(--card);border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;color:var(--mut)}.facts b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.seg.rng button,[dir=rtl] .seg.rng button{text-align:center;padding:0 6px}.sec .sh small{min-width:24px;padding:2px 7px;border-radius:12px;background:var(--line);color:var(--ink);font-size:13px;text-align:center}
+/* calmer: neutral circles, one accent colour; a list's own colour is a small dot */
+.chk::before{border-color:color-mix(in srgb,var(--mut) 70%,var(--card))}.chk[aria-pressed=true]::before{background:var(--sun);border-color:var(--sun)}.chk.part::before{background:color-mix(in srgb,var(--sun) 28%,transparent);border-color:var(--sun)}.row.missed .chk::before{border-color:var(--red)}
+.chk.cnt{color:var(--acc)}.chk.cnt::before,.nxt .chk.cnt::before{border:0;background:conic-gradient(var(--acc) var(--q),var(--line) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}.chk.cnt svg{opacity:1}.chk.cnt.sqr::before{border-radius:50%}
+.nxt .chk::before{background:var(--sun)}.nxt .chk.cnt::before{-webkit-mask-image:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px));mask-image:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px))}
+.tstk b{font-size:20px;color:var(--acc);font-variant-numeric:tabular-nums}.nxt .tstk b{font-size:26px}
+.ld::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-inline-end:5px}
+.last{color:light-dark(#8a5a00,var(--gold))}
+#hdr.tall{padding-bottom:62px}.nxt{position:relative;z-index:1;margin-top:-46px}
+.chlow{margin-top:26px}.chlow .chhead{margin-top:0}
+.hpw{background:rgba(255,255,255,.12);border-radius:14px;margin-top:14px}.hpw .hpr{background:none;margin:0}.hpr .hin{margin-inline-start:auto}.hpr::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px;opacity:.8;flex:none}.hpr[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-4px}
+.h5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:2px 8px 0}.h5 span{text-align:center;font-size:13px;padding:7px 0;border-radius:10px}.h5 b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.h5 .nx{background:rgba(255,255,255,.18)}.hall{display:block;width:100%;min-height:44px;font-size:14px;font-weight:600;color:var(--gold);text-align:center}
+.mstep{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:8px;margin:8px 0}.mstep b{min-width:4.5em;text-align:center}.mstep .mini{width:44px;height:44px}.mstep .mini:disabled{opacity:.4}.mstep .ghost{margin-inline-start:auto}
+@media(max-width:350px){.week7{gap:3px}.week7 b{font-size:10.5px}.week7 .wv{font-size:10px}.ordg button{font-size:13px;padding:0 2px}}
+.big.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wtop{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 10px}.wtop b{font-size:30px;line-height:1.1;font-weight:700}.wtop span{font-size:13px;font-weight:600;color:var(--mut)}.wtop .up{color:var(--go)}.wtop .dn{color:light-dark(#8a5a00,var(--gold))}
+.week7 .wb{width:26px;height:96px;background:var(--line)}.week7 .wb i{background:var(--sun)}.week7 .now .wb{outline:0}.week7 .now .wb i{background:color-mix(in srgb,var(--sun) 60%,var(--line))}
+.tglrow{display:flex;justify-content:center;min-height:44px;margin-top:4px}
+.cchips{display:flex;flex-wrap:wrap;gap:8px}.cchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;font-size:15px;font-weight:600;color:color-mix(in srgb,var(--t) 78%,var(--ink));background:color-mix(in srgb,var(--t) 14%,var(--card));-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.cchip b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}.cchip.off{color:var(--mut);background:none;border:1px dashed var(--line)}.cchip.drag{position:relative;z-index:4;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.cxt{font-weight:600;overflow-wrap:anywhere}.cxt small{display:block;font-size:13px;font-weight:500;color:var(--mut)}.cx.lost .cxt small{color:var(--red)}.cx.won .cxt small{color:var(--go)}.cx>summary>b{font-size:14px;font-variant-numeric:tabular-nums}
+.cxb{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.cxb i{display:block;height:100%;border-radius:6px;background:var(--sun)}.cx.won .cxb i{background:var(--go)}.cx.lost .cxb i{background:var(--red)}
+.cx .chc,[dir=rtl] .cx .chc{border:0;border-radius:0;margin:0;padding:4px 14px 14px}.chnum b{font-size:32px}
+.prtop,.prclock>div{background:var(--head)}.prclock{background:conic-gradient(var(--gold) var(--p),rgba(255,255,255,.2) 0)}
+.prlist li.nx{background:var(--soft);border-color:transparent;border-radius:14px}.prlist li{border-radius:14px;padding-block:10px}
+.stabs{background:var(--line)}.stabs button[aria-selected=true]{background:var(--card)}
+.btn.soft{border:1px solid var(--line)}
+.tabs{background:var(--card)}.tabs button{font-size:13px;font-weight:600;min-height:64px;display:grid;justify-items:center;align-content:center;gap:3px}.tabs button[aria-current=true]{font-weight:700}
+.tabs button::before{content:'';width:24px;height:24px;background:currentColor;-webkit-mask:var(--i) center/24px no-repeat;mask:var(--i) center/24px no-repeat}
+.tabs [data-v=today]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M8.3 12.3l2.6 2.6 4.800-5.200'/%3E%3C/svg%3E")}
+.tabs [data-v=lists]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 7h11M9 12h11M9 17h11M4.500 7v.01M4.500 12v.01M4.500 17v.01'/%3E%3C/svg%3E")}
+.tabs [data-v=stats]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 20v-7M12 20V5M19 20V10'/%3E%3C/svg%3E")}
+.tabs [data-v=prayer]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16M6 20v-7c0-3.500 3-5 6-8 3 3 6 4.500 6 8v7M10 20v-3.500a2 2 0 0 1 4 0V20'/%3E%3C/svg%3E")}
+.fab{border-radius:50%;bottom:calc(82px + env(safe-area-inset-bottom))}
+.pry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}.cue button{padding:0 2px}
+.ends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border-radius:12px;padding:3px}.ends label{position:relative;margin:0;font-size:14px;font-weight:600;color:var(--mut);text-align:center}.ends input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}.ends span{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:10px;padding:0 4px;line-height:1.2}.ends input:checked+span{background:var(--card);color:var(--ink);font-weight:700}.ends input:focus-visible+span{outline:2px solid var(--sun)}
+.fon,.faf{display:none;margin-top:8px}#eEnds[data-e=on] .fon,#eEnds[data-e=after] .faf{display:block}
+.more{margin-top:18px;border-top:1px solid var(--line)}.more>summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary b{font-size:15px;color:var(--acc);flex:none}.more>summary small{flex:1;min-width:0;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.more>summary::after{content:'';width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px;flex:none}.more[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}.more>summary+*{margin-top:4px}
+#ed .acts{position:sticky;bottom:0;z-index:2;margin-top:14px;padding:10px 0;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 24px 0 var(--bg)}.seg.pry button,[dir=rtl] .seg.pry button{padding:0 4px;text-align:center}
+/* readable accent text at night */
+:root{--acc:light-dark(var(--sun),color-mix(in srgb,var(--sun) 55%,#c8fff4))}
+.tabs button[aria-current=true],.ghost,.prlist li.nx,.psh em,.due,.extb,.hcard .open,.big .tile span,.srec,.filebtn,.week7 .now b,.box .sum{color:var(--acc)}.due.late{color:var(--red)}
+</style>
 <script>
 (()=>{const K='habits-accent',P=[['#ff6a3d','Orange'],['#f57c00','Amber'],['#e0a400','Gold'],['#d9541e','Rust'],['#d43c3c','Red'],['#c2185b','Raspberry'],['#e5427a','Pink'],['#ad1457','Berry'],['#9c27b0','Violet'],['#a24bf0','Purple'],['#5e35b1','Grape'],['#6a4cff','Indigo'],['#3d7bff','Blue'],['#1e88e5','Sky'],['#0288d1','Ocean'],['#0f9d9a','Teal'],['#00897b','Sea'],['#19a35b','Green'],['#43a047','Leaf'],['#7cb342','Lime'],['#8d6e63','Mocha'],['#6d4c41','Brown'],['#546e7a','Slate'],['#37474f','Charcoal']];
 window.HPAL=P;
@@ -658,6 +744,8 @@ At the time|في الوقت نفسه
 10 min before|قبل 10 دقائق
 30 min before|قبل 30 دقيقة
 1 hour before|قبل ساعة
+A deadline is when it must be done by. The task shows a warning as the date gets close.|الموعد النهائي هو آخر يوم لإنجازها. تظهر المهمة بتنبيه كلما اقترب الموعد.
+Updates|التحديثات
 Saved, but the app does not send notifications yet.|يُحفظ الوقت، لكن التطبيق لا يرسل إشعارات بعد.
 Set a time first to add a reminder.|حدّد وقتاً أولاً لإضافة تذكير.
 Repeats|التكرار
@@ -1083,6 +1171,7 @@ const X=[
 [/^(\d+) frozen$/,(m,n)=>`${n} مجمّدة`],
 [/^(\d+) missed\)?$/,(m,n)=>`${n} فائتة`],
 [/^best (\d+)$/i,(m,n)=>`الأفضل ${n}`],
+[/^(best|now) (\d+) (day|week)s?$/,(m,w,n,u)=>`${w==='now'?'الآن':'الأفضل'} ${u==='day'?(+n===1?'يوم':+n===2?'يومان':n>2&&n<11?n+' أيام':n+' يوماً'):(+n===1?'أسبوع':+n===2?'أسبوعان':n>2&&n<11?n+' أسابيع':n+' أسبوعاً')}`],
 [/^next: (\d+) days done, (\d+) to go$/,(m,a,b)=>`التالي: ${a} يوماً منجزاً، بقي ${b}`],
 [/^next: (\d+) (days?|weeks?)$/,(m,n,w)=>`التالي: ${n} ${U[w]}`],
 [/^next milestone: (\d+) (days?|weeks?)$/,(m,n,w)=>`الإنجاز التالي: ${n} ${U[w]}`],
@@ -1224,9 +1313,10 @@ const COLORS=['#ff6a3d','#19a35b','#3d7bff','#a24bf0','#e0a400','#e5427a'];
 const WD=[1,2,3,4,5,6,0],WN=window.HAR?['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WL=window.HAR?['ح','ن','ث','ر','خ','ج','س']:['S','M','T','W','T','F','S'];
 const LADDER=[1,3,7,14,21,30,40,60,90,100,180,365],WLADDER=[1,2,4,8,12,26,52],FORMED=60;
 const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min before','30':'30 min before','60':'1 hour before'};
+const PLUS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.67.0',APP_DATE='2026-12-30';
+const APP_VERSION='0.68.0',APP_DATE='2026-12-31';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1556,13 +1646,14 @@ function render(){
   $('#toToday').style.visibility=diff===0?'hidden':'visible';
   const its=allItems().filter(it=>occurs(it,d)&&(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF)));
   const act=its.filter(it=>!skipped(it,sel)),dn=act.filter(it=>complete(it,sel)).length,p=act.length?Math.round(dn/act.length*100):0;
-  $('#arc').style.strokeDashoffset=201-201*p/100;$('#pct').textContent=p+'%';
+  $('#arc').style.strokeDashoffset=201-201*p/100;$('#pct').textContent=p+'%';drawHead(diff===0,dn,act.length,p,name);
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view||((view==='list'||view==='cat')&&b.dataset.v==='lists')||(view==='habit'&&b.dataset.v==='stats')||(view==='pmonth'&&b.dataset.v==='prayer')));
   $('.fab').style.display=view==='stats'||view==='habit'||view==='prayer'||view==='pmonth'?'none':'';
   const ti=$('#qIn'),tv=ti?ti.value:'',tf=ti&&document.activeElement===ti;
   const hsc=keepScroll();
   chartData=null;$('#main').innerHTML=(view==='today'?vToday(its):view==='lists'?vLists():view==='list'?vList():view==='cat'?vCat():view==='habit'?vHabit():view==='prayer'?vPrayer():view==='pmonth'?vPrayerMonth():vStats())+
     `<p class="note">${mode==='loading'?'Loading your data…':mode==='db'?'Synced to your Claude account':(window.claude?'Saved in this browser only':'Saved on this device')} · v${APP_VERSION}</p>`;
+  $('#hdr').classList.toggle('tall',view==='today'&&!!$('#main .nxt'));
   const n2=$('#qIn');if(n2&&tv)n2.value=tv;if(n2&&tf)n2.focus();
   hsc();
   syncWidget();
@@ -1617,40 +1708,44 @@ function dayProg(it,k){
   let n=0,idx=0;for(let d=s,i=0;i<4000;d=addD(d,1),i++){if(stop&&d>stop)break;if(n>=cap)break;if(baseMatch(it,d)){n++;if(d<=kd)idx=n}if(!stop&&n>=cap)break}
   const c=cutOf(it);return memo[m0]=kd<s?null:{idx:Math.max(0,idx-c),total:Math.max(1,n-c)};
 }
+/* the numbers of a habit, shown when it is opened */
+function habitFacts(id){const x=S.items[id];if(!x)return '';const it={...x,id};if(!isH(it)||oneOff(it))return '';const dp=dayProg(it,todayK()),f=(n,l)=>`<span><b dir="ltr">${n}</b>${l}</span>`;
+  return `<div class="facts" data-notr>${f(streak(it),L2('streak','السلسلة'))}${f(bestStreak(it),L2('best','الأفضل'))}${f(totalDone(it),L2('done','منجزة'))}${dp?f(dp.total==='∞'?dp.idx:dp.idx+'/'+dp.total,L2('day no.','رقم اليوم')):''}</div>`}
 function row(it,opts={}){
   if(reorder&&!opts.over){return rrow(it.id,it.title,[it.time?esc(it.time):'',catsOf(it).map(tag).join(' '),esc(repeatText(it))].filter(Boolean).join(' · '),listOf(it).color,'item')}
   const k=opts.k!==undefined?opts.k:sel,n=it.start?count(it.id,k):(it.done?1:0),tg=target(it),ok=complete(it,k),l=listOf(it),sk=!opts.inList&&k&&skipped(it,k),meta=[];
   let bar='';
   if(isH(it)&&!finished(it)&&endKey(it)&&endKey(it)===(opts.inList?todayK():k))meta.push('<b class="last">Last day</b>');
-  if(finished(it))meta.push(finLabel(it));else{const dp=dayProg(it,opts.inList?todayK():k);if(dp)meta.push(`<b class="pd">${dp.idx}/${dp.total}</b>`)}
+  if(finished(it))meta.push(finLabel(it));else{const dp=dayProg(it,opts.inList?todayK():k);if(dp&&(opts.inList||dp.total!=='∞'))meta.push(`<b class="pd">${dp.idx}/${dp.total}</b>`)}
   if(openPause(it)){if(!isPaused(it))meta.push(`<b class="frz">⏸ Pauses from ${esc(fmt(openPause(it)[0],{day:'numeric',month:'short'}))}</b>`);else if(opts.inList)meta.push('<b class="frz">⏸ Paused</b>');if(openPause(it)[1])meta.push(`<b class="frz">▶ Resumes ${esc(resumeOn(openPause(it)))}</b>`)}
   if(sk)meta.push(isH(it)?'<b class="frz">❄ Frozen</b>':'Skipped');
   const missedRow=!opts.inList&&!ok&&!sk&&k&&it.start&&(opts.over||k<todayK()||markedMiss(it,k)),gv=missedRow&&isH(it)&&forgivenDay(it,k);if(missedRow)meta.unshift(gv?'<b class="gv">❄ Forgiven · tap ✓ to mark done</b>':'<b class="msd">Missed · tap ✓ to mark done</b>');
   if(!opts.inList&&!opts.over&&isH(it)&&forgive(it)&&!isFlex(it)&&!oneOff(it)&&!finished(it)){const u=excusedUsed(it,k||todayK());if(u)meta.push(`<b class="gv">❄ ${Math.max(0,MAXFZ-u)} of ${MAXFZ} left this week</b>`)}
-  if(isH(it)&&!oneOff(it)&&!opts.inList)meta.push(`<b class="pd">✓ ${totalDone(it)} done</b>`);/* all the days ever done, beside the day number */
+  /* day number without an end, all days done and best streak: in the edit form (habitFacts), so the row stays short */
   {const cs=catsOf(it);if(cs.length)meta.push(cs.map(tag).join(' '))}
   if(!opts.inList){const nt=noteOf(it.id,k||todayK());if(nt)meta.push(`<span class="nte" data-notr>📝 ${esc(nt)}</span>`)}
+  {const pt=prayTag(it);if(pt)meta.push(pt)}
   if(opts.over)meta.push((oneOff(it)?'From ':'Missed ')+esc(fmt(k,{weekday:'short',day:'numeric',month:'short'})));
-  if(opts.showList||(filter==='all'&&!opts.inList))meta.push(esc(l.name));
+  if(opts.showList||(filter==='all'&&!opts.inList&&lists().length>1))meta.push(`<span class="ld" style="--c:${esc(l.color)}">${esc(l.name)}</span>`);
   if(tg>1)meta.push(`${n}/${tg}${it.unit?' '+esc(it.unit):''}`);
   if(isFlex(it))meta.push(`${weekDone(it,parse(k||todayK()))}/${it.repeat.per||1} this week`);
   if(opts.inList)meta.push(esc(repeatText(it)));
-  else if(isH(it)&&!oneOff(it)){const st=streak(it),{nx,prev}=nextMs(it,st);
-    {const bs=bestStreak(it);if(bs>st)meta.push(`best ${bs}`)}
-    if(nx){bar=`<span class="pb" aria-hidden="true"><i style="width:${Math.round(st/nx*100)}%"></i></span>`}}
+
   if(!isH(it)&&!oneOff(it)&&!opts.inList&&!opts.over){const st=streak(it),bs=bestStreak(it);if(st||bs)meta.push(`${st} in a row${bs>st?` · best ${bs}`:''}`)}
   const du=!isH(it)?dueText(it):'';if(du)meta.push(du);
   const sub=isH(it)&&it.anchor?'After '+esc(it.anchor.replace(/^after\s+/i,'')):(it.details?esc(it.details):'');
   const big=isH(it)&&!oneOff(it)&&!opts.inList&&!opts.over;if(big&&it.time)meta.unshift(`<b class="tm">${esc(it.time)}</b>`);
-  let h=`<div class="row${tg>1&&!opts.inList&&!sk?' stp':''}${ok&&!opts.inList?' done':''}${sk?' skip':''}${missedRow&&!gv?' missed':''}" style="--c:${esc(l.color)}">
-  ${opts.inList?`<span class="dot" style="margin:0 6px"></span>`:`<button class="chk${isH(it)?'':' sqr'}${!ok&&n>0?' part':''}" aria-pressed="${ok}" aria-label="Mark ${esc(it.title)} done" data-act="tog" data-id="${esc(it.id)}" data-k="${esc(k)}">${CHECK}</button>`}
-  <button class="body" data-act="edit" data-id="${esc(it.id)}"><span>${esc(it.title)}</span>${sub?`<em>${sub}</em>`:''}<small>${meta.join(' · ')}</small>${bar}</button>
+  /* a goal of several: the circle fills one step per tap; less, more and all at once are in the three-dots menu */
+  const cnt=tg>1&&!opts.inList&&!sk&&!missedRow&&!ok;
+  let h=`<div class="row${ok&&!opts.inList?' done':''}${sk?' skip':''}${missedRow&&!gv?' missed':''}" style="--c:${esc(l.color)}">
+  ${opts.inList?`<span class="dot" style="margin:0 6px"></span>`:`<button class="chk${isH(it)?'':' sqr'}${cnt?' cnt':!ok&&n>0?' part':''}"${cnt?` style="--q:${Math.min(100,n/tg*100)}%"`:''} aria-pressed="${ok}" aria-label="${cnt?L2(`Add one to ${esc(it.title)}, ${n} of ${tg}`,`إضافة واحد: ${esc(it.title)}، ${n} من ${tg}`):`Mark ${esc(it.title)} done`}" data-act="${cnt?'inc':'tog'}" data-id="${esc(it.id)}" data-k="${esc(k)}">${cnt?PLUS:CHECK}</button>`}
+  <button class="body" data-act="edit" data-id="${esc(it.id)}"><span>${esc(it.title)}</span>${sub?`<em>${sub}</em>`:''}${meta.length?`<small>${meta.join(' · ')}</small>`:''}${bar}</button>
   ${it.time&&!big?`<span class="tm">${esc(it.time)}</span>`:''}
-  ${big?(v=>`<span class="tstk${v?'':' zero'}"><b dir="ltr">${v}${(nx=>nx?`<i class="nxm">/${nx}</i>`:'')(nextMs(it,v).nx)}</b><small>${isFlex(it)?'week':'day'}${v===1?'':'s'}</small></span>`)(streak(it)):''}
+  ${big?(v=>`<span class="tstk${v?'':' zero'}"><b dir="ltr">${v}${(nx=>nx?`<i class="nxm">/${nx}</i>`:'')(nextMs(it,v).nx)}</b>${isFlex(it)?`<small>week${v===1?'':'s'}</small>`:''}</span>`)(streak(it)):''}
   ${opts.over?(oneOff(it)?`<button class="ghost" data-act="move" data-id="${esc(it.id)}">Move to today</button>`:`<button class="ghost" data-act="dismiss" data-id="${esc(it.id)}" data-k="${esc(k)}">Dismiss</button>`):''}
   ${opts.inList&&it.stop?`<button class="ghost" data-act="hrestart" data-id="${esc(it.id)}">Restart</button>`:opts.inList&&finished(it)?`<button class="ghost" data-act="xopen" data-id="${esc(it.id)}">Extend</button>`:''}
   ${isPaused(it)?`<button class="ghost" data-act="hrfrom" data-id="${esc(it.id)}">Resume</button>`:''}
-  <button class="dots" data-act="menu" data-id="${esc(it.id)}" data-k="${esc(opts.inList?'':k)}" aria-label="More options for ${esc(it.title)}">${DOTS}</button>${tg>1&&!opts.inList&&!sk?`<span class="steps"><button class="mini" data-act="dec" data-id="${esc(it.id)}" data-k="${esc(k)}" aria-label="One less">−</button><button class="mini" data-act="inc" data-id="${esc(it.id)}" data-k="${esc(k)}" aria-label="One more">+</button></span>`:''}</div>`;
+  <button class="dots" data-act="menu" data-id="${esc(it.id)}" data-k="${esc(opts.inList?'':k)}" aria-label="More options for ${esc(it.title)}">${DOTS}</button></div>`;
   if(!opts.inList&&!opts.over&&sel===todayK()){const sg=suggestion(it);if(sg)h+=`<div class="sug"><span>Steady for 2 weeks. Ready to raise the goal to <b>${sg}${it.unit?' '+esc(it.unit):''}</b>?</span><button class="y" data-act="raise" data-id="${esc(it.id)}" data-v="${sg}">Raise it</button><button data-act="later" data-id="${esc(it.id)}">Not now</button></div>`}
   return h;
 }
@@ -1672,8 +1767,74 @@ const pauseText=(x,k)=>{const p=(x.pauses||[]).find(p=>k>=p[0]&&(!p[1]||k<=p[1])
   return p[1]&&p[1]<todayK()?`Paused ${d(p[0])} – ${d(p[1])}`:`Paused since ${d(p[0])}${p[1]?' · resumes '+esc(resumeOn(p)):''}`};
 const pausedBox=(a,k)=>a.length?`<details class="some" id="pH" style="margin-top:4px"${openD.pH?' open':''}><summary>⏸ Paused · ${plural(a.length,'habit')}</summary><div class="rsec">${a.map(x=>{const ok=complete(x,k);return `<div class="row skip" style="--c:${esc(listOf(x).color)}"><button class="chk" aria-pressed="${ok}" aria-label="Mark ${esc(x.title)} done" data-act="tog" data-id="${esc(x.id)}" data-k="${esc(k)}"${locked(x,k)?' disabled':''}>${CHECK}</button><button class="body" data-act="hd" data-id="${esc(x.id)}"><span>${esc(x.title)}</span><small>${ok?'<b>✓ Done</b>':'<b class="frz">Not done</b>'} · ${pauseText(x,k)}</small></button>${k===todayK()&&openPause(x)?`<button class="ghost" data-act="hrfrom" data-id="${esc(x.id)}">Resume</button>`:''}</div>`}).join('')}</div></details>`:'';
 const missBox=(id,arr,w,f,past,name='Missed')=>arr.length?`<details class="some" id="${id}" style="margin-top:4px"${(past?openD[id]!==false:openD[id])?' open':''}><summary>${name} · ${plural(arr.length,w)}</summary><div class="rsec">${arr.map(f).join('')}</div></details>`:'';
+/* ---------- new look: header line, next habit, prayer order ---------- */
+let headP=0,nxSkip=0;
+let prX=false;/* the five prayers of today, opened from the next prayer */
+function drawHead(isT,dn,n,p,name){
+  let pl='';if(isT){const now=new Date(),{next}=prNext(now);const td=prX?prDay(todayK(),prLoc()):null;
+    if(next)pl=`<div class="hpw"><button type="button" class="hpr" data-act="prx" aria-expanded="${prX}"><span>${prName(next[0])} <b>${hm(next[1])}</b></span><span class="hin">${L2('in ','بعد ')}${dur(next[1]-now)}</span></button>${prX?`<div class="h5">${['fajr','dhuhr','asr','maghrib','isha'].map(c=>`<span class="${c===next[0]?'nx':''}">${prName(c)}<b>${hm(td[c])}</b></span>`).join('')}</div><button type="button" class="hall" data-act="view" data-v="prayer">${L2('All prayer times ›','كل أوقات الصلاة ›')}</button>`:''}</div>`}
+  $('#hx').innerHTML=pl;
+  /* today's progress: the circle under Options */
+  $('#pct').textContent=n&&dn===n?'✓':dn+'/'+n;const rg=$('#hdr .ring');rg.setAttribute('role','img');rg.setAttribute('aria-label',L2(`${dn} of ${n} done`,`أنجزت ${dn} من ${n}`));
+  $('#miniT').textContent=name;$('#miniN').textContent=dn+'/'+n;headP=p;
+  requestAnimationFrame(()=>document.querySelectorAll('.hbar i').forEach(e=>e.style.width=p+'%'));miniShow();
+}
+function miniShow(){const h=$('#hdr .ring');$('#mini').classList.toggle('on',view==='today'&&!!h&&h.getBoundingClientRect().bottom<40)}
+addEventListener('scroll',miniShow,{passive:true});
+/* the prayer an item belongs to: from its time, else from the words in "Cue: after I…" or its name */
+const SLOTS=['fajr','duha','dhuhr','asr','maghrib','isha'],SLOT_RE=[/فجر|صبح|\bfajr\b/i,/ضحى|\bduha\b/i,/ظهر|\b(dh?|z)uhr\b/i,/عصر|\basr\b/i,/مغرب|\bmaghrib\b/i,/عشاء|\bisha\b/i];
+/* "after habit X": takes the place of X, and comes right after it. Ignored once X is deleted */
+const aftOf=it=>it.aft&&it.aft!==it.id&&S.items[it.aft]?{...S.items[it.aft],id:it.aft}:null;
+const followsMe=(x,id)=>{for(let p=x,i=0;p&&i<20;i++){if(p.id===id)return true;p=aftOf(p)}return false};
+/* each item right after the one it follows; the rest keep their order */
+function chained(a){const ids=new Set(a.map(x=>x.id)),out=[],seen=new Set(),put=x=>{if(seen.has(x.id))return;seen.add(x.id);out.push(x);a.forEach(y=>{if(y.aft===x.id)put(y)})};
+  a.forEach(x=>{if(!(x.aft&&ids.has(x.aft)))put(x)});a.forEach(put);return out}
+function slotOf(it,t,n=0){
+  const ap=n<20?aftOf(it):null;if(ap)return slotOf(ap,t,n+1);
+  /* chosen by hand in the editor: 'none' or a prayer name; unset = worked out from the details below */
+  if(it.pray)return SLOTS.indexOf(it.pray);
+  if(it.time){const[h,m]=it.time.split(':').map(Number),v=h*60+m;let s=-1;SLOTS.forEach((n,i)=>{const d=t[n];if(d&&d.getHours()*60+d.getMinutes()<=v)s=i});return s<0?0:s}
+  for(const x of [it.anchor,it.title]){const i=x?SLOT_RE.findIndex(r=>r.test(x)):-1;if(i>=0)return i}
+  return -1}
+/* one question, "After what?": nothing, a prayer, another habit, or your own words. e.cm = the kind tapped in this visit; unset = read from what is saved */
+const praySlot=e=>slotOf({...e,aft:''},prDay(todayK(),prLoc()));
+function cueMode(e){const H=e.kind==='habit';if(e.cm&&(e.cm!=='t'||H))return e.cm;if(aftOf(e))return 'h';
+  const a=H?(e.anchor||'').trim():'',s=praySlot(e);if(a&&(s<0||!SLOT_RE.some(r=>r.test(a))))return 't';return s<0?'n':'p'}
+/* what gets saved: untouched = exactly as it was; otherwise only the answer on screen */
+function cueOut(e){const a=(e.anchor||'').trim(),ap=aftOf(e)?e.aft:'';
+  if(!e.cm)return {pray:e.pray||'',aft:ap,anchor:a};
+  if(e.cm==='h')return {pray:'',aft:ap,anchor:''};if(e.cm==='t')return {pray:'',aft:'',anchor:a};if(e.cm==='n')return {pray:'none',aft:'',anchor:''};
+  const s=praySlot(e);return {pray:s<0?'':SLOTS[s],aft:'',anchor:''}}
+function cuePick(e){const m=cueMode(e),s=praySlot(e),H=e.kind==='habit',hint=x=>`<p class="hint">${x}</p>`;
+  const hs=allItems().filter(x=>isH(x)&&!oneOff(x)&&(!finished(x)||x.id===e.aft)&&!(e.id&&followsMe(x,e.id)));
+  const opt=[['n',L2('Nothing','بلا')],['p',L2('A prayer','صلاة')],...(hs.length||m==='h'?[['h',L2('A habit','عادة')]]:[]),...(H?[['t',L2('Other','شيء آخر')]]:[])];
+  return `<div data-notr><div class="lb">${L2('After what?','بعد ماذا؟')}</div><div class="ordg cue" style="grid-template-columns:repeat(${opt.length},minmax(0,1fr))">${opt.map(([v,l])=>`<button type="button" aria-pressed="${v===m}" data-act="cue" data-v="${v}">${l}</button>`).join('')}</div>${
+    m==='p'?`<div class="seg pry">${SLOTS.map((n,i)=>`<button type="button" aria-pressed="${i===s}" data-act="pray" data-v="${n}">${prName(n)}</button>`).join('')}</div>`:
+    m==='h'?`<select id="eAft" style="margin-top:8px" aria-label="${L2('Which habit?','أي عادة؟')}"><option value="">${L2('Choose a habit…','اختر عادة…')}</option>${hs.map(x=>`<option value="${esc(x.id)}"${aftOf(e)&&x.id===e.aft?' selected':''}>${esc(x.title)}</option>`).join('')}</select>${hint(L2('When you finish that habit, this one is suggested next.','عندما تنجزها، تظهر لك هذه كعادة تالية.'))}`:
+    m==='t'?`<input type="text" id="eAnc" style="margin-top:8px" value="${esc(e.anchor)}" placeholder="${L2('e.g. my morning coffee','مثلاً: قهوة الصباح')}" maxlength="60" aria-label="${L2('After what?','بعد ماذا؟')}">`:
+    H?hint(L2('Linking it to something you already do every day makes it stick faster.','ربطها بشيء تفعله يومياً يثبّتها أسرع.')):''}</div>`}
+/* what is already filled in under "More options" */
+function moreSum(e,nd){const H=e.kind==='habit',a=[];if(H&&e.time)a.push(e.time);const l=S.lists[e.list];if(l&&lists().length>1)a.push(l.name);
+  for(const c of cats())if(e.cats.includes(c.id))a.push(c.name);if((e.details||'').trim())a.push(L2('Details','التفاصيل'));if(!H&&e.due)a.push(L2('Deadline','موعد نهائي'));return esc(a.join(' · '))}
+document.addEventListener('toggle',ev=>{if(ev.target.id==='eMore'&&editing)editing.more=ev.target.open},true);
+const edKeep=()=>{const y=$('#ed').scrollTop,z=$('#sheet').scrollTop;drawEditor();$('#ed').scrollTop=y;$('#sheet').scrollTop=z};
+document.addEventListener('change',ev=>{if(ev.target.id!=='eAft'||!editing)return;const v=ev.target.value;syncForm();editing.aft=v;editing.cm='h';edKeep()});
+const prayTag=it=>aftOf(it)?`<span data-notr>${L2('After: ','بعد: ')}${esc(aftOf(it).title)}</span>`:it.pray&&it.pray!=='none'&&!(it.anchor&&SLOT_RE[SLOTS.indexOf(it.pray)].test(it.anchor))?`<span data-notr>${L2('After ','بعد ')}${prName(it.pray)}</span>`:'';
+const nowSlot=t=>{const n=new Date();let s=-1;SLOTS.forEach((p,i)=>{if(t[p]&&t[p]<=n)s=i});return s};
+const byPrayer=()=>{try{return localStorage.getItem('habits-ord')==='p'}catch(e){return false}};
+function grouped(a,f,mark){
+  if(reorder||!byPrayer())return a.length?`<div class="rsec">${a.map(f).join('')}</div>`:'';
+  const t=prDay(sel,prLoc()),now=sel===todayK()?nowSlot(t):-2,g={};a.forEach(x=>{const s=slotOf(x,t);(g[s]=g[s]||[]).push(x)});for(const s in g)g[s]=chained(g[s]);
+  /* "Now" shows where the day stands, even when nothing is waiting at that prayer */
+  return [-1,0,1,2,3,4,5].filter(s=>g[s]||(mark&&a.length&&s===now&&s>=0)).map(s=>`<div class="pslot${s===now?' now':''}"><div class="psh" data-notr>${s<0?`<b>${L2('Any time','بأي وقت')}</b>`:`<b>${prName(SLOTS[s])}</b><span>${hm(t[SLOTS[s]],1)}</span>${s===now?`<em>${L2('Now','الآن')}</em>`:''}`}</div>${g[s]?`<div class="rsec">${g[s].map(f).join('')}</div>`:''}</div>`).join('')}
+/* the habit to do next, large; the rest below it. Nothing is hidden: it is the same row with all its options */
+function nextCard(a,isT){
+  if(reorder||!isT||!a.length)return null;
+  const t=prDay(sel,prLoc()),now=nowSlot(t),o=x=>{const p=aftOf(x);if(p&&complete(p,sel))return -1;/* the habit before it is done: its turn */const s=slotOf(x,t);return s<0?50:s>=now?s:100+s},l=chained(a).map((x,i)=>[x,o(x),i]).sort((p,q)=>p[1]-q[1]||p[2]-q[2]).map(p=>p[0]),h=l[nxSkip%l.length];
+  return {it:h,html:`<div class="nxt"><div class="nxh" data-notr><b>${L2('Next habit','العادة التالية')}</b>${a.length>1?`<button type="button" class="ghost" data-act="nxskip">${L2('Later','لاحقاً')}</button>`:''}</div>${row(h)}</div>`}}
+const ordBar=()=>reorder?rbar():`<div class="ordb"><div class="ordg" data-notr>${[['l','List','قائمة'],['p','By prayer','حسب الصلاة']].map(([v,e,r])=>`<button type="button" data-act="ord" data-v="${v}" aria-pressed="${byPrayer()===(v==='p')}">${L2(e,r)}</button>`).join('')}</div>${rbar()}</div>`;
 function vToday(its){
-  let h=(sel===todayK()?chSection():'')+chips()+catChips();const isT=sel===todayK(),inF=it=>(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF));
+  let h='';const isT=sel===todayK(),inF=it=>(filter==='all'||it.list===filter)&&(catF==='all'||hasCat(it,catF));
   const pz=reorder?[]:allItems().filter(x=>inF(x)&&pausedOn(x,sel));
   const hs=its.filter(x=>isH(x)&&!(isPausedDay(x,sel)&&pz.some(y=>y.id===x.id)));
   let ts=its.filter(x=>!isH(x));
@@ -1685,13 +1846,15 @@ function vToday(its){
   /* frozen or forgiven: not to do and not missed */
   const isExc=x=>!complete(x,sel)&&(skipped(x,sel)||(!isFlex(x)&&forgivenDay(x,sel)));
   const hd=reorder?[]:hs.filter(x=>complete(x,sel)),hx=reorder?[]:hs.filter(isExc),hm0=reorder?[]:hs.filter(x=>isMiss(x)&&!isExc(x)),ha=reorder?hs:hs.filter(x=>!complete(x,sel)&&!isMiss(x)&&!isExc(x));
-  h+=rbar()+`<details class="some" id="aH"${openD.aH===false?'':' open'}><summary>Habits${ha.length?' · '+ha.length+' to do':''}</summary>`+(hs.length?(ha.length?`<div class="rsec">${ha.map(x=>row(x)).join('')}</div>`:`<div class="empty">${hm0.length||hx.length?'Nothing left to do here.':'All habits done for this day.'}</div>`):`<div class="empty">No habits on this day.</div>`)+`</details>`+doneBox('dH',hd,'habit',x=>row(x))+missBox('xH',hx,'habit',x=>row(x),past,'❄ Excused')+missBox('mH',hm0,'habit',x=>row(x),past)+pausedBox(pz,sel);
+  const nc=nextCard(ha,isT),hr=nc?ha.filter(x=>x!==nc.it):ha;
+  h+=(nc?nc.html:'')+chips()+catChips()+ordBar()+(nc&&!hr.length?'<details hidden>':`<details class="some" id="aH"${openD.aH===false?'':' open'}><summary>${nc?`<span data-notr>${L2('Other habits','باقي العادات')} · ${hr.length}</span>`:`Habits${ha.length?' · '+ha.length+' to do':''}`}</summary>`)+(hs.length?(ha.length?`${grouped(hr,x=>row(x),isT)}`:`<div class="empty">${hm0.length||hx.length?'Nothing left to do here.':'All habits done for this day.'}</div>`):`<div class="empty">No habits on this day.</div>`)+`</details>`+doneBox('dH',hd,'habit',x=>row(x))+missBox('xH',hx,'habit',x=>row(x),past,'❄ Excused')+missBox('mH',hm0,'habit',x=>row(x),past)+pausedBox(pz,sel);
   const tk00=x=>complete(x,x.start?sel:''),tm=reorder?[]:ts.filter(isMiss),taN=reorder?ts.length:ts.filter(x=>!tk00(x)&&!isMiss(x)).length;
   h+=`<details class="some" id="aT"${openD.aT===false?'':' open'}><summary>Tasks${taN?' · '+taN+' to do':''}</summary><form class="addf" id="quick"><input id="qIn" placeholder="Quick add (tap + for date, time and more)" autocomplete="off" aria-label="New task"><button class="btn">Add</button></form>`;
   const tk0=x=>complete(x,x.start?sel:''),td=reorder?[]:ts.filter(tk0),ta=reorder?ts:ts.filter(x=>!tk0(x)&&!isMiss(x)),trow=x=>row(x,x.start?{}:{k:''});
-  h+=ts.length?(ta.length?`<div class="rsec">${ta.map(trow).join('')}</div>`:`<div class="empty">${tm.length?'Nothing left to do here.':'All tasks done for this day.'}</div>`):`<div class="empty">No tasks on this day.</div>`;
+  h+=ts.length?(ta.length?`${grouped(ta,trow)}`:`<div class="empty">${tm.length?'Nothing left to do here.':'All tasks done for this day.'}</div>`):`<div class="empty">No tasks on this day.</div>`;
   h+=`</details>`+doneBox('dT',td,'task',trow)+missBox('mT',tm,'task',trow,past);
   if(isT){const ov=overdue();if(ov.length)h+=`<details class="some" id="over"${openD.over===false?'':' open'}><summary><span>Unfinished from earlier</span>&nbsp;· <span>${ov.length} missed</span></summary><div class="rsec">${ov.map(([x,k])=>row(x,{over:1,k})).join('')}</div></details>`}
+  if(isT)h+=`<div class="chlow">${chSection()}</div>`;
   const rest=some.filter(it=>!it.done&&!soon.includes(it));
   if(rest.length)h+=`<details class="some" id="some"${someOpen?' open':''}><summary>Someday · ${plural(rest.length,'task')} with no date</summary><div class="rsec">${rest.map(x=>row(x,{k:''})).join('')}</div></details>`;
   return h;
@@ -1702,7 +1865,7 @@ function vLists(){
     if(reorder)return rrow(x.id,x.name,plural(hn,'habit')+' · '+plural(c.length-hn,'task'),x.color,'list');
     return `<button class="row" data-act="open" data-id="${esc(x.id)}"><span class="dot" style="--c:${esc(x.color)};width:18px;height:18px;margin:0 6px"></span><span class="body">${esc(x.name)}<small>${plural(hn,'habit')} · ${plural(c.length-hn,'task')}</small></span><span class="ghost">Open</span></button>`}).join('')+'</div>':`<div class="empty">No lists yet. Make one for each area of your life, like Health, Work or Study.</div>`)
    +`<h2>New list</h2><form class="addf" id="newList"><input id="lIn" placeholder="List name" autocomplete="off" aria-label="List name"><button class="btn sun">Create</button></form>`
-   +`<div class="lh" style="margin-top:30px"><h3>Categories</h3></div><p style="color:var(--mut);font-size:14px;margin:6px 0 0">What kind of thing each habit or task is (an item can have several). Items with none are grouped under No category. Tap one to open it. Press and hold to drag it into a new order.</p><h2>Your categories</h2>`+'<div class="rsec">'+cats().map(c=>{const n=its.filter(i=>hasCat(i,c.id)).length;return `<button class="row lp" data-act="copen" data-id="${esc(c.id)}" data-rid="${esc(c.id)}" data-kind="cat" data-lp><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(c)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost">Edit</span></button>`}).join('')+'</div>'+(()=>{const n=its.filter(i=>hasCat(i,'none')).length;return n?`<div class="row" style="opacity:.85"><span class="body" style="flex-direction:row;align-items:center;gap:10px">${tag(NOCAT)}<small style="margin-left:auto">${plural(n,'item')}</small></span><span class="ghost" style="color:var(--mut)">Automatic</span></div>`:''})()
+   +`<div class="lh" style="margin-top:30px"><h3>Categories</h3></div><p style="color:var(--mut);font-size:14px;margin:6px 0 12px" data-notr>${L2('Tap one to open or edit it. Press and hold to move it.','اضغط تصنيفاً لفتحه أو تعديله. اضغط مطولاً لتغيير ترتيبه.')}</p>`+'<div class="cchips">'+cats().map(c=>{const n=its.filter(i=>hasCat(i,c.id)).length;return `<button type="button" class="cchip" style="--t:${esc(c.color)}" data-act="copen" data-id="${esc(c.id)}" data-rid="${esc(c.id)}" data-kind="cat" data-lp><span>${esc(c.name)}</span>${n?`<b>${n}</b>`:''}</button>`}).join('')+(()=>{const n=its.filter(i=>hasCat(i,'none')).length;return n?`<span class="cchip off" style="--t:var(--mut)"><span>${esc(NOCAT.name)}</span><b>${n}</b></span>`:''})()+'</div>'
    +`<h2>New category</h2><form class="addf" id="newCat"><input id="cIn" placeholder="e.g. Spiritual, Creative" autocomplete="off" aria-label="Category name"><button class="btn sun">Create</button></form>`;
 }
 const fold=(id,title,n,body)=>`<details class="some sec" id="${id}"${openD[id]===false?'':' open'}><summary>${title}${n?' · '+n:''}</summary>${body}</details>`;
@@ -1746,15 +1909,18 @@ const UIK='habits-ui';let UI={tab:'overview',fold:{}};try{Object.assign(UI,JSON.
 const uiSave=()=>{try{localStorage.setItem(UIK,JSON.stringify(UI))}catch(e){}};
 const STABS=[['overview','Overview'],['charts','Charts'],['table','Table'],['streaks','Streaks'],['habits','Habits']];
 const SECTAB={'Streak ranking':'streaks','Categories over time':'charts','Still to do today':'overview','Last 7 days':'overview','Last week':'overview','Coming up':'overview','Streaks':'overview','Needs attention':'overview','Tasks':'overview','By category':'overview','Progress chart':'charts','Last 15 weeks':'charts','Patterns':'charts','Progress table':'table','Your habits':'habits','Achievements':'habits','Previous challenges':'habits','Backup':'habits','Google Sheet sync':'habits'};
+const isFold=id=>id in UI.fold?!!UI.fold[id]:id==='still-to-do-today';
 function statsLayout(h){
   const [pre,rest0]=h.split('§R§'),i=rest0.indexOf('<h2>'),range=rest0.slice(0,i),rest=rest0.slice(i),lede=pre.replace('§T§','');
   const secs=rest.split('<h2>').filter(Boolean).map(p=>{const j=p.indexOf('</h2>');return {title:p.slice(0,j),body:p.slice(j+5)}});
   const tab=STABS.some(t=>t[0]===UI.tab)?UI.tab:'overview';
   let o=`<div class="lh"><h3>Stats</h3></div><div class="stabs" role="tablist" aria-label="Stats sections">${STABS.map(([v,l])=>`<button type="button" role="tab" aria-selected="${tab===v}" data-act="stab" data-v="${v}">${l}</button>`).join('')}</div>`;
-  if(tab==='overview')o+=lede+range;
   const mine=secs.filter(x=>(SECTAB[x.title]||'habits')===tab);
-  o+=mine.length?mine.map(x=>{const id=x.title.toLowerCase().replace(/[^a-z0-9]+/g,'-'),f=!!UI.fold[id];
-    return `<section class="sec${f?' fold':''}"><h2 class="sh"><button type="button" data-act="fold" data-id="${id}" aria-expanded="${!f}">${x.title}<span class="chev" aria-hidden="true">›</span></button></h2><div class="secb">${tab==='charts'&&x.title==='Patterns'?`<div style="margin:0 0 10px">${range}</div>`:''}${x.body}</div></section>`}).join('')
+  /* overview: the week's chart first, then the numbers; what is left today sits last and folded (it repeats the Today page) */
+  const RANK=['Last 7 days','Last week','Needs attention','Coming up','Streaks','By category','Tasks','Still to do today'],bigAt=lede.indexOf('<div class="big two">'),wkAt=x=>x.title==='Last 7 days'||x.title==='Last week';
+  if(tab==='overview'){mine.sort((a,b)=>RANK.indexOf(a.title)-RANK.indexOf(b.title));o+=lede.slice(0,bigAt)}
+  o+=mine.length?mine.map(x=>{const id=x.title.toLowerCase().replace(/[^a-z0-9]+/g,'-'),f=isFold(id),left=x.title==='Still to do today'?x.body.split('class="trow"').length-1:0;
+    return `<section class="sec${f?' fold':''}"><h2 class="sh"><button type="button" data-act="fold" data-id="${id}" aria-expanded="${!f}"><span>${x.title}</span>${left?`<small data-notr>${left}</small>`:''}<span class="chev" aria-hidden="true">›</span></button></h2><div class="secb">${tab==='charts'&&x.title==='Patterns'?`<div style="margin:0 0 10px">${range}</div>`:''}${x.body}</div></section>${tab==='overview'&&wkAt(x)?lede.slice(bigAt)+range:''}`}).join('')
     :(tab==='overview'?'':`<div class="empty" style="margin-top:16px">Nothing here yet. Add repeating habits to see this.</div>`);
   return o;
 }
@@ -1805,7 +1971,10 @@ function overviewExtras(hs,all){
   for(let i=0;i<7;i++){const d=addD(mon,i),k=key(d),fut=d>t,e=fut?{v:-1}:dayExact(k),v=k===tk&&e.v<1?e.v:e.v;
     bars+=`<div class="wd${k===tk?' now':''}${fut?' fut':''}" title="${esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}))}: ${pc2(v)}"><span class="wv">${fut||v<0?'':Math.round(v*100)+'%'}</span><span class="wb"><i style="height:${fut||v<0?0:Math.max(4,Math.round(v*100))}%"></i></span><b>${WN[d.getDay()]}</b></div>`}
   const wk=[];for(let i=0;i<7;i++){const d=addD(mon,i);if(d<=t){const e=dayExact(key(d));if(e.v>=0&&!(key(d)===tk&&e.v<1))wk.push(e.v)}}
-  h+=`<h2>${wl?'Last week':'Last 7 days'}</h2><div class="seg rng" role="group" aria-label="Days shown" style="margin:0 0 8px">${[['7','Last 7 days'],['last','Last week (Mon–Sun)']].map(([v,l])=>`<button type="button" aria-pressed="${wkMode===v}" data-act="wkm" data-v="${v}">${l}</button>`).join('')}</div><div class="card2"><div class="week7">${bars}</div><p class="leg" style="margin-top:8px"><span>${wk.length?`Average <b style="color:var(--ink)">${pc2(wk.reduce((a,b)=>a+b,0)/wk.length)}</b>`:(wl?'No finished days last week':'No finished days in the last 7 days')}</span>${wl?`<span style="margin-left:auto">${esc(fmt(key(mon),{day:'numeric',month:'short'}))} – ${esc(fmt(key(addD(mon,6)),{day:'numeric',month:'short'}))}</span>`:`<span style="margin-left:auto">Today counts once it's done</span>`}</p></div>`;
+  /* the average of these days on top, against the 7 days before them; an unfinished today is left out of both */
+  const wv=wk.length?avg(wk):-1,w0=avg([0,1,2,3,4,5,6].map(i=>dayExact(key(addD(mon,i-7))).v)),df=wv>=0&&w0>=0?Math.round((wv-w0)*100):null;
+  const wtop=`<div class="wtop" data-notr><b>${pc2(wv)}</b>${df===null?'':`<span class="${df<0?'dn':df?'up':''}">${df?(df>0?L2(`${df}% more than the 7 days before`,`أعلى بـ ${df}% من الأيام السبعة السابقة`):L2(`${-df}% less than the 7 days before`,`أقل بـ ${-df}% من الأيام السبعة السابقة`)):L2('Same as the 7 days before','مثل الأيام السبعة السابقة')}</span>`}</div>`;
+  h+=`<h2>${wl?'Last week':'Last 7 days'}</h2><div class="seg rng" role="group" aria-label="Days shown" style="margin:0 0 8px">${[['7','Last 7 days'],['last','Last week (Mon–Sun)']].map(([v,l])=>`<button type="button" aria-pressed="${wkMode===v}" data-act="wkm" data-v="${v}">${l}</button>`).join('')}</div><div class="card2">${wtop}<div class="week7">${bars}</div><p class="leg" style="margin-top:8px"><span>${wk.length?'':(wl?'No finished days last week':'No finished days in the last 7 days')}</span>${wl?`<span style="margin-left:auto">${esc(fmt(key(mon),{day:'numeric',month:'short'}))} – ${esc(fmt(key(addD(mon,6)),{day:'numeric',month:'short'}))}</span>`:`<span style="margin-left:auto">Today counts once it's done</span>`}</p></div>`;
   /* 3. coming up (next few days) */
   const up=[];
   for(const x of hs){if(finished(x))continue;const st=streak(x),{nx}=nextMs(x,st),u=isFlex(x)?'week':'day';
@@ -1838,7 +2007,7 @@ function categoryCompare(hs,n){
   const ranked=groups.filter(g=>g.v>=0).sort((a,b)=>a.v-b.v||b.miss-a.miss),rest=groups.filter(g=>g.v<0);
   let call='';if(ranked.length>=2){const w=ranked[0],b=ranked[ranked.length-1];
     call=`<p class="ins">Least done: <b style="color:${esc(w.color)}">${esc(w.name)}</b> ${pc2(w.v)} (${w.miss} missed). Best: <b style="color:${esc(b.color)}">${esc(b.name)}</b> ${pc2(b.v)}.</p>`}
-  else if(ranked.length===1)call=`<p class="ins"><b>${esc(ranked[0].name)}</b> ${pc2(ranked[0].v)} done. Add categories to more habits to compare them.</p>`;
+  else if(ranked.length===1)call=`<p class="ins"><b>${esc(ranked[0].name)}</b> ${pc2(ranked[0].v)} <span>done. Add categories to more habits to compare them.</span></p>`;
   const rowsH=[...ranked,...rest].map((g,i)=>{const open=catOpen===(g.id||'none'),low=g.v>=0&&g.v<.5;
     return `<button type="button" class="ccmp${low?' low':''}" data-act="ccat" data-id="${esc(g.id||'none')}" aria-expanded="${open}" style="--c:${esc(g.color)}">
       <span class="cl"><span class="tag" style="--t:${esc(g.color)}">${esc(g.name)}</span>${i===0&&ranked.length>=2&&g.v>=0?'<em>needs attention</em>':''}</span>
@@ -1953,14 +2122,13 @@ function monthCal(hs){
 function vStats(){
   const t=parse(todayK()),tk=todayK(),hs=allItems().filter(x=>isH(x)&&!oneOff(x)),all=allItems();
   const n=rangeN(),ser=series(n);
-  const w1=avg(series(7).map(x=>x.v)),w0=avg(series(7,7).map(x=>x.v)),delta=w1>=0&&w0>=0?Math.round((w1-w0)*100):null;
+
   const due=hs.filter(h=>occurs(h,t)&&!skipped(h,tk)),left=due.filter(h=>!complete(h,tk)).length;
   const perfect=ser.filter(x=>x.v===1).length;let run=0;{let i=ser.length-1;if(ser[i]&&ser[i].v!==1)i--;for(;i>=0&&ser[i].v===1;i--)run++}
   const badges=hs.reduce((s,h)=>s+ladder(h).filter(x=>x<=bestStreak(h)).length,0);
   const RL=[['7','Week'],['30','Month'],['365','Year'],['all','All']];
   let h=`§T§<p class="lede">${due.length?(left?`Today: ${due.length-left} of ${due.length} habits done, ${left} to go.`:`Today: all ${due.length} habits done. Great day!`):'No habits due today.'}</p>
-  <div class="big"><div><b>${pc(w1)}</b><span>last 7 days${delta===null?'':` <em class="${delta>=0?'up':'dn'}">${delta>=0?'▲':'▼'} ${Math.abs(delta)}%</em> vs the 7 before`}</span></div>
-  <div><b>${perfect}</b><span>perfect days in range${run?` · ${run} in a row now`:''}</span></div><button type="button" class="tile" data-act="mslist"><b>${badges}</b><span>milestones earned ›</span></button></div>
+  <div class="big two"><div><b>${perfect}</b><span>perfect days in range${run?` · ${run} in a row now`:''}</span></div><button type="button" class="tile" data-act="mslist"><b>${badges}</b><span>milestones earned ›</span></button></div>
   §R§<div class="seg rng" role="group" aria-label="Range">${RL.map(([v,l])=>`<button type="button" aria-pressed="${range===v}" data-act="range" data-v="${v}">${l}</button>`).join('')}</div>
   <h2>Progress chart</h2>${chartControls(hs)}<div class="chartbox"><p class="ctip" id="cTip" aria-live="polite"></p><svg id="chart" width="100%" height="200" role="img" aria-label="Line chart of habit completion"></svg>
   <p class="leg" id="cLeg"></p></div>`;
@@ -2152,18 +2320,18 @@ function openEditor(id,kind,list){
 function drawEditor(){
   const e=editing,r=e.repeat,ls=lists(),rep=r.unit!=='none',H=e.kind==='habit',nd=!H&&e.nodate;
   const untilDef=r.until||key(addD(parse(e.start),90));
+  const TIME=`<label for="eTime">Time</label><div class="inl"><input type="time" id="eTime" value="${esc(e.time)}">${e.time?'<button type="button" class="ghost" data-act="notime">No time</button>':''}</div>
+  <label for="eRem">Reminder</label><select id="eRem"${e.time?'':' disabled'}>${Object.entries(REM).map(([v,t])=>`<option value="${v}"${e.remind===v?' selected':''}>${t}</option>`).join('')}</select>
+  <p class="hint">${e.time?'Saved, but the app does not send notifications yet.':'Set a time first to add a reminder.'}</p>`;
   $('#ed').innerHTML=`<h3>${e.id?'Edit':'New'} ${H?'habit':'task'}</h3>
+  ${e.id&&H?habitFacts(e.id):''}
   <div class="seg" style="margin-top:12px">${[['habit','Habit'],['task','Task']].map(([v,t])=>`<button type="button" aria-pressed="${e.kind===v}" data-act="kind" data-k="${v}">${t}</button>`).join('')}</div>
   <label for="eTitle">Title</label><input type="text" id="eTitle" value="${esc(e.title)}" placeholder="${H?'e.g. Read 10 pages':'e.g. Pay the electricity bill'}" maxlength="80">
-  <label for="eDet">Details</label><textarea id="eDet" placeholder="Notes, steps, links… (optional)">${esc(e.details)}</textarea>
-  ${H?`<label for="eAnc">Cue: after I…</label><input type="text" id="eAnc" value="${esc(e.anchor)}" placeholder="e.g. have my morning coffee" maxlength="60"><p class="hint">Linking a new habit to something you already do every day makes it stick faster.</p>`:''}
-  <label for="eList">List</label><select id="eList">${ls.length?ls.map(l=>`<option value="${esc(l.id)}"${l.id===e.list?' selected':''}>${esc(l.name)}</option>`).join(''):'<option value="">Personal (new)</option>'}</select>
-  <div class="lb">Categories <small style="color:var(--mut);font-weight:600">(pick one or more)</small></div><div class="chips cat" style="flex-wrap:wrap;overflow:visible;padding:0">${[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>`<button type="button" aria-pressed="${c.id?e.cats.includes(c.id):!e.cats.length}" data-act="cat" data-c="${esc(c.id)}" style="--t:${esc(c.color)}">${esc(c.name)}</button>`).join('')}<button type="button" data-act="catnew" style="--t:var(--sun)">+ New</button></div>
-  ${e.newCat?`<div class="inl" style="margin-top:8px"><input type="text" id="eNewCat" placeholder="New category name" maxlength="30"><button type="button" class="btn sun" style="min-height:46px" data-act="catadd">Add</button></div>`:''}
+  ${H?cuePick(e):''}
+
+
   ${!H?`<div class="lb">When</div><div class="seg">${[['0','On a date'],['1','No date (someday)']].map(([v,t])=>`<button type="button" aria-pressed="${String(+e.nodate)===v}" data-act="nodate" data-v="${v}">${t}</button>`).join('')}</div>`:''}
-  ${nd?'':`<label for="eTime">Time</label><div class="inl"><input type="time" id="eTime" value="${esc(e.time)}">${e.time?'<button type="button" class="ghost" data-act="notime">No time</button>':''}</div>
-  <label for="eRem">Reminder</label><select id="eRem"${e.time?'':' disabled'}>${Object.entries(REM).map(([v,t])=>`<option value="${v}"${e.remind===v?' selected':''}>${t}</option>`).join('')}</select>
-  <p class="hint">${e.time?'Saved, but the app does not send notifications yet.':'Set a time first to add a reminder.'}</p>
+  ${nd?'':`${H?'':TIME}
   ${r.unit==='sunnah'?`<div class="box"><p class="hint" style="margin:0">Created automatically for the fasting days. Choose the days in Options.</p></div>`:`<div class="box">
     <label for="eUnit">Repeats</label>
     <div class="inl">${rep&&r.unit!=='flex'?`<span>Every</span><input type="number" id="eEvery" min="1" max="99" value="${esc(r.every)}" aria-label="Repeat interval">`:''}
@@ -2172,16 +2340,24 @@ function drawEditor(){
     ${r.unit==='flex'?`<label for="ePer">How many times a week</label><input type="number" id="ePer" min="1" max="7" value="${esc(r.per)}">`:''}
     <label for="eStart">${rep?'Starts':'Date'}</label><input type="date" id="eStart" value="${esc(e.start)}">
     ${rep?`<div class="lb">Ends</div>
-      <label class="radio"><input type="radio" name="end" value="never"${r.end==='never'?' checked':''}><span>Never</span></label>
-      <label class="radio"><input type="radio" name="end" value="on"${r.end==='on'?' checked':''}><span>On</span><input type="date" id="eUntil" value="${esc(untilDef)}" aria-label="End date"></label>
-      <label class="radio"><input type="radio" name="end" value="after"${r.end==='after'?' checked':''}><span>After</span><span class="inl" style="width:auto;flex:1"><input type="number" id="eCount" min="1" max="999" value="${esc(r.count)}" aria-label="Number of times"> times</span></label>`:''}
+      <div id="eEnds" data-e="${r.end}"><div class="ends" data-notr>${[['never',L2('Never','أبداً')],['on',L2('On a date','في تاريخ')],['after',L2('After some times','بعد عدد')]].map(([v,l])=>`<label><input type="radio" name="end" value="${v}"${r.end===v?' checked':''}><span>${l}</span></label>`).join('')}</div>
+      <div class="fon"><input type="date" id="eUntil" value="${esc(untilDef)}" aria-label="End date"></div>
+      <div class="faf"><span class="inl"><input type="number" id="eCount" min="1" max="999" value="${esc(r.count)}" aria-label="Number of times"> times</span></div></div>`:''}
     <div class="sum" id="eSum">${sumText(e)}</div>
   </div>`}`}
+
+
+  ${H?`<label>Daily goal</label><div class="two"><input type="number" id="eTg" min="1" max="999" value="${esc(e.target||1)}" aria-label="Goal amount"><input type="text" id="eGU" value="${esc(e.unit)}" placeholder="unit, e.g. glasses (optional)" aria-label="Goal unit"></div><p class="hint">Start small. After 2 steady weeks the app suggests raising it.</p>`:''}
+  <details class="more" id="eMore"${e.more?' open':''}><summary data-notr><b>${L2('More options','خيارات أكثر')}</b><small>${moreSum(e,nd)}</small></summary>
+  ${H?TIME:nd?'':cuePick(e)}
+  <label for="eList">List</label><select id="eList">${ls.length?ls.map(l=>`<option value="${esc(l.id)}"${l.id===e.list?' selected':''}>${esc(l.name)}</option>`).join(''):'<option value="">Personal (new)</option>'}</select>
+  <div class="lb">Categories <small style="color:var(--mut);font-weight:600">(pick one or more)</small></div><div class="chips cat" style="flex-wrap:wrap;overflow:visible;padding:0">${[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>`<button type="button" aria-pressed="${c.id?e.cats.includes(c.id):!e.cats.length}" data-act="cat" data-c="${esc(c.id)}" style="--t:${esc(c.color)}">${esc(c.name)}</button>`).join('')}<button type="button" data-act="catnew" style="--t:var(--sun)">+ New</button></div>
+  ${e.newCat?`<div class="inl" style="margin-top:8px"><input type="text" id="eNewCat" placeholder="New category name" maxlength="30"><button type="button" class="btn sun" style="min-height:46px" data-act="catadd">Add</button></div>`:''}
   ${!H?`<label for="eDue">Deadline (optional)</label><div class="inl"><input type="date" id="eDue" value="${esc(e.due)}">${e.due?'<button type="button" class="ghost" data-act="nodue">Clear</button>':''}</div><p class="hint">A deadline is when it must be done by. The task shows a warning as the date gets close.</p>`:''}
   ${!H&&!nd?`<div class="lb">If I miss it</div><div class="seg">${[['carry','Carry over until done'],['let','Let it go']].map(([v,t])=>`<button type="button" aria-pressed="${e.missed===v}" data-act="missed" data-v="${v}">${t}</button>`).join('')}</div>`:''}
-  ${H?`<label>Daily goal</label><div class="two"><input type="number" id="eTg" min="1" max="999" value="${esc(e.target||1)}" aria-label="Goal amount"><input type="text" id="eGU" value="${esc(e.unit)}" placeholder="unit, e.g. glasses (optional)" aria-label="Goal unit"></div><p class="hint">Start small. After 2 steady weeks the app suggests raising it.</p>
-  ${(r.unit!=='none'&&(r.end==='after'||r.end==='on'))?`<label class="tick"><input type="checkbox" id="eAsk"${e.noExtAsk?'':' checked'}><span>Ask me to extend when it ends<small>Shows the "Keep going?" choices when you tick the last day. "Let it finish" turns this off.</small></span></label>`:''}
-  <label class="tick"${frzOn()?'':' style="display:none"'}><input type="checkbox" id="eFg"${e.forgive!==false?' checked':''}><span>Forgiving streak<small>${r.unit==='flex'?"One missed week won't break it. Two in a row will.":"One missed day won't break it and uses 1 of your 3 excused days each week. Two in a row will break it."}</small></span></label>`:''}
+  <label for="eDet">Details</label><textarea id="eDet" placeholder="Notes, steps, links… (optional)">${esc(e.details)}</textarea>
+  ${H?`  ${(r.unit!=='none'&&(r.end==='after'||r.end==='on'))?`<label class="tick"><input type="checkbox" id="eAsk"${e.noExtAsk?'':' checked'}><span>Ask me to extend when it ends<small>Shows the "Keep going?" choices when you tick the last day. "Let it finish" turns this off.</small></span></label>`:''}
+  <label class="tick"${frzOn()?'':' style="display:none"'}><input type="checkbox" id="eFg"${e.forgive!==false?' checked':''}><span>Forgiving streak<small>${r.unit==='flex'?"One missed week won't break it. Two in a row will.":"One missed day won't break it and uses 1 of your 3 excused days each week. Two in a row will break it."}</small></span></label>`:''}</details>
   ${e.id&&delArm?delChoices('e-d').replace('${KIND}',H?'habit':'task'):''}
   <div class="acts">${e.id&&!delArm?`<button type="button" class="del" data-act="idel">Delete</button>`:''}<button type="button" class="btn soft" data-act="close">Cancel</button><button class="btn sun">Save</button></div>`;
 }
@@ -2190,6 +2366,7 @@ const endFor={eUntil:'on',eCount:'after'};
 function liveEnd(t){if(!editing||!t||!t.closest||!t.closest('#ed'))return false;const v=endFor[t.id];
   if(v){const rd=document.querySelector(`#ed input[name=end][value=${v}]`);if(rd)rd.checked=true}else if(t.name!=='end')return false;
   syncForm();if(editing.repeat.end==='on'&&!editing.repeat.until)editing.repeat.until=key(addD(parse(editing.start),90));
+  const bx=$('#eEnds');if(bx)bx.dataset.e=editing.repeat.end;
   const s=$('#eSum');if(s)s.innerHTML=sumText(editing);return true}
 document.addEventListener('input',ev=>liveEnd(ev.target));
 document.addEventListener('input',ev=>{if(ev.target.id==='mPD')document.querySelectorAll('[data-act=m-pq]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===ev.target.value))});
@@ -2221,6 +2398,7 @@ function saveItem(){
     start:nd?'':e.start,repeat:rep,due:H?'':(e.due||''),missed:H?'let':e.missed,forgive:H?e.forgive!==false:false,
     target:H?Math.max(1,+e.target||1):1,unit:H?(e.unit||''):'',created:e.created||new Date().toISOString(),order:e.order??Date.now()};
   const was0=e.id&&S.items[e.id];if(was0&&was0.span&&was0.start===o.start&&was0.repeat.unit===rep.unit&&rep.end!=='never'){o.span=was0.span;if(rep.end==='after')rep.count=Math.max(1,+rep.count||1)+o.span.cut}
+  if(!nd){const q=cueOut(e);if(q.pray)o.pray=q.pray;if(q.aft)o.aft=q.aft;if(H)o.anchor=q.anchor}
   if(e.sugAt)o.sugAt=e.sugAt;if(!H&&e.done&&nd)o.done=true;if(H&&e.noExtAsk)o.noExtAsk=true;if(H&&e.pauses)o.pauses=e.pauses;if(H&&e.stop)o.stop=e.stop;
   const was=e.id&&S.items[e.id];if(was&&was.repeat&&was.repeat.unit==='sunnah'){o.kind=was.kind;o.repeat=was.repeat;o.start=was.start;for(const f of ['autoOff','mtFrom','bdFrom'])if(was[f])o[f]=was[f]}
   write('items',e.id||uid(),o);closeEd();toast(e.id?'Saved':(H?'Habit added':'Task added'));
@@ -2250,7 +2428,8 @@ function drawMenu(){
   items.push(['m-cats','Categories',catsOf(it).map(c=>c.name).join(', ')||'None']);
   if(!(it.repeat&&it.repeat.unit==='sunnah'))items.push(['m-kind',isH(it)?'Change to task':'Change to habit']);
   if(!M.arm)items.push(['m-del','Delete','','red']);
-  $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3><p style="margin:0 0 8px;color:var(--mut);font-size:14px">${esc(listOf(it).name)} · ${esc(repeatText(it))}${it.time?' at '+esc(it.time):''}</p>`+
+  const tgm=target(it),nm=k?count(it.id,k):0,stepper=tgm>1&&k&&!skipped(it,k)?`<div class="mstep"><button type="button" class="mini" data-act="dec" data-id="${esc(it.id)}" data-k="${esc(k)}" aria-label="One less"${nm?'':' disabled'}>−</button><b data-notr><span dir="ltr">${nm}/${tgm}</span> ${esc(it.unit||'')}</b><button type="button" class="mini" data-act="inc" data-id="${esc(it.id)}" data-k="${esc(k)}" aria-label="One more">+</button><button type="button" class="ghost" data-act="tog" data-id="${esc(it.id)}" data-k="${esc(k)}" data-notr>${nm>=tgm?L2('Clear','تصفير'):L2('All done','إنجازها كلها')}</button></div>`:'';
+  $('#menu').innerHTML=`<h3 style="overflow-wrap:anywhere">${esc(it.title)}</h3>${stepper}<p style="margin:0 0 8px;color:var(--mut);font-size:14px">${esc(listOf(it).name)} · ${esc(repeatText(it))}${it.time?' at '+esc(it.time):''}</p>`+
    items.map(([a,tx,sm,c])=>`<button class="mi${c?' '+c:''}" role="menuitem" data-act="${a}">${esc(tx)}${sm?`<small>${esc(sm)}</small>`:''}</button>`+
      (a==='m-ext'&&M.ext?extPanel(it):'')+(a==='m-note'&&M.note?notePanel(it,k||t):'')+(a==='m-pfrom'&&M.pf?pausePanel(it):'')+(a==='m-rfrom'&&M.rf?resumePanel(it):'')+(a==='m-cats'&&M.cats?[{id:'',name:'None',color:'var(--mut)'},...cats()].map(c=>{const on=c.id?catIds(it).includes(c.id):!catIds(it).length;return `<button class="mi sub" role="menuitemcheckbox" aria-checked="${on}" data-act="m-cv" data-c="${esc(c.id)}">${c.id?tag(c):'None'}<small>${on?'✓':''}</small></button>`}).join(''):'')+(a==='m-lists'&&M.lists?lists().map(l=>`<button class="mi sub" role="menuitem" data-act="m-mv" data-l="${esc(l.id)}"><span class="dot" style="--c:${esc(l.color)};margin-right:10px"></span>${esc(l.name)}${l.id===it.list?'<small>current</small>':''}</button>`).join(''):'')).join('')+
    (M.arm?delChoices('m-d').replace('${KIND}',isH(it)?'habit':'task'):'')+`<button class="btn soft" style="width:100%;margin-top:14px" data-act="m-close">Close</button>`;
@@ -2298,7 +2477,7 @@ function saveOrder(kind,ids){
   ids.forEach((id,i)=>{if(S[col][id]&&S[col][id].order!==vals[i])write(col,id,{...S[col][id],order:vals[i]},1)});render()}
 let lp=null,lpUsed=false;
 document.addEventListener('pointerdown',ev=>{const t=ev.target.closest('[data-lp]');if(!t||drag)return;const x0=ev.clientX,y0=ev.clientY;
-  lp={t,x0,y0,timer:setTimeout(()=>{const r=t.getBoundingClientRect();drag={row:t,sec:t.parentElement,grab:y0-r.top,start:t.dataset.rid,y:y0,moved:false};lpUsed=true;
+  lp={t,x0,y0,timer:setTimeout(()=>{const r=t.getBoundingClientRect();drag={row:t,sec:t.parentElement,grab:y0-r.top,gx:x0-r.left,start:t.dataset.rid,y:y0,moved:false};lpUsed=true;
     t.classList.add('drag');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}try{t.setPointerCapture(ev.pointerId)}catch(e){}},450)}});
 document.addEventListener('pointermove',ev=>{if(lp&&!drag&&(Math.abs(ev.clientX-lp.x0)>8||Math.abs(ev.clientY-lp.y0)>8)){clearTimeout(lp.timer);lp=null}});
 document.addEventListener('pointerup',()=>{if(lp){clearTimeout(lp.timer);lp=null}},true);
@@ -2311,6 +2490,13 @@ document.addEventListener('pointerdown',ev=>{const g=ev.target.closest('[data-gr
   row.classList.add('drag');try{g.setPointerCapture(ev.pointerId)}catch(e){}});
 document.addEventListener('pointermove',ev=>{if(!drag)return;ev.preventDefault();const {row,sec}=drag,y=ev.clientY;drag.y=y;
   const sib=[...sec.children].filter(x=>x!==row&&x.dataset.rid);
+  /* chips flow in lines: trade places with the chip under the finger, once past its middle on the same line */
+  if(row.classList.contains('cchip')){const x=ev.clientX,rtl=getComputedStyle(sec).direction==='rtl';row.style.transform='';const n0=row.getBoundingClientRect();
+    for(const o of sib){const r=o.getBoundingClientRect();if(x<r.left||x>r.right||y<r.top||y>r.bottom)continue;
+      const before=!!(row.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_PRECEDING),mid=r.left+r.width/2;
+      if(Math.abs(r.top-n0.top)>r.height/2||(before!==rtl?x<mid:x>mid)){sec.insertBefore(row,before?o:o.nextSibling);drag.moved=true}break}
+    const n1=row.getBoundingClientRect();row.style.transform=`translate(${x-drag.gx-n1.left}px,${y-drag.grab-n1.top}px)`;
+    if(y<70)scrollBy(0,-10);else if(y>innerHeight-110)scrollBy(0,10);return}
   for(const o of sib){const r=o.getBoundingClientRect(),mid=r.top+r.height/2,before=row.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_PRECEDING;
     if(before&&y<mid){sec.insertBefore(row,o);drag.moved=true;break}
     if(!before&&y>mid){sec.insertBefore(row,o.nextSibling);drag.moved=true}}
@@ -2476,8 +2662,13 @@ function chPast(){const l=chList().map(c=>({c,e:chEval(c)})).filter(o=>o.e.state
   if(!l.length)return '';const won=l.filter(o=>o.e.state==='won').length,day=k=>esc(fmt(k,{day:'numeric',month:'short',year:'numeric'}));
   return `<h2>Previous challenges</h2><p class="chpsum"><b class="w">🏆 ${won}</b><b class="f">✕ ${l.length-won}</b></p>${l.map(({c,e})=>`<div class="chp ${e.state}"><b class="chpi" aria-hidden="true">${e.state==='won'?'🏆':'✕'}</b><span><span class="chpt">${esc(c.title||'Challenge')}</span><small><em>${e.state==='won'?'Success':'Failed'}</em> · <span>${day(c.start)} – ${day(e.failK||e.endK)}</span></small><small><b>${e.done}</b> <span>of ${e.len} days done</span></small></span><button type="button" class="ghost chre" data-act="chredo" data-id="${esc(c.id)}">Start again</button></div>`).join('')}`}
 function chSection(){const l=chList().filter(c=>!c.dismissed);const act=l.filter(c=>chEval(c).state==='active'),ended=l.filter(c=>chEval(c).state!=='active');
+  /* one that ended today or yesterday stays in sight; older ones share one folded line */
+  const yk=key(addD(parse(todayK()),-1)),isNew=c=>{const e=chEval(c);return (e.failK||e.endK)>=yk},fresh=ended.filter(isNew),old=ended.filter(c=>!isNew(c)),n=s=>old.filter(c=>chEval(c).state===s).length;
   if(!l.length)return `<div class="chnew"><button class="ghost" data-act="chnew">+ Start a challenge</button></div>`;
-  return `<h2 class="chhead">Challenges <button class="ghost" data-act="chnew">+ New</button></h2>${[...ended,...act].map(chCard).join('')}`}
+  return `<h2 class="chhead">Challenges <button class="ghost" data-act="chnew">+ New</button></h2><div class="cxs">${[...fresh,...act].map(chFold).join('')}${old.length?`<details class="cxe" id="cx-ended"${openD['cx-ended']?' open':''}><summary data-notr><span>${L2('Ended','المنتهية')}</span>${n('won')?`<b class="w" dir="ltr">🏆 ${n('won')}</b>`:''}${n('lost')?`<b class="f" dir="ltr">✕ ${n('lost')}</b>`:''}</summary>${old.map(chFold).join('')}</details>`:''}</div>`}
+/* one line per challenge; a tap opens the full card */
+function chFold(c){const e=chEval(c),i='cx-'+c.id,s=e.state==='won'?L2('Completed','اكتمل'):e.state==='lost'?L2('Failed','فشل'):!e.started?L2('Not started yet','لم يبدأ بعد'):L2(`Day ${e.dayN} of ${e.len}`,`اليوم ${e.dayN} من ${e.len}`);
+  return `<details class="cx ${e.state}" id="${esc(i)}"${openD[i]?' open':''}><summary data-notr><span class="cxt">${e.state==='won'?'🏆 ':e.state==='lost'?'✕ ':''}${esc(c.title||L2('Challenge','تحدي'))}<small>${s}</small></span><span class="cxb"><i style="width:${Math.min(100,e.done/e.len*100)}%"></i></span><b dir="ltr">${e.done}/${e.len}</b></summary>${chCard(c)}</details>`}
 /* editor */
 let CH=null;
 function chOpen(id){const c=id&&S.challenges[id]?{...S.challenges[id],id}:{title:'',habits:[],len:30,start:todayK(),rule:'streak',n:0};CH={...c,habits:[...(c.habits||[])],arm:false};chDraw();$('#msheet').classList.add('on');M={id:null,imp:1}}
@@ -2553,6 +2744,8 @@ document.addEventListener('click',ev=>{
   if(a.startsWith('m-')){menuAct(a,b);return}
   if(a==='prev'||a==='next'){sel=key(addD(parse(sel),a==='prev'?-1:1));render()}
   else if(a==='today'){sel=todayK();render()}
+  else if(a==='nxskip'){nxSkip++;render()}
+  else if(a==='ord'){try{localStorage.setItem('habits-ord',b.dataset.v)}catch(e){}render()}
   else if(a==='prgps')prLocate(true);
   else if(a==='prmonth'){pmY=0;pmH='';view='pmonth';render();scrollTo(0,0)}
   else if(a==='prpin'){const n=native();if(n&&n.pinPrayerWidget){const all=b.dataset.v==='all';if(all)syncWidget();prSent='';syncPrayerWidget();(all?n.pinCombinedWidget():n.pinPrayerWidget()).then(r=>{if(!r||!r.ok)toast(L2('Add it from your home screen: long-press, then Widgets.','أضفه من الشاشة الرئيسية: اضغط مطوّلاً ثم الأدوات.'))})}}
@@ -2583,7 +2776,7 @@ document.addEventListener('click',ev=>{
     const tgt=a==='goover'?($('#over')||$('.due.late')):$('#some');
     if(tgt)setTimeout(()=>tgt.scrollIntoView({behavior:'smooth',block:'start'}),40);else{scrollTo(0,0);toast(a==='goover'?'No overdue tasks right now':'No tasks in Someday')}}
   else if(a==='stab'){UI.tab=b.dataset.v;uiSave();render()}
-  else if(a==='fold'){UI.fold[id]=!UI.fold[id];uiSave();render()}
+  else if(a==='fold'){UI.fold[id]=!isFold(id);uiSave();render()}
   else if(a==='bdg'){bdSel=bdSel&&bdSel.id===id&&bdSel.m===+b.dataset.m?null:{id,m:+b.dataset.m};render()}
   else if(a==='rq'){const box=b.parentElement.parentElement;resSet(b.dataset.v,box);box.querySelector('input').value=b.dataset.v==='start'?'':todayK()}
   else if(a==='bq'){const box=b.parentElement.parentElement;box.querySelector('input').value=b.dataset.v==='first'?'':todayK();bulkSet(b.dataset.v,box)}
@@ -2630,7 +2823,8 @@ document.addEventListener('click',ev=>{
   else if(a==='cat'){syncForm();const c=b.dataset.c;if(!c)editing.cats=[];else{const i=editing.cats.indexOf(c);i<0?editing.cats.push(c):editing.cats.splice(i,1)}drawEditor()}
   else if(a==='catnew'){syncForm();editing.newCat=true;drawEditor();setTimeout(()=>$('#eNewCat')&&$('#eNewCat').focus(),30)}
   else if(a==='catadd'){syncForm();const v=($('#eNewCat')||{}).value;if(!v||!v.trim()){toast('Type a name first');return}const nid=uid();write('cats',nid,{name:v.trim(),color:COLORS[cats().length%COLORS.length],order:Date.now()});editing.cats=[...(editing.cats||[]),nid];editing.newCat=false;drawEditor()}
-  else if(a==='tog'||a==='inc'||a==='dec')toggle(id,b.dataset.k||sel,a);
+  else if(a==='tog'||a==='inc'||a==='dec'){toggle(id,b.dataset.k||sel,a);if(M&&M.id===id){if($('#cele').classList.contains('on'))closeMenu();else drawMenu()}}
+  else if(a==='prx'){prX=!prX;render()}
   else if(a==='move'){write('items',id,{...S.items[id],start:todayK()})}
   else if(a==='dismiss'){setSkip(id,b.dataset.k,true);toast('Dismissed')}
   else if(a==='raise'){write('items',id,{...S.items[id],target:+b.dataset.v,sugAt:todayK()});toast('Goal raised. Nice progress!')}
@@ -2656,6 +2850,8 @@ document.addEventListener('click',ev=>{
   else if(a==='lcol'){write('lists',curList,{...S.lists[curList],color:b.dataset.c})}
   else if(a==='ldel'){if(!listArm){listArm=true;render()}else{for(const it of allItems())if(it.list===curList)write('items',it.id,null,1);write('lists',curList,null,1);if(filter===curList)filter='all';listArm=false;view='lists';render();toast('List deleted')}}
   else if(a==='close')closeEd();
+  else if(a==='pray'){syncForm();editing.pray=b.dataset.v;editing.cm='p';edKeep()}
+  else if(a==='cue'){syncForm();const v=b.dataset.v;if(v==='p'&&editing.pray==='none')editing.pray='';editing.cm=v;edKeep();if(v==='t')$('#eAnc').focus()}
   else if(a==='kind'){syncForm();editing.kind=b.dataset.k;if(b.dataset.k==='habit'){editing.nodate=false;if(editing.repeat.unit==='none'&&!editing.id)editing.repeat.unit='day'}drawEditor()}
   else if(a==='nodate'){syncForm();editing.nodate=b.dataset.v==='1';drawEditor()}
   else if(a==='missed'){syncForm();editing.missed=b.dataset.v;drawEditor()}
@@ -2709,7 +2905,7 @@ function menuAct(a,b){
   else if(a==='m-d-no'){M.arm=false;drawMenu()}
   else if(a==='m-d-keep'||a==='m-d-all'){closeMenu();deleteItem(id,a==='m-d-all')}
 }
-document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(['dH','dT','mH','mT','over','aH','aT','sTs','sTr','pH','lH','lF','lT'].includes(ev.target.id))openD[ev.target.id]=ev.target.open;saveView()},true);
+document.addEventListener('toggle',ev=>{if(ev.target.id==='some')someOpen=ev.target.open;else if(['dH','dT','mH','mT','over','aH','aT','sTs','sTr','pH','lH','lF','lT'].includes(ev.target.id)||String(ev.target.id).startsWith('cx-'))openD[ev.target.id]=ev.target.open;saveView()},true);
 document.addEventListener('change',ev=>{
   if(ev.target.id==='hcPick'){hcSel=ev.target.value;render();return}
   if(!editing||!ev.target.closest('#ed'))return;
@@ -2872,24 +3068,27 @@ function vPrayer(){if(!prAsked){prAsked=true;setTimeout(()=>prLocate(false),0)}
     ${prMsg?`<p class="hint">${esc(prMsg)}</p>`:''}${loc.def?`<button type="button" class="btn soft" style="width:100%" data-act="prgps">${L2('Use my location (GPS)','استخدم موقعي (GPS)')}</button>`:''}
     ${native()?`<button type="button" class="btn soft" style="width:100%;margin-top:8px" data-act="prpin">${L2('Add prayer widget to home screen','أضف ويدجت الصلاة إلى الشاشة الرئيسية')}</button><button type="button" class="btn soft" style="width:100%;margin-top:8px" data-act="prpin" data-v="all">${L2('Add prayers + today widget','أضف الويدجت المدمج (الصلاة والمهام)')}</button>`:''}
     <p class="hint">${L2(`Worked out with the ${PR_M[prMethod(loc)][2][0]} method. Times can differ by a few minutes from your mosque.`,`محسوبة بطريقة ${PR_M[prMethod(loc)][2][1]}. قد تختلف بضع دقائق عن مسجدك.`)}</p></div>`}
+/* the monthly prayer table itself: on its own page and inside the calendar of Today */
+function prTable(days,hj){const tk=todayK(),loc=prLoc(),on=prCols(),cols=['fajr','shuruq','duha','dhuhr','asr','maghrib','isha','qiyam'].filter(c=>!PC_OPT.includes(c)||on.includes(c));let rows='';
+  for(const k of days){const t=prDay(k,loc),h=hijri(k),g=parse(k),wd=g.getDay(),sub=hj?g.getDate()+'/'+(g.getMonth()+1):h?h.d+'/'+(h.m+1):'';
+    rows+=`<tr data-pk="${k}" class="${k===tk?'td':''}${wd===5?' fri':''}${k===pmPick?' pick':''}"><th scope="row"><b>${hj?h.d:g.getDate()}</b><i class="wd">${L2(...WD_AB[wd])}</i><small>${sub}</small>${fastDots(k)}</th>${cols.map(c=>`<td>${hm(t[c])}</td>`).join('')}</tr>`}
+  return `<div class="pmopt">${PC_OPT.map(n=>`<button type="button" aria-pressed="${on.includes(n)}" data-act="pmcol" data-v="${n}">${on.includes(n)?'✓':'+'} ${prName(n)}</button>`).join('')}</div>
+    <table class="pmt${cols.length>5?' wide':''}"><thead><tr><th></th>${cols.map(c=>`<th>${prName(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`}
 function vPrayerMonth(){const tk=todayK();if(!pmY){const d=parse(tk);pmY=d.getFullYear();pmM=d.getMonth()}
-  const loc=prLoc(),hj=pmHij(),on=prCols(),cols=['fajr','shuruq','duha','dhuhr','asr','maghrib','isha','qiyam'].filter(c=>!PC_OPT.includes(c)||on.includes(c));let rows='';
+  const loc=prLoc(),hj=pmHij();
   if(hj&&!pmH)pmH=hjFirst(tk);
   const hm0=hj?hijri(pmH):null,days=[];
   if(hj){for(let d=parse(pmH),i=0;i<31;i++,d=addD(d,1)){const k=key(d),h=hijri(k);if(h.m!==hm0.m)break;days.push(k)}}
   else for(let i=1,n=new Date(pmY,pmM+1,0).getDate();i<=n;i++)days.push(key(new Date(pmY,pmM,i,12)));
-  for(const k of days){const t=prDay(k,loc),h=hijri(k),g=parse(k),wd=g.getDay(),sub=hj?g.getDate()+'/'+(g.getMonth()+1):h?h.d+'/'+(h.m+1):'';
-    rows+=`<tr data-pk="${k}" class="${k===tk?'td':''}${wd===5?' fri':''}${k===pmPick?' pick':''}"><th scope="row"><b>${hj?h.d:g.getDate()}</b><i class="wd">${L2(...WD_AB[wd])}</i><small>${sub}</small>${fastDots(k)}</th>${cols.map(c=>`<td>${hm(t[c])}</td>`).join('')}</tr>`}
   const months=hj?(window.HAR?HJ_AR:HJ_EN):Array.from({length:12},(_,i)=>new Date(2026,i,1,12).toLocaleDateString(window.HLOC,{month:'long'}));
   const y=hj?hm0.y:pmY,cur=hj?hm0.m:pmM,est=hj&&hm0.est?'≈ ':'';
   const gspan=()=>{const f=(k,o)=>parse(k).toLocaleDateString(window.HLOC,o),a=days[0],z=days[days.length-1];
     return `<small class="hjm">${f(a,{day:'numeric',month:'short',year:'numeric'})} – ${f(z,{day:'numeric',month:'short',year:'numeric'})}</small>`};
   return `<div data-notr><div class="prbar plain"><button type="button" class="ghost" data-act="prback">‹ ${L2('Today','اليوم')}</button><b>${esc(prPlace(loc))}</b></div>
-    <div class="pmcal">${[['g',L2('Gregorian','ميلادي')],['h',L2('Hijri','هجري')]].map(([v,l])=>`<button type="button" aria-pressed="${(v==='h')===hj}" data-act="pmcal" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="tglrow"><button type="button" class="tgl" role="switch" aria-checked="${hj}" data-act="pmcal" data-v="${hj?'g':'h'}" aria-label="${L2('Hijri','هجري')}"><span>${L2('Gregorian','ميلادي')}</span><i></i><span>${L2('Hijri','هجري')}</span></button></div>
     <div class="pmnav"><button type="button" class="btn soft" data-act="pmgo" data-v="-1" aria-label="${L2('Previous month','الشهر السابق')}">‹</button><select id="pmSel" aria-label="${L2('Month','الشهر')}">${months.map((m,i)=>`<option value="${i}"${i===cur?' selected':''}>${est}${esc(m)} ${y}</option>`).join('')}</select><button type="button" class="btn soft" data-act="pmgo" data-v="1" aria-label="${L2('Next month','الشهر التالي')}">›</button></div>
     <div class="pmyr"><button type="button" class="ghost" data-act="pmgo" data-v="-12">« ${y-1}</button><span>${hj?gspan():hjSpan(new Date(pmY,pmM,1,12))}</span><button type="button" class="ghost" data-act="pmgo" data-v="12">${y+1} »</button></div>
-    <div class="pmopt">${PC_OPT.map(n=>`<button type="button" aria-pressed="${on.includes(n)}" data-act="pmcol" data-v="${n}">${on.includes(n)?'✓':'+'} ${prName(n)}</button>`).join('')}</div>
-    <table class="pmt${cols.length>5?' wide':''}"><thead><tr><th></th>${cols.map(c=>`<th>${prName(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>${fastLeg()}`}
+    ${prTable(days,hj)}</div>${fastLeg()}`}
 /* what the home screen widget shows: 60 days for the current place, sent only when something changed */
 let prSent='';
 function syncPrayerWidget(){const n=native();if(!n||!n.updatePrayer)return;const loc=prLoc(),cols=['fajr','shuruq','duha','dhuhr','asr','maghrib','isha','qiyam'];
@@ -2921,10 +3120,14 @@ setInterval(()=>{const c=$('#prNow');if(view!=='prayer'||!c)return;const now=new
 
 /* ---------- calendar from the header: both dates on each day, tap one to open it ---------- */
 let calMo=null,calCtx=null;
-function calOpen(ctx){calCtx=ctx;calMo=ctx.val||todayK();calDraw();$('#calsheet').classList.add('on')}
-/* Gregorian or Hijri, the same saved choice as the monthly prayer table; calMo = any day of the month shown */
+/* the header calendar has two faces: the days, or the prayer times of the same month. Date fields only show the days */
+let calTab='c',calHj=false; /* always opens on Calendar + Gregorian; the prayer page keeps its own saved choice */
+const calPr=()=>!!calCtx.sw&&calTab==='p';
+function calRow(){$('#calpanel').scrollTop=0;if(!calPr())return;const r=$('#calpanel tr.td')||$('#calpanel tr.pick');if(r)r.scrollIntoView({block:'center'})}
+function calOpen(ctx){calCtx=ctx;calTab='c';calHj=false;calMo=ctx.val||todayK();calDraw();$('#calsheet').classList.add('on');calRow()}
+/* Gregorian or Hijri; calMo = any day of the month shown */
 function calDraw(){
-  const hj=pmHij(),tk=todayK();let m,first,last,cells='';
+  const hj=calHj,tk=todayK();let m,first,last,cells='';
   if(hj){const h0=hijri(calMo);first=parse(hjFirst(calMo));for(let d=first,i=0;i<31&&hijri(key(d)).m===h0.m;i++,d=addD(d,1))last=d}
   else{const c=parse(calMo);m=first=new Date(c.getFullYear(),c.getMonth(),1,12);last=new Date(c.getFullYear(),c.getMonth()+1,0,12)}
   const end=key(last);
@@ -2936,23 +3139,28 @@ function calDraw(){
   /* the month is picked from a list, as in the prayer table */
   const names=hj?(window.HAR?HJ_AR:HJ_EN):Array.from({length:12},(_,i)=>new Date(2026,i,1,12).toLocaleDateString(window.HLOC,{month:'long'})),y=hj?h.y:m.getFullYear(),cur=hj?h.m:m.getMonth();
   const title=`<select id="calSel" aria-label="${L2('Month','الشهر')}" data-notr>${names.map((n,i)=>`<option value="${i}"${i===cur?' selected':''}>${hj&&h.est?'≈ ':''}${esc(n)} ${y}</option>`).join('')}</select>${hj?`<small class="hjm" data-notr>${esc(short(first))} – ${esc(short(last))}</small>`:hjSpan(m)}`;
-  $('#calpanel').innerHTML=`${hijri(tk)?`<div class="pmcal">${[['g',L2('Gregorian','ميلادي')],['h',L2('Hijri','هجري')]].map(([v,l])=>`<button type="button" aria-pressed="${(v==='h')===hj}" data-cc="${v}" data-notr>${l}</button>`).join('')}</div>`:''}<div class="mnav"><button type="button" data-cm="-1" aria-label="Previous month">‹</button><b>${title}</b><button type="button" data-cm="1" aria-label="Next month">›</button></div>
+  const pr=calPr(),days=[];if(pr)for(let d=first;key(d)<=end;d=addD(d,1))days.push(key(d));
+  $('#calpanel').innerHTML=`<div class="calsw" data-notr>${calCtx.sw?`<button type="button" class="tgl" role="switch" aria-checked="${pr}" data-ct="${pr?'c':'p'}" aria-label="${L2('Prayer times','أوقات الصلاة')}"><span>${L2('Calendar','التقويم')}</span><i></i><span>${L2('Prayers','الصلاة')}</span></button>`:''}${hijri(tk)?`<button type="button" class="tgl" role="switch" aria-checked="${hj}" data-cc="${hj?'g':'h'}" aria-label="${L2('Hijri','هجري')}"><span>${L2('Gregorian','ميلادي')}</span><i></i><span>${L2('Hijri','هجري')}</span></button>`:''}</div><div class="mnav"><button type="button" data-cm="-1" aria-label="Previous month">‹</button><b>${title}</b><button type="button" data-cm="1" aria-label="Next month">›</button></div>
   <div class="yr"><button type="button" data-cm="-12" aria-label="Previous year">«</button><span data-notr>${hj?h.y:m.getFullYear()}</span><button type="button" data-cm="12" aria-label="Next year">»</button></div>
-  <div class="cal">${[1,2,3,4,5,6,0].map(i=>`<span>${WL[i]}</span>`).join('')}${cells}</div>
-  ${fastLeg()}<div class="acts"><button class="btn soft" type="button" data-cx>Close</button>${calCtx.clear?'<button class="btn soft" type="button" data-k="">Clear</button>':''}<button class="btn sun" type="button" data-k="${tk}"${(calCtx.min&&tk<calCtx.min)||(calCtx.max&&tk>calCtx.max)?' disabled':''}>Today</button></div>`;
+  ${pr?`<div data-notr>${prTable(days,hj)}</div>`:`<div class="cal">${[1,2,3,4,5,6,0].map(i=>`<span>${WL[i]}</span>`).join('')}${cells}</div>`}
+  ${fastLeg()}<div class="acts"><button class="btn soft" type="button" data-cx>Close</button>${calCtx.clear?'<button class="btn soft" type="button" data-k="">Clear</button>':''}<button class="btn sun" type="button" ${pr?'data-cnow':`data-k="${tk}"`}${(calCtx.min&&tk<calCtx.min)||(calCtx.max&&tk>calCtx.max)?' disabled':''}>Today</button></div>`;
 }
 $('#calpanel').addEventListener('change',e=>{if(e.target.id!=='calSel')return;const v=+e.target.value;
-  if(pmHij())calMo=hjMove(hjFirst(calMo),v-hijri(calMo).m);else calMo=key(new Date(parse(calMo).getFullYear(),v,1,12));calDraw()});
+  if(calHj)calMo=hjMove(hjFirst(calMo),v-hijri(calMo).m);else calMo=key(new Date(parse(calMo).getFullYear(),v,1,12));calDraw()});
 const calShut=()=>$('#calsheet').classList.remove('on');
-$('#calBtn').addEventListener('click',e=>{e.stopPropagation();calOpen({val:sel,pick:k=>{sel=k;render()}})});
+$('#calBtn').addEventListener('click',e=>{e.stopPropagation();calOpen({sw:1,val:sel,pick:k=>{sel=k;render()}})});
 $('#calsheet').addEventListener('click',e=>{e.stopPropagation();const mv=e.target.closest('[data-cm]'),day=e.target.closest('[data-k]');
-  const cc=e.target.closest('[data-cc]');
-  if(cc){const h=cc.dataset.cc==='h';if(h!==pmHij()){
+  const cc=e.target.closest('[data-cc]'),ct=e.target.closest('[data-ct]'),pc=e.target.closest('[data-act=pmcol]'),tr=e.target.closest('.pmt tbody tr');
+  if(ct){calTab=ct.dataset.ct;calDraw();calRow()}
+  else if(pc){const y=$('#calpanel').scrollTop;prToggleCol(pc.dataset.v);calDraw();$('#calpanel').scrollTop=y}
+  else if(tr){pmPick=pmPick===tr.dataset.pk?'':tr.dataset.pk;tr.parentNode.querySelectorAll('tr').forEach(r=>r.classList.toggle('pick',r.dataset.pk===pmPick))}
+  else if(e.target.closest('[data-cnow]')){calMo=todayK();calDraw();calRow()}
+  else if(cc){const h=cc.dataset.cc==='h';if(h!==calHj){
       /* stay on the same stretch of time */
       const t=todayK(),c=parse(calMo);if(h){const n=parse(t);calMo=c.getFullYear()===n.getFullYear()&&c.getMonth()===n.getMonth()?t:key(new Date(c.getFullYear(),c.getMonth(),15,12))}
       else{const x=hijri(calMo),y=hijri(t);calMo=x.m===y.m&&x.y===y.y?t:key(addD(parse(hjFirst(calMo)),14))}
-      try{localStorage.setItem(PM_KEY,h?'h':'g')}catch(err){}pmY=0;pmH='';calDraw();if(view==='pmonth')render()}}
-  else if(mv){if(pmHij())calMo=hjMove(hjFirst(calMo),+mv.dataset.cm);else{const m=parse(calMo);calMo=key(new Date(m.getFullYear(),m.getMonth()+ +mv.dataset.cm,1,12))}calDraw()}
+      calHj=h;calDraw()}}
+  else if(mv){if(calHj)calMo=hjMove(hjFirst(calMo),+mv.dataset.cm);else{const m=parse(calMo);calMo=key(new Date(m.getFullYear(),m.getMonth()+ +mv.dataset.cm,1,12))}calDraw()}
   else if(day){calShut();calCtx.pick(day.dataset.k)}
   else if(e.target.id==='calsheet'||e.target.closest('[data-cx]'))calShut()});
 /* every date field in the app opens the same calendar */
@@ -3004,7 +3212,7 @@ function widgetData(){
   const t=parse(todayK()),all=allItems(),days={},ch={};
   const chs=chList().filter(c=>!c.dismissed).map(c=>({c,e:chEval(c)})).filter(o=>o.e.state==='active'&&o.e.started);
   for(let i=0;i<14;i++){const d=addD(t,i),k=key(d);
-    const its=all.filter(x=>occurs(x,d)&&!skipped(x,k)&&!pausedOn(x,k));
+    const its=all.filter(x=>occurs(x,d)&&!skipped(x,k)&&!pausedOn(x,k)&&!(!complete(x,k)&&forgivenDay(x,k)));/* frozen or forgiven: not listed, same as "Excused" in the app */
     if(!i)its.push(...all.filter(x=>!isH(x)&&!x.start&&!x.done&&x.due&&dd(t,parse(x.due))<=3));
     days[k]=its.map(x=>({id:x.id,h:isH(x),t:x.title,d:complete(x,k),m:markedMiss(x,k),s:oneOff(x)?0:streak(x),c:listOf(x).color}));
     days[k].push(...all.filter(x=>pausedOn(x,k)).map(x=>({id:x.id,h:true,t:x.title,p:true,s:0,c:listOf(x).color})));
