@@ -387,7 +387,7 @@ h2,details.some summary{font-size:14px;font-weight:700}
 .ld::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-inline-end:5px}
 .last{color:light-dark(#8a5a00,var(--gold))}
 #hdr.tall{padding-bottom:62px}.nxt{position:relative;z-index:1;margin-top:-46px}
-.chlow{margin-top:26px}.chlow .chhead{margin-top:0}
+.chtop{margin-bottom:16px}.chtop .chhead{margin-top:0}.chtop~.nxt{margin-top:0}.chlow{margin-top:26px}.chlow .chhead{margin-top:0}
 .hpw{background:rgba(255,255,255,.12);border-radius:14px;margin-top:14px}.hpw .hpr{background:none;margin:0}.hpr .hin{margin-inline-start:auto}.hpr::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px;opacity:.8;flex:none}.hpr[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-4px}
 .h5 .ex{opacity:.78}.h5{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:2px 8px 0}.h5 span{text-align:center;font-size:13px;padding:7px 0;border-radius:10px}.h5 b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.h5 .nx{background:rgba(255,255,255,.18)}.hall{display:block;width:100%;min-height:44px;font-size:14px;font-weight:600;color:var(--gold);text-align:center}
 .mstep{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:8px;margin:8px 0}.mstep b{min-width:4.5em;text-align:center}.mstep .mini{width:44px;height:44px}.mstep .mini:disabled{opacity:.4}.mstep .ghost{margin-inline-start:auto}
@@ -1316,7 +1316,7 @@ const REM={none:'No reminder','0':'At the time','5':'5 min before','10':'10 min 
 const PLUS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.68.1',APP_DATE='2026-12-31';
+const APP_VERSION='0.68.2',APP_DATE='2026-12-31';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1653,7 +1653,7 @@ function render(){
   const hsc=keepScroll();
   chartData=null;$('#main').innerHTML=(view==='today'?vToday(its):view==='lists'?vLists():view==='list'?vList():view==='cat'?vCat():view==='habit'?vHabit():view==='prayer'?vPrayer():view==='pmonth'?vPrayerMonth():vStats())+
     `<p class="note">${mode==='loading'?'Loading your data…':mode==='db'?'Synced to your Claude account':(window.claude?'Saved in this browser only':'Saved on this device')} · v${APP_VERSION}</p>`;
-  $('#hdr').classList.toggle('tall',view==='today'&&!!$('#main .nxt'));
+  $('#hdr').classList.toggle('tall',view==='today'&&!!$('#main .nxt')&&!$('#main .chtop'));
   const n2=$('#qIn');if(n2&&tv)n2.value=tv;if(n2&&tf)n2.focus();
   hsc();
   syncWidget();
@@ -1847,6 +1847,8 @@ function vToday(its){
   const isExc=x=>!complete(x,sel)&&(skipped(x,sel)||(!isFlex(x)&&forgivenDay(x,sel)));
   const hd=reorder?[]:hs.filter(x=>complete(x,sel)),hx=reorder?[]:hs.filter(isExc),hm0=reorder?[]:hs.filter(x=>isMiss(x)&&!isExc(x)),ha=reorder?hs:hs.filter(x=>!complete(x,sel)&&!isMiss(x)&&!isExc(x));
   const nc=nextCard(ha,isT),hr=nc?ha.filter(x=>x!==nc.it):ha;
+  /* challenges come first; with none, only the button to start one, at the end */
+  const chTop=isT&&chList().some(c=>!c.dismissed);if(chTop)h+=`<div class="chtop">${chSection()}</div>`;
   h+=(nc?nc.html:'')+chips()+catChips()+ordBar()+(nc&&!hr.length?'<details hidden>':`<details class="some" id="aH"${openD.aH===false?'':' open'}><summary>${nc?`<span data-notr>${L2('Other habits','باقي العادات')} · ${hr.length}</span>`:`Habits${ha.length?' · '+ha.length+' to do':''}`}</summary>`)+(hs.length?(ha.length?`${grouped(hr,x=>row(x),isT)}`:`<div class="empty">${hm0.length||hx.length?'Nothing left to do here.':'All habits done for this day.'}</div>`):`<div class="empty">No habits on this day.</div>`)+`</details>`+doneBox('dH',hd,'habit',x=>row(x))+missBox('xH',hx,'habit',x=>row(x),past,'❄ Excused')+missBox('mH',hm0,'habit',x=>row(x),past)+pausedBox(pz,sel);
   const tk00=x=>complete(x,x.start?sel:''),tm=reorder?[]:ts.filter(isMiss),taN=reorder?ts.length:ts.filter(x=>!tk00(x)&&!isMiss(x)).length;
   h+=`<details class="some" id="aT"${openD.aT===false?'':' open'}><summary>Tasks${taN?' · '+taN+' to do':''}</summary><form class="addf" id="quick"><input id="qIn" placeholder="Quick add (tap + for date, time and more)" autocomplete="off" aria-label="New task"><button class="btn">Add</button></form>`;
@@ -1854,7 +1856,7 @@ function vToday(its){
   h+=ts.length?(ta.length?`${grouped(ta,trow)}`:`<div class="empty">${tm.length?'Nothing left to do here.':'All tasks done for this day.'}</div>`):`<div class="empty">No tasks on this day.</div>`;
   h+=`</details>`+doneBox('dT',td,'task',trow)+missBox('mT',tm,'task',trow,past);
   if(isT){const ov=overdue();if(ov.length)h+=`<details class="some" id="over"${openD.over===false?'':' open'}><summary><span>Unfinished from earlier</span>&nbsp;· <span>${ov.length} missed</span></summary><div class="rsec">${ov.map(([x,k])=>row(x,{over:1,k})).join('')}</div></details>`}
-  if(isT)h+=`<div class="chlow">${chSection()}</div>`;
+  if(isT&&!chTop)h+=`<div class="chlow">${chSection()}</div>`;
   const rest=some.filter(it=>!it.done&&!soon.includes(it));
   if(rest.length)h+=`<details class="some" id="some"${someOpen?' open':''}><summary>Someday · ${plural(rest.length,'task')} with no date</summary><div class="rsec">${rest.map(x=>row(x,{k:''})).join('')}</div></details>`;
   return h;
