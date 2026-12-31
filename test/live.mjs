@@ -1,4 +1,4 @@
-// Quick-update test on an Android emulator. Run by .github/workflows/test-live.yml (push to live-update-test).
+// Reminder test on an Android emulator. Run by .github/workflows/test-live.yml (push to live-update-test).
 import {execSync} from 'node:child_process';import fs from 'node:fs';
 const sh=c=>execSync(c,{encoding:'utf8',maxBuffer:1e8}).trim(),zz=ms=>new Promise(r=>setTimeout(r,ms)),ID='com.ali.dailyhabits';
 fs.mkdirSync('shots',{recursive:true});
@@ -15,35 +15,41 @@ async function ev(x){
     ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:x,awaitPromise:true,returnByValue:true}}))})}finally{ws.close()}}
 async function until(x,want,s=60){let v;for(let i=0;i<s;i++){try{v=await ev(x);if(want===undefined?v:v===want)return v}catch(e){v=e.message}await zz(1000)}throw Error(`waited for ${x} = ${want}, got ${v}`)}
 const shot=n=>execSync(`adb exec-out screencap -p > shots/${n}.png`),stop=()=>sh(`adb shell am force-stop ${ID}`),start=()=>sh(`adb shell am start -n ${ID}/.MainActivity`);
-const Q=s=>`document.querySelector('${s}')`;
-const V=`(${Q('.note')}?.textContent.match(/ v([0-9.]+)/)||[])[1]`,vis=`!!${Q('#upd')}`,note=`${Q('#updNote')}?.textContent||''`,tap=id=>ev(`document.getElementById('${id}').click();1`);
-const tasks=`Object.values(JSON.parse(localStorage.getItem('habits-proto.v2')||'{}').items||{}).map(x=>x.title).join()`;
-const kept=async()=>{const t=await ev(tasks);if(!t.includes('Kept task')||await ev('localStorage.marker')!=='kept')throw Error('data lost: '+t)};
-const next=t=>ev(`localStorage.tt='${t}';localStorage.setItem('habits-updskip','');location.reload();1`).catch(()=>{});
-const backups=()=>sh(`adb shell ls /sdcard/Download/ | grep -c before-update || true`);
-const ok=m=>console.log('PASS',m);
+
+const ok=m=>console.log('PASS',m),click=s=>ev(`document.querySelector('${s}').click();1`);
+const notes=()=>sh('adb shell dumpsys notification --noredact').split('NotificationRecord(').slice(1).filter(r=>r.startsWith('0x')&&r.includes('pkg='+ID)).map(r=>({tag:(r.match(/tag=(\S+)/)||[])[1],t:(r.match(/android\.title=\w+ \((.*)\)/)||[])[1],b:(r.match(/android\.text=\w+ \((.*)\)/)||[])[1]}));
+async function wait(f,what,s=60){for(let i=0;i<s;i++){const n=notes().find(f);if(n)return n;await zz(1000)}throw Error('no notification: '+what+' '+JSON.stringify(notes()))}
+const ui=()=>{sh('adb shell uiautomator dump /sdcard/u.xml');return sh('adb shell cat /sdcard/u.xml')};
+async function tapText(re,s=15){for(let i=0;i<s;i++){let x='';try{x=ui()}catch{}const m=[...x.matchAll(/<node [^>]*>/g)].map(a=>a[0]).find(n=>re.test((n.match(/ text="([^"]*)"/)||[])[1]||''));if(m){const b=m.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);sh(`adb shell input tap ${(b[0]+b[2])>>1} ${(b[1]+b[3])>>1}`);return}await zz(1000)}throw Error('not on screen: '+re)}
+const away=async()=>{sh('adb shell input keyevent HOME');await zz(2500);sh(`adb shell am kill ${ID}`);await zz(800);console.log('app process after closing:',sh(`adb shell pidof ${ID} || true`)||'none')};
+const clear=async()=>{sh('adb shell cmd statusbar expand-notifications');await zz(1500)};
+const day=`(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()`;
 try{
-sh('adb logcat -c');
-/* today's app is a debug build: the new release build must install over it and keep the data */
-sh('adb install -g debug.apk');await zz(60000);start();await until(V,'0.57.9');
-await ev(`(document.querySelector('[data-v=today]')).click();1`);await until("!!document.getElementById('qIn')",true);
-await ev("document.getElementById('qIn').value='Kept task';document.getElementById('quick').requestSubmit();localStorage.marker='kept';1");await until(`(${tasks}).includes('Kept task')`,true);await zz(3000);stop();
-sh('adb install -r old.apk');start();await until(V,'0.58.0');await kept();ok('release build installs over the debug build, data kept');
-await until(vis,true,90);if(!/no install/.test(await ev(note)))throw Error('not offered as quick: '+await ev(note));await zz(1500);shot('1-notice');ok('quick update offered');
-/* damaged download is refused */
-await ev("localStorage.badsum='1';location.reload();1").catch(()=>{});await until(vis,true);await tap('updBtn');await until(`/did not work/.test(${note})`,true);shot('2-refused');if(await ev(V)!=='0.58.0')throw Error('version changed');ok('wrong checksum refused');
-await ev("localStorage.badsum='';location.reload();1").catch(()=>{});await until(vis,true);await zz(1500);
-await tap('updBtn');await until(V,'0.58.8');await kept();if(+backups()<1)throw Error('no backup file');ok('updated in place, data kept, backup saved');
-await zz(20000);if(await ev(V)!=='0.58.8')throw Error('rolled back wrongly');stop();start();await until(V,'0.58.8');await zz(18000);if(await ev(V)!=='0.58.8')throw Error('lost');await kept();ok('stays after restart');
-/* manual way back, and forward again */
-await until("!!document.getElementById('updBack')",true);shot('3-after');await tap('updBack');await until(V,'0.58.0');await zz(5000);await kept();if(await ev(vis))throw Error('nags after going back');ok('manual return to the previous version');
-await ev("document.getElementById('accBtn').click();1");await tap('updCheck').catch(()=>{});await until("!!document.getElementById('updGet')",true);shot('4-options');await tap('updGet');await until(V,'0.58.8');ok('update again from Options');
-/* broken version, offered through the second source */
-await zz(3000);await ev("localStorage.noapi='1';1");await next('0.58.9');await until(vis,true);await tap('updBtn');await until(V,'0.58.9');console.log('broken version is showing, waiting for rollback');await until(V,'0.58.8',60);
-await until(vis,true);await until(`/did not start/.test(${note})`,true);await zz(1000);shot('5-rolled-back');await kept();ok('second source works when the API is refused');ok('broken update rolled back by itself');
-await next('0.58.10');await until(vis,true);await until(`/whole app/.test(${note})`,true);await zz(1000);shot('6-needs-apk');ok('older app is offered the APK');
-sh('adb shell svc wifi disable');sh('adb shell svc data disable');stop();start();await until(V,'0.58.8');await zz(17000);if(await ev(V)!=='0.58.8')throw Error('offline problem');await kept();ok('works offline after a quick update');sh('adb shell svc wifi enable');sh('adb shell svc data enable');
-stop();sh('adb install -r new.apk');start();await until(V,'0.58.11');await zz(5000);await kept();if(await ev("!!document.getElementById('updBack')"))throw Error('stale previous');ok('new APK replaces the quick update, data kept');
+sh('adb logcat -c');sh('adb root || true');await zz(3000);sh('adb wait-for-device');sh('adb shell settings put global auto_time 0');sh('adb shell setprop persist.sys.timezone Europe/Istanbul || true');
+/* midday, so "in 2 minutes" never crosses midnight */
+const noon=new Date();noon.setUTCHours(9,0,0,0);sh(`adb shell date @${Math.floor(noon/1000)}`);
+sh('adb install app.apk');await zz(50000);start();await until("!!document.querySelector('.tabs [data-v=today]')",true);await zz(3000);
+/* 1. the first question and the test notification */
+await click('#accBtn');await zz(800);shot('1-options');await click('[data-rem=test]');await zz(1500);shot('2-question');await tapText(/^Allow$/);await zz(700);
+console.log('state shown:',await ev(`document.querySelector('.remst')?.textContent`));await away();
+let n=await wait(x=>x.tag.includes('test'),'test');console.log(JSON.stringify(n));ok('test notification arrives with the app closed');await clear();shot('3-test');sh('adb shell cmd statusbar collapse');
+/* 2. a habit reminder, and Done on it */
+start();await until("!!document.querySelector('.tabs [data-v=today]')",true);
+const at=await ev(`(()=>{const d=new Date(Date.now()+130000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')})()`);
+await ev(`(()=>{const j=JSON.parse(localStorage.getItem('habits-proto.v2')||'{}'),k=${day};j.lists={a:{name:'A',color:'#3d7bff',order:1}};j.items={h1:{kind:'habit',title:'Walk',list:'a',start:k,repeat:{unit:'day',every:1,days:[],per:3,end:'never',until:'',count:13},target:1,missed:'let',forgive:true,order:1,time:'',remind:'none'}};j.days={};j.cats=j.cats||{};j.challenges={};localStorage.setItem('habits-proto.v2',JSON.stringify(j));localStorage.setItem('habits-lang','ar');location.reload();return 1})()`).catch(()=>{});
+await until("!!document.querySelector('#main [data-act=menu]')||(document.querySelector('.tabs [data-v=today]').click(),false)",true);await click('#main [data-act=menu]');await click('#menu [data-act=m-rem]');
+await ev(`(()=>{const t=document.querySelector('#mRT');t.value='${at}';t.dispatchEvent(new Event('change',{bubbles:true}));return 1})()`);shot('4-menu');await click('#menu [data-act=m-remgo]');await zz(2500);await away();
+n=await wait(x=>x.t==='Walk','habit',200);console.log('due',at,'phone time',sh('adb shell date +%H:%M:%S'),JSON.stringify(n));ok('habit reminder arrives with the app closed');await clear();shot('5-habit');
+await tapText(/تم$/);await zz(2500);if(notes().some(x=>x.t==='Walk'))throw Error('still there after Done');sh('adb shell cmd statusbar collapse');start();await until(`(JSON.parse(localStorage.getItem('habits-proto.v2')).days[${day}]?.h||{}).h1`,1);ok('Done on the notification ticks the habit');
+/* 3. prayer times */
+await click('#accBtn');await click('[data-rem=five]');await zz(2500);shot('6-prayers');
+const list=()=>{const f=sh(`adb shell "grep -l reminders /data/data/${ID}/shared_prefs/*.xml"`).split('\n')[0].trim();const x=sh(`adb shell cat ${f}`).match(/name="reminders">([\s\S]*?)<\/string>/)[1].replace(/&quot;/g,'"').replace(/&amp;/g,'&');return JSON.parse(x).list};
+const pr=list().filter(x=>x.id==='prayer');console.log('prayers stored',pr.length,JSON.stringify(pr.slice(0,5).map(x=>x.t)));await away();
+sh(`adb shell date @${Math.floor(pr[0].at/1000)-15}`);n=await wait(x=>x.tag.includes('prayer'),'prayer');console.log(JSON.stringify(n));ok('prayer notification arrives with the app closed');await clear();shot('7-prayer');sh('adb shell cmd statusbar collapse');
+sh(`adb shell date @${Math.floor(pr[1].at/1000)-15}`);await wait(x=>x.t===pr[1].t,'second prayer');const c=notes().filter(x=>x.tag.includes('prayer')).length;if(c!==1)throw Error('prayer notifications pile up: '+c);ok('the next prayer replaces the one before');
+/* 4. a restart */
+sh('adb reboot');await zz(15000);sh('adb wait-for-device');for(let i=0;i<120&&sh('adb shell getprop sys.boot_completed || true')!=='1';i++)await zz(2000);await zz(40000);
+let al='';for(let i=0;i<40&&!al;i++){al=sh(`adb shell dumpsys alarm | grep -c "${ID}.REMIND" || true`);if(al==='0')al='';await zz(2000)}if(!al)throw Error('no alarm after the restart');ok('reminders are set again after a restart');
 console.log('ALL PASSED')}
-catch(e){console.log('FAIL',e.message);try{console.log(await ev(`document.body.innerText.slice(0,600)+JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(e=>e[0].startsWith('habits-upd'))))`))}catch(x){console.log(x.message)}try{shot('fail')}catch{};process.exitCode=1}
-finally{fs.writeFileSync('shots/logcat.txt',sh('adb logcat -d'));console.log(sh(`grep -iE "plugin.capgo.app|capgo.app" shots/logcat.txt | head -5 || true`)||'no contact with capgo.app in the log')}
+catch(e){console.log('FAIL',e.message);try{console.log('notes',JSON.stringify(notes()))}catch{}try{shot('fail')}catch{};process.exitCode=1}
+finally{try{fs.writeFileSync('shots/logcat.txt',sh('adb logcat -d'));console.log(sh(`grep -E "AndroidRuntime|FATAL" shots/logcat.txt | grep -A3 -i dailyhabits | head -8 || true`)||'no crash in the log')}catch{}}
