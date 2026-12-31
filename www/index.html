@@ -335,7 +335,7 @@ details.some summary{font-size:15px;font-weight:800;color:var(--mut);cursor:poin
 .swg.pick24{max-width:340px;gap:8px;margin:8px 0 6px}
 </style>
 <div class="sheet cpick" id="calsheet" role="dialog" aria-label="Calendar"><div class="panel" id="calpanel"></div></div>
-<div class="sheet" id="csheet" role="dialog" aria-label="Options"><div class="panel"><h3>Options</h3><h4 class="osec" id="remHead" data-notr></h4><div id="remSec" data-notr></div><h4 class="osec">Fasting</h4><div class="lb">Create the fasting habit automatically</div><div class="seg"><button type="button" data-fs="auto" data-v="1">Yes</button><button type="button" data-fs="auto" data-v="0">No</button></div><div class="lb">Monday and Thursday</div><div class="seg"><button type="button" data-fs="mt" data-v="1">Yes</button><button type="button" data-fs="mt" data-v="0">No</button></div><div class="lb">White days (13, 14, 15)</div><div class="seg"><button type="button" data-fs="bd" data-v="1">Yes</button><button type="button" data-fs="bd" data-v="0">No</button></div><div class="lb">Dots on calendars</div><div class="seg"><button type="button" data-fs="dots" data-v="1">Show</button><button type="button" data-fs="dots" data-v="0">Hide</button></div><p class="hint">No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.</p><h4 class="osec">Streaks</h4><div class="lb">Allow freezing and forgiving missed days</div><div class="seg"><button type="button" data-frz="1">Yes</button><button type="button" data-frz="0">No</button></div><h4 class="osec">Appearance</h4><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><h4 class="osec">Updates</h4><div id="updSec" data-notr></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
+<div class="sheet" id="csheet" role="dialog" aria-label="Options"><div class="panel"><h3>Options</h3><h4 class="osec" id="remHead" data-notr></h4><div id="remSec" data-notr></div><h4 class="osec">Fasting</h4><div class="lb">Create the fasting habit automatically</div><div class="seg"><button type="button" data-fs="auto" data-v="1">Yes</button><button type="button" data-fs="auto" data-v="0">No</button></div><div class="lb">Monday and Thursday</div><div class="seg"><button type="button" data-fs="mt" data-v="1">Yes</button><button type="button" data-fs="mt" data-v="0">No</button></div><div class="lb">White days (13, 14, 15)</div><div class="seg"><button type="button" data-fs="bd" data-v="1">Yes</button><button type="button" data-fs="bd" data-v="0">No</button></div><div class="lb">Dots on calendars</div><div class="seg"><button type="button" data-fs="dots" data-v="1">Show</button><button type="button" data-fs="dots" data-v="0">Hide</button></div><p class="hint">No fasting days are marked in Ramadan, on Eid or on the days of Tashriq.</p><h4 class="osec">Streaks</h4><div class="lb">Allow freezing and forgiving missed days</div><div class="seg"><button type="button" data-frz="1">Yes</button><button type="button" data-frz="0">No</button></div><h4 class="osec">Appearance</h4><div class="lb">Theme</div><div class="seg" id="thm"><button type="button" data-th="">Automatic</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div><div class="lb">Language</div><div class="seg" id="lng"><button type="button" data-lg="en" data-notr>English</button><button type="button" data-lg="ar" data-notr>العربية</button></div><div class="lb">Hijri date (Turkish calendar)</div><div class="seg" id="hjs"><button type="button" data-hj="">Show</button><button type="button" data-hj="off">Hide</button></div><div class="lb">App colour</div><p class="hint">Changes the header, buttons and highlights across the app.</p><div class="swg" id="swg"></div><h4 class="osec">Updates</h4><div id="updSec" data-notr></div><h4 class="osec" id="abHead" data-notr></h4><div id="abSec" data-notr></div><div class="acts"><button class="btn soft" type="button" id="cReset">Default colour</button><button class="btn sun" type="button" id="cDone">Done</button></div></div></div>
 <style id="look2">
 /* new look: colours, type and spacing only */
 :root{--bg:light-dark(#f4f6f6,#0f1514);--card:light-dark(#fff,#1a2220);--ink:light-dark(#14211f,#edf3f1);--mut:light-dark(#566462,#a3b5b1);--line:light-dark(#e0e7e5,#2b3734);--head:color-mix(in srgb,var(--sun) 66%,#000c0a);--gold:#f2c46d;--soft:color-mix(in srgb,var(--sun) 12%,var(--card))}
@@ -423,6 +423,13 @@ h2,details.some summary{font-size:14px;font-weight:700}
 .cd.y.psome,.pc.y.psome{background:color-mix(in srgb,var(--c) 34%,var(--bg));color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
 .cd.psome,.cd.pt{line-height:1.15}.cd .amt{display:block;font-size:11px;font-weight:800;line-height:1.1}
 .lq{background:color-mix(in srgb,var(--c,var(--sun)) 34%,var(--bg));box-shadow:inset 0 0 0 2px var(--c,var(--sun))}
+/* About */
+.abt{text-align:center;margin:4px 0 6px}.abt b{display:block;font-size:20px}.abt small{color:var(--mut);font-size:13px}
+.abh{margin:16px 0 6px;font-size:14px;font-weight:700}
+.abc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 14px}
+.abc p{margin:0;padding:10px 0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}.abc p+p{border-top:1px solid var(--line)}
+.abc small{display:block;font-size:12px;color:var(--mut)}
+.abc a{color:color-mix(in srgb,var(--acc) 80%,var(--ink));font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:4px 0}
 /* readable accent text at night */
 :root{--acc:light-dark(var(--sun),color-mix(in srgb,var(--sun) 55%,#c8fff4))}
 .tabs button[aria-current=true],.ghost,.prlist li.nx,.psh em,.due,.extb,.hcard .open,.big .tile span,.srec,.filebtn,.week7 .now b,.box .sum{color:var(--acc)}.due.late{color:var(--red)}
@@ -1328,7 +1335,7 @@ const FLAME='<svg class="fl" viewBox="0 0 24 24" fill="currentColor" aria-hidden
 const PLUS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>';
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DOTS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-const APP_VERSION='0.70.0',APP_DATE='2026-12-31';
+const APP_VERSION='0.71.0',APP_DATE='2027-01-01';
 const DEFCATS=[['personal','Personal','#3d7bff'],['health','Health','#19a35b'],['sport','Sport','#ff6a3d'],['education','Education','#a24bf0'],['work','Work','#e0a400'],['home','Home','#e5427a'],['finance','Finance','#0f9d9a'],['social','Social','#d9541e']];
 const LS='habits-proto.v2',LS1='habits-proto.v1';
 const COLS=['lists','items','days','habits','tasks','cats','challenges'];
@@ -1633,8 +1640,7 @@ function showUpdate(){
 }
 function updSection(){
   const el=document.getElementById('updSec');if(!el)return;
-  const when=new Intl.DateTimeFormat(window.HAR?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date(APP_DATE+'T12:00'));
-  let h=`<p style="margin:4px 0"><b>Ali'm</b></p><p class="hint" style="margin:0 0 8px">${L2('Version','الإصدار')} ${APP_VERSION} · ${L2('last updated','آخر تحديث')} ${when}</p>`;
+  let h=`<p style="margin:4px 0 8px">${L2('Version','الإصدار')} ${APP_VERSION}</p>`;
   if(updNative()){
     if(updVer)h+=`<p style="margin:0 0 4px">${L2('A new version is available','تتوفر نسخة جديدة')}: <b>${updVer}</b></p><p class="hint" style="margin:0 0 8px">${updNote()}</p><button type="button" class="btn sun" id="updGet" ${updBusy?'disabled':''}>${updBusy||L2('Update','تحديث')}</button>`;
     else{
@@ -1649,7 +1655,36 @@ function updSection(){
   if(c)c.onclick=e=>{e.stopPropagation();checkUpdate(true)};
   if(k)k.onclick=e=>{e.stopPropagation();updGoBack()};
 }
-$('#accBtn').addEventListener('click',()=>{updSection();checkUpdate()});
+/* ---------- About: the privacy lines describe what this code does; keep them true when saving, location or network use changes ---------- */
+function aboutSection(){
+  const el=$('#abSec');if(!el)return;$('#abHead').textContent=L2('About','عن التطبيق');
+  const when=new Intl.DateTimeFormat(window.HAR?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date(APP_DATE+'T12:00'));
+  const app=!!native(),db=mode==='db',gh='https://github.com/',repo=UPD_REPO.split('/')[1];
+  const link=(u,t)=>`<a href="${gh+u}" target="_blank" rel="noopener">${t}</a>`,card=(h,...ps)=>`<div class="abh">${h}</div><div class="abc">${ps.map(x=>`<p>${x}</p>`).join('')}</div>`,b=(en,ar)=>`<b>${L2(en,ar)}</b><br>`;
+  const priv=[];
+  if(app)priv.push(
+    b('Your data','بياناتك')+L2('Habits, tasks, lists, challenges, notes and settings are saved on your device. There is no sign-up, and the app does not send them to anyone.','العادات والمهام والقوائم والتحديات والملاحظات والإعدادات محفوظة على جهازك. لا يطلب التطبيق تسجيلًا، ولا يرسلها إلى أحد.'),
+    b('Backup files','النسخ الاحتياطية')+L2('One file a day in the Downloads folder (the last 7 are kept), and one before each update made inside the app. They stay there if you delete the app. If Google backup is on in your phone, it may include the app’s data.','ملف كل يوم في مجلد التنزيلات، ويبقى آخر 7 ملفات، وملف قبل كل تحديث من داخل التطبيق. تبقى هذه الملفات إذا حذفت التطبيق. وإذا كان النسخ الاحتياطي من Google مفعّلًا في هاتفك، فقد يشمل بيانات التطبيق.'));
+  else priv.push(b('Your data','بياناتك')+(db?
+    L2('This is the web copy. Habits, tasks, lists, challenges and notes are saved in the Claude account. Appearance, language, reminder and prayer settings are saved in this browser only.','هذه نسخة الويب. العادات والمهام والقوائم والتحديات والملاحظات محفوظة في حساب Claude. أما المظهر واللغة وإعدادات الصلاة والتذكيرات فمحفوظة في هذا المتصفح فقط.'):
+    L2('This is the web copy. Everything is saved in this browser only.','هذه نسخة الويب. كل شيء محفوظ في هذا المتصفح فقط.')));
+  priv.push(b('Location','الموقع')+L2(`Used for prayer times only, which are worked out on your device. If you allow it, it is read while the app is open, and the last one is saved ${app?'on your device':'in this browser'}. It is included in the backup file and in “Copy my data”, so take care when you share them.`,`يُستعمل لأوقات الصلاة فقط، وتُحسب على جهازك. إذا سمحت به يُقرأ والتطبيق مفتوح، ويُحفظ آخر موقع ${app?'على جهازك':'في هذا المتصفح'}. وهو يدخل في ملف النسخة الاحتياطية وفي «نسخ بياناتي»، فانتبه عند مشاركتهما.`));
+  priv.push(b('Internet','الإنترنت')+(app?
+    L2('The app connects to GitHub only: while you use it, it asks whether there is a newer version, and it downloads the update if you press the button. Everything else works offline.','يتصل التطبيق بـ GitHub فقط: يسأل أثناء استعماله هل توجد نسخة أحدث، وينزّل التحديث إذا ضغطت الزر. وما عدا ذلك يعمل دون إنترنت.'):
+    db?L2('The page needs it to open and to save your data in the Claude account.','تحتاج إليه الصفحة لتُفتح ولحفظ بياناتك في حساب Claude.'):L2('The page needs it only to open.','تحتاج إليه الصفحة لتُفتح فقط.')));
+  el.innerHTML=`<div class="abt"><b><bdi>Ali'm</bdi></b><small>${L2('Version','الإصدار')} ${APP_VERSION} · ${L2('last updated','آخر تحديث')} ${when}</small></div>`+
+    card(L2('In short','نبذة'),L2('An app for following your daily habits, tasks and challenges, with prayer times and the Hijri calendar.','تطبيق لمتابعة العادات والمهام والتحديات اليومية، مع أوقات الصلاة والتقويم الهجري.'))+
+    card(L2('Sources and rights','المصادر والحقوق'),
+      b('Prayer times','أوقات الصلاة')+L2('Worked out on your device from your location: the Diyanet method in Turkey, and elsewhere a method chosen from your phone’s time zone. The method in use is named under the times. They can differ by a few minutes from your mosque.','تُحسب على جهازك حسب موقعك: بطريقة ديانت في تركيا، وفي غيرها بطريقة تُختار حسب المنطقة الزمنية لهاتفك. اسم الطريقة مكتوب تحت الأوقات، وقد تختلف دقائق عن مسجدك.'),
+      b('Hijri date','التاريخ الهجري')+L2('Follows the Diyanet calendar until the end of 2027. Outside its dates the Umm al-Qura calendar is used, marked with ≈.','حسب تقويم ديانت حتى نهاية 2027. وخارج تواريخه يُستعمل تقويم أم القرى مع علامة ≈.'),
+      '<b><bdi>IBM Plex Sans Arabic</bdi></b><br>'+L2('App font. © 2017 IBM Corp., under the SIL Open Font License 1.1.','خط التطبيق. حقوقه لشركة <bdi>IBM</bdi> © 2017، برخصة <bdi>SIL Open Font License 1.1</bdi>.'),
+      '<b><bdi>Manrope</bdi></b><br>'+L2('Font for Latin text. © 2018 The Manrope Project Authors, under the SIL Open Font License 1.1.','خط الحروف اللاتينية. حقوقه لـ <bdi>The Manrope Project Authors</bdi> © 2018، برخصة <bdi>SIL Open Font License 1.1</bdi>.'),
+      b('App code','كود التطبيق')+L2('Open source, under the MIT License.','مفتوح المصدر، برخصة <bdi>MIT</bdi>.'))+
+    card(L2('Made by','الإعداد'),L2('App made by','إعداد التطبيق')+': <bdi>Ali</bdi> · 2026','GitHub: '+link('alseyin98','<bdi>alseyin98</bdi>'),L2('App repository','مستودع التطبيق')+': '+link(UPD_REPO,`<bdi>${repo}</bdi>`),
+      L2('For feedback or to report a problem','للملاحظات أو الإبلاغ عن خطأ')+': '+link(UPD_REPO+'/issues',L2('Feedback page','صفحة الملاحظات'))+`<small>${L2('Writing there needs a GitHub account, and everyone can see it.','الكتابة فيها تحتاج إلى حساب GitHub، ويراها الجميع.')}</small>`)+
+    card(L2('Privacy','الخصوصية'),...priv);
+}
+$('#accBtn').addEventListener('click',()=>{updSection();aboutSection();checkUpdate()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updLater=false;showUpdate();checkUpdate()}});
 setTimeout(checkUpdate,2000);
 function render(){
