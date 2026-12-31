@@ -20,7 +20,7 @@ const ok=m=>console.log('PASS',m),click=s=>ev(`document.querySelector('${s}').cl
 const notes=()=>sh('adb shell dumpsys notification --noredact').split('NotificationRecord(').slice(1).filter(r=>r.startsWith('0x')&&r.includes('pkg='+ID)).map(r=>({tag:(r.match(/tag=(\S+)/)||[])[1],t:(r.match(/android\.title=\w+ \((.*)\)/)||[])[1],b:(r.match(/android\.text=\w+ \((.*)\)/)||[])[1]}));
 async function wait(f,what,s=60){for(let i=0;i<s;i++){const n=notes().find(f);if(n)return n;await zz(1000)}throw Error('no notification: '+what+' '+JSON.stringify(notes()))}
 const ui=()=>{sh('adb shell uiautomator dump /sdcard/u.xml');return sh('adb shell cat /sdcard/u.xml')};
-async function tapText(re,s=15){for(let i=0;i<s;i++){let x='';try{x=ui()}catch{}const m=[...x.matchAll(/<node [^>]*>/g)].map(a=>a[0]).find(n=>re.test((n.match(/ text="([^"]*)"/)||[])[1]||''));if(m){const b=m.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);sh(`adb shell input tap ${(b[0]+b[2])>>1} ${(b[1]+b[3])>>1}`);return}await zz(1000)}throw Error('not on screen: '+re)}
+async function tapText(re,s=15){for(let i=0;i<s;i++){let x='';try{x=ui()}catch{}const m=[...x.matchAll(/<node [^>]*>/g)].map(a=>a[0]).find(n=>re.test((n.match(/ text="([^"]*)"/)||[])[1]||''));if(m){const b=m.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);sh(`adb shell input tap ${(b[0]+b[2])>>1} ${(b[1]+b[3])>>1}`);return}await zz(1000)}let x='';try{x=ui()}catch(e){x=e.message}console.log('ON SCREEN',[...x.matchAll(/ text="([^"]+)"/g)].map(a=>a[1]).join(' | ').slice(0,900));throw Error('not on screen: '+re)}
 const away=async()=>{sh('adb shell input keyevent HOME');await zz(2500);sh(`adb shell am kill ${ID}`);await zz(800);console.log('app process after closing:',sh(`adb shell pidof ${ID} || true`)||'none')};
 const clear=async()=>{sh('adb shell cmd statusbar expand-notifications');await zz(1500)};
 const day=`(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()`;
@@ -30,7 +30,7 @@ sh('adb logcat -c');sh('adb root || true');await zz(3000);sh('adb wait-for-devic
 const noon=new Date();noon.setUTCHours(9,0,0,0);sh(`adb shell date @${Math.floor(noon/1000)}`);
 sh('adb install app.apk');await zz(50000);start();await until("!!document.querySelector('.tabs [data-v=today]')",true);await zz(3000);
 /* 1. the first question and the test notification */
-await click('#accBtn');await zz(800);shot('1-options');await click('[data-rem=test]');await zz(1500);shot('2-question');await tapText(/^Allow$/);await zz(700);
+await click('#accBtn');await zz(800);shot('1-options');console.log('plugin',await ev(`(async()=>{const n=window.Capacitor?.Plugins?.DailyNative;return JSON.stringify([!!n,!!(n&&n.setReminders),n?await n.notifyState():0])})()`));await click('[data-rem=test]');await zz(1500);shot('2-question');await tapText(/^Allow$/);await zz(700);
 console.log('state shown:',await ev(`document.querySelector('.remst')?.textContent`));await away();
 let n=await wait(x=>x.tag.includes('test'),'test');console.log(JSON.stringify(n));ok('test notification arrives with the app closed');await clear();shot('3-test');sh('adb shell cmd statusbar collapse');
 /* 2. a habit reminder, and Done on it */
@@ -51,5 +51,5 @@ sh(`adb shell date @${Math.floor(pr[1].at/1000)-15}`);await wait(x=>x.t===pr[1].
 sh('adb reboot');await zz(15000);sh('adb wait-for-device');for(let i=0;i<120&&sh('adb shell getprop sys.boot_completed || true')!=='1';i++)await zz(2000);await zz(40000);
 let al='';for(let i=0;i<40&&!al;i++){al=sh(`adb shell dumpsys alarm | grep -c "${ID}.REMIND" || true`);if(al==='0')al='';await zz(2000)}if(!al)throw Error('no alarm after the restart');ok('reminders are set again after a restart');
 console.log('ALL PASSED')}
-catch(e){console.log('FAIL',e.message);try{console.log('notes',JSON.stringify(notes()))}catch{}try{shot('fail')}catch{};process.exitCode=1}
+catch(e){console.log('FAIL',e.message);try{console.log('notes',JSON.stringify(notes()))}catch{}try{shot('fail')}catch{};try{console.log('REM',await ev(`document.querySelector('#remSec').innerText.slice(0,300)`))}catch(x){console.log('ev',x.message)};process.exitCode=1}
 finally{try{fs.writeFileSync('shots/logcat.txt',sh('adb logcat -d'));console.log(sh(`grep -E "AndroidRuntime|FATAL" shots/logcat.txt | grep -A3 -i dailyhabits | head -8 || true`)||'no crash in the log')}catch{}}
